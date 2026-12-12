@@ -40,6 +40,7 @@
     "test:back-to-top": "node scripts/test-back-to-top.mjs",
     "test:locale-restoration": "node scripts/test-locale-restoration.mjs",
     "test:locale-switcher": "node scripts/test-locale-switcher.mjs",
+    "test:locale-redirects": "node scripts/test-locale-redirects.mjs",
     "test:print": "node scripts/test-print.mjs",
     "translate": "node scripts/sync-mdx-messages.js && gt translate && node scripts/sync-mdx-messages.js && corepack pnpm run sync:glyphflux",
     "typecheck": "tsc --noEmit",

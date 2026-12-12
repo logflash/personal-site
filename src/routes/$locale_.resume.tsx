@@ -1,21 +1,12 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useLayoutEffect } from 'react'
 import { SiteShell } from '../components/SiteShell'
 import { resumeMdxComponents } from '../components/mdx/MdxContent'
 import ResumeContent from '../content/Resume.mdx'
 import { profile } from '../data/site'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../lib/localePath'
 
 export const Route = createFileRoute('/$locale_/resume')({
-  beforeLoad: ({ params }) => {
-    if (!SUPPORTED_LOCALES.includes(params.locale)) {
-      throw redirect({
-        to: '/$locale/resume',
-        params: { locale: DEFAULT_LOCALE },
-      })
-    }
-  },
   head: () => ({
     meta: [{ title: `Resume — ${profile.name}` }, { name: 'robots', content: 'noindex' }],
   }),

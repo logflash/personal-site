@@ -23,7 +23,7 @@ export function pathnameForLocale(pathname: string, locale: string): string {
 
 /**
  * Mirrors an explicit locale choice into GT's conventional cookie so a later
- * visit to the bare `/` redirects to the locale the visitor picked last.
+ * visit to an unprefixed path redirects to the locale the visitor picked last.
  */
 export function persistLocaleCookie(locale: string) {
   const secure = location.protocol === 'https:' ? '; secure' : ''

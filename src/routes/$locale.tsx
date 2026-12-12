@@ -1,20 +1,13 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { ContributionGraph } from '../components/ContributionGraph'
 import { Colophon } from '../components/Colophon'
 import { ContentSection } from '../components/ContentSection'
 import { SiteShell } from '../components/SiteShell'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import { fetchHomeGitHubStats } from '../lib/githubStats'
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../lib/localePath'
 import { localeHead } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale')({
-  beforeLoad: ({ params }) => {
-    // Unknown first segments land here; send them to the default locale.
-    if (!SUPPORTED_LOCALES.includes(params.locale)) {
-      throw redirect({ to: '/$locale', params: { locale: DEFAULT_LOCALE } })
-    }
-  },
   loader: ({ params }) => fetchHomeGitHubStats({ data: params.locale }),
   head: ({ params }) => localeHead(params.locale),
   component: LocalePage,

@@ -27,8 +27,8 @@ function prefetchDocument(href: string) {
  * Locale picker for the path-prefixed routing (/en, /es, /ja). Switching is
  * a full-document navigation: the new locale's page is server-rendered (and
  * CDN-cached), and it keeps the router free to never re-run loaders within
- * a page view (see router.tsx). The cookie makes the bare `/` remember the
- * choice on the next visit.
+ * a page view (see router.tsx). The cookie makes unprefixed paths remember
+ * the choice on the next visit.
  */
 export function LocaleSwitcher({ suppressInteraction = false }: { suppressInteraction?: boolean }) {
   const locale = useLocale()

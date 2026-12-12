@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { useLayoutEffect } from 'react'
 import { SiteShell } from '../components/SiteShell'
 import { ProjectStarsContext } from '../components/ProjectStarsContext'
@@ -6,15 +6,9 @@ import { pageMdxComponents } from '../components/mdx/MdxContent'
 import ProjectsContent from '../content/Projects.mdx'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import { fetchGitHubStats } from '../lib/githubStats'
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '../lib/localePath'
 import { localeHead } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale_/projects')({
-  beforeLoad: ({ params }) => {
-    if (!SUPPORTED_LOCALES.includes(params.locale)) {
-      throw redirect({ to: '/$locale/projects', params: { locale: DEFAULT_LOCALE } })
-    }
-  },
   loader: () => fetchGitHubStats(),
   head: ({ params }) => localeHead(params.locale, 'projects'),
   component: ProjectsPage,

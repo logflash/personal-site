@@ -1,4 +1,4 @@
-import { HeadContent, Scripts, createRootRoute, useRouter } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute, redirect, useRouter } from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { Analytics } from '@vercel/analytics/react'
@@ -14,7 +14,8 @@ import {
   type RecordingRuntimeControls,
   type RecordingRuntimeStatus,
 } from '../hooks/useRecordingRuntime'
-import { DEFAULT_LOCALE, localeFromPath } from '../lib/localePath'
+import { DEFAULT_LOCALE, localeFromPath, pathnameForLocale } from '../lib/localePath'
+import { preferredLocale } from '../lib/preferredLocale'
 import {
   CONTRIBUTION_SCROLL_CUE_STORAGE_KEY,
   INITIAL_RIGHT_REVEAL_PX,
@@ -124,9 +125,21 @@ const contributionCueBootScript = (reset: boolean) =>
   `try{if(${reset}){sessionStorage.removeItem('${CONTRIBUTION_SCROLL_CUE_STORAGE_KEY}');sessionStorage.removeItem('${FONT_MORPH_CAUSE_STORAGE_KEY}')}if(sessionStorage.getItem('${CONTRIBUTION_SCROLL_CUE_STORAGE_KEY}')==='1')document.documentElement.dataset.contributionScrollCueDismissed=''}catch(e){}`
 
 export const Route = createRootRoute({
+  beforeLoad: ({ location }) => {
+    if (!localeFromPath(location.pathname)) {
+      throw redirect({
+        href:
+          pathnameForLocale(location.pathname, preferredLocale()) +
+          location.searchStr +
+          (location.hash ? `#${location.hash}` : ''),
+        statusCode: 307,
+        replace: true,
+        headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie' },
+      })
+    }
+  },
   loader: async ({ location }) => {
-    // The path prefix is the source of truth; the bare `/` route performs
-    // cookie/header detection before redirecting here (routes/index.tsx).
+    // Unprefixed paths redirect before loading; explicit URL locales win.
     const locale = localeFromPath(location.pathname) ?? DEFAULT_LOCALE
     return {
       locale,
