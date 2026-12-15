@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
+import { extname, resolve, sep } from 'node:path'
 import mdx from '@mdx-js/rollup'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
@@ -38,6 +40,40 @@ export default defineConfig({
     {
       name: 'unlisted-photo-headers',
       configureServer(server) {
+        // Preview the built deck at the same URL as production, without a
+        // second dev server or sending Slidev assets through the React router.
+        server.middlewares.use(async (req, res, next) => {
+          const pathname = new URL(req.url ?? '/', 'http://localhost').pathname
+          if (pathname !== '/mmsleep' && !pathname.startsWith('/mmsleep/')) return next()
+          const root = resolve('dist/client/mmsleep')
+          const relative = pathname.replace(/^\/mmsleep\/?/, '') || 'index.html'
+          const file = resolve(root, relative)
+          if (!file.startsWith(root + sep)) {
+            res.statusCode = 404
+            return res.end()
+          }
+          const data = await readFile(file).catch(() => null)
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+          if (!data) {
+            res.statusCode = 404
+            return res.end(
+              'Build the presentation with: corepack pnpm --filter mmsleep-slides build',
+            )
+          }
+          const types: Record<string, string> = {
+            '.html': 'text/html',
+            '.js': 'text/javascript',
+            '.css': 'text/css',
+            '.json': 'application/json',
+            '.svg': 'image/svg+xml',
+            '.png': 'image/png',
+            '.woff': 'font/woff',
+            '.woff2': 'font/woff2',
+            '.ttf': 'font/ttf',
+          }
+          res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+          res.end(data)
+        })
         // Vercel applies these to the static image in production. Mirror them
         // locally because public assets bypass the application middleware.
         server.middlewares.use((req, res, next) => {

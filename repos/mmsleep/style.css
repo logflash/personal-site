@@ -1,0 +1,27 @@
+/* Deck-wide overrides (Slidev loads this file automatically). */
+.slidev-layout h1 {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+/* Slide-to-slide fade matches the in-slide fades (600 ms). */
+.fade-enter-active,
+.fade-leave-active {
+  transition-duration: 600ms;
+}
+
+/* fade in a block when it gets class `on` (layout kept, so other parts can measure it while hidden) */
+.fade-in {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+.fade-in.on {
+  opacity: 1;
+}
+
+/* slide 3: even left/right padding on its last frame */
+.nudge-left {
+  transform: translateX(-3px);
+}

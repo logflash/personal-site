@@ -21,7 +21,7 @@
     "prehost": "node scripts/sync-mdx-messages.js && corepack pnpm run sync:vendored && node resume/build.js",
     "host": "vite dev --host",
     "prebuild": "node scripts/sync-mdx-messages.js && corepack pnpm run sync:vendored",
-    "build": "node resume/build.js && node resume/check.js && vite build && tsc --noEmit",
+    "build": "node resume/build.js && node resume/check.js && vite build && corepack pnpm --filter mmsleep-slides build && tsc --noEmit",
     "start": "node scripts/serve.mjs",
     "audit:security": "corepack pnpm audit --audit-level high",
     "test:security": "node scripts/security-regression.mjs",
