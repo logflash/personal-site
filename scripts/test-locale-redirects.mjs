@@ -48,6 +48,8 @@ for (const path of ['/favicon.png', '/headshot.png']) {
 for (const [path, destination] of [
   ['/photo', '/headshot.png'],
   ['/zoom', 'https://mit.zoom.us/j/9746406124'],
+  ['/repo', 'https://github.com/logflash/personal-site'],
+  ['/repo/', 'https://github.com/logflash/personal-site'],
 ]) {
   const response = await fetch(`${base}${path}`, { redirect: 'manual' })
   assert.equal(response.status, 307)

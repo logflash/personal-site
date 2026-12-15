@@ -52,6 +52,18 @@ const securityMiddleware = createMiddleware().server(async ({ request, next }) =
     })
   }
 
+  if (pathname === '/repo' || pathname === '/repo/') {
+    return new Response(null, {
+      status: 307,
+      headers: {
+        ...securityHeaders,
+        Location: 'https://github.com/logflash/personal-site',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'no-store',
+      },
+    })
+  }
+
   const headers = getResponseHeaders()
   for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value)
   setResponseHeaders(headers)
