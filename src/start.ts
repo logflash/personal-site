@@ -1,5 +1,6 @@
 import { createMiddleware, createStart } from '@tanstack/react-start'
 import { getResponseHeaders, setResponseHeaders } from '@tanstack/react-start/server'
+import { emeraldHtml } from './lib/emerald'
 import {
   createCspNonce,
   createSecurityHeaders,
@@ -28,6 +29,17 @@ const securityMiddleware = createMiddleware().server(async ({ request, next }) =
 
   // Keep the unlisted shortcut out of page markup and the client route manifest.
   const pathname = new URL(request.url).pathname
+  if (pathname === '/emerald' || pathname === '/emerald/') {
+    return new Response(emeraldHtml(nonce), {
+      headers: {
+        ...securityHeaders,
+        'Content-Type': 'text/html; charset=utf-8',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Cache-Control': 'no-store',
+      },
+    })
+  }
+
   if (pathname === '/photo' || pathname === '/photo/') {
     return new Response(null, {
       status: 307,
