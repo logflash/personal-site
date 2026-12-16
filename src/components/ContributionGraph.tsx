@@ -15,9 +15,15 @@ const MIN_LABEL_GAP_WEEKS = 3
 const DEFAULT_SUMMARY_RESTORE_MS = 1000
 const CONTRIBUTION_SUMMARY_HASH = '4a68cb0d1371a99a'
 
-// Fixed bins keep a count's color stable even if GitHub changes its own levels.
-function contributionLevel(count: number) {
-  return count <= 0 ? 0 : Math.min(4, Math.ceil(count / 4))
+// A fixed range keeps the same count the same color across visits.
+const CONTRIBUTION_COLOR_MAX = 40
+function contributionColor(count: number) {
+  if (count <= 0) return 'var(--cg-empty)'
+  const percent =
+    (Math.log2(Math.max(1, Math.min(count, CONTRIBUTION_COLOR_MAX))) /
+      Math.log2(CONTRIBUTION_COLOR_MAX)) *
+    100
+  return `color-mix(in oklab, var(--cg-min), var(--cg-full) ${percent}%)`
 }
 
 function contributionDateFor(target: EventTarget | null): string | undefined {
@@ -307,7 +313,8 @@ export const ContributionGraph = memo(function ContributionGraph({
                           event.preventDefault()
                           setTappedDate((date) => (date === day.date ? null : day.date))
                         }}
-                        className={`cg-cell cg-l${contributionLevel(day.count)}${tappedDate === day.date ? ' cg-touch-active' : ''}`}
+                        className={`cg-cell${tappedDate === day.date ? ' cg-touch-active' : ''}`}
+                        style={{ background: contributionColor(day.count) }}
                         data-contribution-date={day.date}
                         title={`${day.count} ${day.count === 1 ? gt('contribution') : gt('contributions')} · ${day.date}`}
                       />
@@ -392,8 +399,12 @@ export const ContributionGraph = memo(function ContributionGraph({
         </a>
         <span className="cg-legend" aria-hidden="true">
           {gt('less')}
-          {[0, 1, 2, 3, 4].map((level) => (
-            <span key={level} className={`cg-cell cg-l${level}`} />
+          {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
+            <span
+              key={fraction}
+              className="cg-cell"
+              style={{ background: contributionColor(fraction * CONTRIBUTION_COLOR_MAX) }}
+            />
           ))}
           {gt('more')}
         </span>

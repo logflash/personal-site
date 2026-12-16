@@ -15,14 +15,11 @@
   --font-mono: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, Menlo, monospace;
   --font-serif: 'Source Serif 4', 'Noto Serif JP', Georgia, serif;
 
-  /* Fixed count bins: 0, 1–4, 5–8, 9–12, 13+.
-     Active colors interpolate in OKLab at frozen median counts 2, 6, 10, 14.5
-     (December 2026 calibration), with empty cells kept separate. */
-  --cg-0: #efecf7;
-  --cg-1: #c7b5ed;
-  --cg-2: #a490e4;
-  --cg-3: #846ada;
-  --cg-4: #6439cc;
+  /* Continuous OKLab scale weighted by log2(count), fixed from 1 to 40.
+     Zero contributions use a separate empty color. */
+  --cg-empty: #efecf7;
+  --cg-min: #c7b5ed;
+  --cg-full: #6d45d8;
 }
 
 :root[data-theme='dark'] {
@@ -35,11 +32,9 @@
   --hov: #1a1728;
   --side: #161423;
 
-  --cg-0: #1e1a30;
-  --cg-1: #493a82;
-  --cg-2: #6c5fa9;
-  --cg-3: #9285d1;
-  --cg-4: #c0b2ff;
+  --cg-empty: #1e1a30;
+  --cg-min: #493a82;
+  --cg-full: #b3a0ff;
 }
 
 * {
@@ -1735,24 +1730,8 @@ html[data-initial-scroll] .cg-scroller {
   width: 9px;
   height: 9px;
   border-radius: 2px;
-  background: var(--cg-0);
+  background: var(--cg-empty);
   flex: none;
-}
-
-.cg-cell.cg-l1 {
-  background: var(--cg-1);
-}
-
-.cg-cell.cg-l2 {
-  background: var(--cg-2);
-}
-
-.cg-cell.cg-l3 {
-  background: var(--cg-3);
-}
-
-.cg-cell.cg-l4 {
-  background: var(--cg-4);
 }
 
 .cg-cell.cg-pad {
