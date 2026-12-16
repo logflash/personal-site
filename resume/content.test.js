@@ -5,15 +5,15 @@ import { expectedContent, parseResume } from './content.js'
 
 const source = await readFile(new URL('../src/content/Resume.mdx', import.meta.url), 'utf8')
 
-test('shared résumé keeps PDF-only sections and pre-PhD GPAs', () => {
+test('shared résumé keeps PDF-only sections and education GPAs', () => {
   const data = parseResume(source)
   assert.deepEqual(
     data.sections.map((section) => section.kind),
     ['summary', 'education', 'experience', 'projects', 'skills'],
   )
   const education = data.sections.find((section) => section.kind === 'education').entries
-  assert.equal(education[0].gpa, undefined)
-  assert.equal(education.filter((entry) => entry.gpa).length, 4)
+  assert.equal(education[0].gpa, 'GPA: 5.00 / 5.00 (1 A)')
+  assert.equal(education.filter((entry) => entry.gpa).length, 5)
   const expected = expectedContent(data)
   assert.equal(expected.dates.length, 19)
   assert.ok(expected.text.includes('Prisma ORM'))

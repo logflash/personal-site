@@ -34,8 +34,11 @@ test('all GT locales translate the complete résumé while retaining links and t
     assert.equal(expected.dates.length, 19)
     assert.deepEqual(expected.urls, expectedContent(source).urls)
     const education = result.sections.find((section) => section.kind === 'education').entries
-    assert.equal(education.filter((entry) => entry.gpa).length, 4)
-    assert.equal(education[0].gpa, undefined)
+    assert.equal(education.filter((entry) => entry.gpa).length, 5)
+    assert.equal(
+      education[0].gpa,
+      locale === 'ja' ? 'GPA：5.00 / 5.00（A 1科目）' : 'GPA: 5.00 / 5.00 (1 A)',
+    )
     const python = result.sections.find((section) => section.kind === 'skills').entries[0].skills[0]
     assert.equal(python.label, 'Python')
     assert.equal(python.pdfDetail, 'Pandas, NumPy, PyTorch, TensorFlow, JAX, MuJoCo, Gym')

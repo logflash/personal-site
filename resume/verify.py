@@ -26,7 +26,7 @@ assert "translation – including Lottie and SVG – using" in actual_text
 missing = tokens("\n".join(expected["text"])) - tokens(actual_text)
 assert not missing, ("Missing source words", missing)
 assert "Programming Languages:" in actual_text
-assert actual_text.count("GPA:") == 4, "Keep all pre-PhD GPAs"
+assert actual_text.count("GPA:") == 5, "Keep all education GPAs"
 actual_links = {link["uri"] for page in output for link in page.get_links() if link.get("uri") and not link["from"].is_empty}
 assert set(expected["urls"]) <= actual_links, ("Missing links", set(expected["urls"]) - actual_links)
 
