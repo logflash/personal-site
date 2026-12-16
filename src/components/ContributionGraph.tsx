@@ -15,6 +15,11 @@ const MIN_LABEL_GAP_WEEKS = 3
 const DEFAULT_SUMMARY_RESTORE_MS = 1000
 const CONTRIBUTION_SUMMARY_HASH = '4a68cb0d1371a99a'
 
+// Fixed bins keep a count's color stable even if GitHub changes its own levels.
+function contributionLevel(count: number) {
+  return count <= 0 ? 0 : Math.min(4, Math.ceil(count / 4))
+}
+
 function contributionDateFor(target: EventTarget | null): string | undefined {
   const cell = (target as Element | null)?.closest<HTMLElement>('.cg-cell:not(.cg-pad)')
   return cell?.dataset.contributionDate
@@ -302,7 +307,7 @@ export const ContributionGraph = memo(function ContributionGraph({
                           event.preventDefault()
                           setTappedDate((date) => (date === day.date ? null : day.date))
                         }}
-                        className={`cg-cell cg-l${Math.min(day.level, 4)}${tappedDate === day.date ? ' cg-touch-active' : ''}`}
+                        className={`cg-cell cg-l${contributionLevel(day.count)}${tappedDate === day.date ? ' cg-touch-active' : ''}`}
                         data-contribution-date={day.date}
                         title={`${day.count} ${day.count === 1 ? gt('contribution') : gt('contributions')} · ${day.date}`}
                       />

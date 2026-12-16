@@ -15,12 +15,14 @@
   --font-mono: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, Menlo, monospace;
   --font-serif: 'Source Serif 4', 'Noto Serif JP', Georgia, serif;
 
-  /* Contribution-graph scale, empty (0) → busiest (4), toward --acc */
+  /* Fixed count bins: 0, 1–4, 5–8, 9–12, 13+.
+     Active colors interpolate in OKLab at frozen median counts 2, 6, 10, 14.5
+     (December 2026 calibration), with empty cells kept separate. */
   --cg-0: #efecf7;
-  --cg-1: #d5c8f3;
-  --cg-2: #b092ea;
-  --cg-3: #8a68e0;
-  --cg-4: #6d45d8;
+  --cg-1: #c7b5ed;
+  --cg-2: #a490e4;
+  --cg-3: #846ada;
+  --cg-4: #6439cc;
 }
 
 :root[data-theme='dark'] {
@@ -34,10 +36,10 @@
   --side: #161423;
 
   --cg-0: #1e1a30;
-  --cg-1: #3a2e6b;
-  --cg-2: #5c4aa8;
-  --cg-3: #7f6ad4;
-  --cg-4: #a08cff;
+  --cg-1: #493a82;
+  --cg-2: #6c5fa9;
+  --cg-3: #9285d1;
+  --cg-4: #c0b2ff;
 }
 
 * {
