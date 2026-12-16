@@ -15,7 +15,7 @@
   --font-mono: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, Menlo, monospace;
   --font-serif: 'Source Serif 4', 'Noto Serif JP', Georgia, serif;
 
-  /* Continuous OKLab scale weighted by log2(count), fixed from 1 to 40.
+  /* Continuous OKLab scale weighted by log2(count), fixed from 1 to 64.
      Zero contributions use a separate empty color. */
   --cg-empty: #efecf7;
   --cg-min: #c7b5ed;

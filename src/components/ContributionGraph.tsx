@@ -16,7 +16,7 @@ const DEFAULT_SUMMARY_RESTORE_MS = 1000
 const CONTRIBUTION_SUMMARY_HASH = '4a68cb0d1371a99a'
 
 // A fixed range keeps the same count the same color across visits.
-const CONTRIBUTION_COLOR_MAX = 40
+const CONTRIBUTION_COLOR_MAX = 64
 function contributionColor(count: number) {
   if (count <= 0) return 'var(--cg-empty)'
   const percent =
@@ -399,11 +399,11 @@ export const ContributionGraph = memo(function ContributionGraph({
         </a>
         <span className="cg-legend" aria-hidden="true">
           {gt('less')}
-          {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
+          {[0, 1, 4, 16, CONTRIBUTION_COLOR_MAX].map((count) => (
             <span
-              key={fraction}
+              key={count}
               className="cg-cell"
-              style={{ background: contributionColor(fraction * CONTRIBUTION_COLOR_MAX) }}
+              style={{ background: contributionColor(count) }}
             />
           ))}
           {gt('more')}
