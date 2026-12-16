@@ -11,11 +11,9 @@ import { pageScroller } from '../lib/pageScroll'
 
 export const colophonMessages = [
   msg('About this site'),
-  msg('Glyphs in motion'),
+  msg('Smooth view transitions'),
   msg('Change typeface'),
-  msg(
-    'The same words, a different font. Glyphflux connects the sans-serif links to serif page headings.',
-  ),
+  msg('Watch the fonts of headings smoothly morph and glide as you navigate this site.'),
   msg('A site you can replay'),
   msg('Record a short visit, then replay it in English, Spanish, or Japanese with gt-rrweb.'),
 ]
@@ -115,10 +113,10 @@ export function Colophon() {
       <div className="colophon-grid">
         <section>
           <h3>
-            <Copy text="Glyphs in motion" />
+            <Copy text="Smooth view transitions" />
           </h3>
           <p>
-            <Copy text="The same words, a different font. Glyphflux connects the sans-serif links to serif page headings." />
+            <Copy text="Watch the fonts of headings smoothly morph and glide as you navigate this site." />
           </p>
           <TypeSpecimen />
           <a
