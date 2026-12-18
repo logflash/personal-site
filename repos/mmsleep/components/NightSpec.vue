@@ -1,4 +1,5 @@
 <script setup>
+import { easeInOutCubic as ease } from '../utils/easing.js'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import N0 from '../data/night.json'
@@ -11,7 +12,6 @@ const props = defineProps({
   pillarAt: { type: Number, default: 2 },
   zoomAt: { type: Number, default: 3 },
   reportAt: { type: Number, default: 3 },
-  behindAt: { type: Number, default: Infinity },
   pillarMs: { type: Number, default: 600 },
   pillarAlpha: { type: Number, default: 0.8 },
   pillarColor: { type: String, default: '#ff00ff' },
@@ -21,7 +21,6 @@ const props = defineProps({
   zoomMs: { type: Number, default: 1400 },
   sweepMs: { type: Number, default: 4500 },
   fallMs: { type: Number, default: 280 },
-  behindMs: { type: Number, default: 900 },
   x0: { type: Number, default: 70 },
   x1: { type: Number, default: 950 },
   traceY: { type: Number, default: 50 },
@@ -102,7 +101,6 @@ function paint(k) {
 paint(0)
 
 const sweep = ref(0) // 0..1 window position (linear time)
-const behind = ref(0) // 0..1
 const zoom = ref(0) // 0..1
 const rep = ref(0)
 const pil = ref(0) // 0..1: noise pillars grayed
@@ -130,7 +128,6 @@ function tail(start) {
   }
   rafs.tail = requestAnimationFrame(step)
 }
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 // window position in columns: cubic ease in and out, so it starts slow, races through the night and slows at the end
 const pos = (s) => N.cols * ease(s)
 function timeOf(col) {
@@ -146,19 +143,6 @@ function timeOf(col) {
 }
 
 const X = (frac) => props.x0 + frac * (props.x1 - props.x0)
-function specBox() {
-  const e = ease(behind.value)
-  const y = props.specY + (props.traceY - 10 - props.specY) * e
-  const h = props.specH + (props.specY + props.specH - (props.traceY - 10) - props.specH) * e
-  return { y, h }
-}
-function traceBox() {
-  // the trace sits in the middle of the spectrogram once behind
-  const e = ease(behind.value),
-    sb = specBox()
-  return { y: props.traceY + (sb.y + sb.h * 0.35 - props.traceY) * e, h: props.traceH }
-}
-
 function draw(now = performance.now()) {
   const cv = canvas.value
   if (!cv) return
@@ -171,9 +155,7 @@ function draw(now = performance.now()) {
     rpb = R / N.top,
     sy = R - tp * rpb,
     sh = tp * rpb // source rows shown: rate 0..tp
-  const cw = (props.x1 - props.x0) / N.cols,
-    sb = specBox(),
-    tb = traceBox()
+  const cw = (props.x1 - props.x0) / N.cols
   // finished columns: one blit of everything left of the window minus those still falling
   const p = pos(sweep.value),
     done = Math.floor(p)
@@ -182,14 +164,16 @@ function draw(now = performance.now()) {
     0,
     Math.min(N.cols, Math.floor(pos(Math.max(0, sweep.value - props.fallMs / props.sweepMs))) - 1),
   )
-  if (sweep.value >= 1) ctx.drawImage(img, 0, sy, N.cols, sh, props.x0, sb.y, N.cols * cw, sb.h)
-  else if (settled > 0) ctx.drawImage(img, 0, sy, settled, sh, props.x0, sb.y, settled * cw, sb.h)
+  if (sweep.value >= 1)
+    ctx.drawImage(img, 0, sy, N.cols, sh, props.x0, props.specY, N.cols * cw, props.specH)
+  else if (settled > 0)
+    ctx.drawImage(img, 0, sy, settled, sh, props.x0, props.specY, settled * cw, props.specH)
   if (pil.value > 0) {
     ctx.globalAlpha =
       (props.pillarAlpha + (props.pillarAlphaReport - props.pillarAlpha) * ease(rep.value)) *
       ease(pil.value)
     ctx.fillStyle = props.pillarColor
-    for (const c of N.pillars) ctx.fillRect(props.x0 + c * cw, sb.y, cw + 0.3, sb.h)
+    for (const c of N.pillars) ctx.fillRect(props.x0 + c * cw, props.specY, cw + 0.3, props.specH)
     ctx.globalAlpha = 1
   }
   // falling columns: each drops from under the trace into place
@@ -200,7 +184,7 @@ function draw(now = performance.now()) {
       const born = timeOf(c + 1) * props.sweepMs,
         age = tNow * props.sweepMs - born
       const f = ease(Math.min(1, Math.max(0, age / props.fallMs)))
-      const y = tb.y + tb.h + (sb.y - tb.y - tb.h) * f
+      const y = props.traceY + props.traceH + (props.specY - props.traceY - props.traceH) * f
       ctx.globalAlpha = 0.3 + 0.7 * f
       ctx.drawImage(
         img,
@@ -211,7 +195,7 @@ function draw(now = performance.now()) {
         props.x0 + c * cw,
         y,
         Math.max(cw, 1),
-        sb.h * (0.25 + 0.75 * f),
+        props.specH * (0.25 + 0.75 * f),
       )
     }
     ctx.globalAlpha = 1
@@ -219,10 +203,10 @@ function draw(now = performance.now()) {
   // 1 h marks on the clock hours: very faint gray lines from the trace to the hypnogram's bottom, under the trace
   ctx.strokeStyle = props.hourColor
   ctx.lineWidth = 1
-  const yTop = tb.y - 6,
-    yBot = sb.y + sb.h + props.hypGap + props.hypH
-  for (let h = Math.ceil(N.start_h); h <= N.start_h + N.seconds / 3600; h++) {
-    const x = X(((h - N.start_h) * 3600) / N.seconds)
+  const yTop = props.traceY - 6,
+    yBot = props.specY + props.specH + props.hypGap + props.hypH
+  for (const t of N.hourTicks) {
+    const x = X(t / N.seconds)
     ctx.beginPath()
     ctx.moveTo(x, yTop)
     ctx.lineTo(x, yBot)
@@ -231,16 +215,10 @@ function draw(now = performance.now()) {
   // trace (min/max per bucket), gaps left empty
   const nb = N.lo.length,
     bw = (props.x1 - props.x0) / nb,
-    mid = tb.y + tb.h / 2,
-    amp = tb.h / 2
-  const e = ease(behind.value)
-  const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * e))
-  const colors = {
-    1: `rgb(${mix([74, 163, 224], [255, 255, 255]).join(',')})`,
-    2: `rgb(${mix([170, 170, 170], [200, 200, 200]).join(',')})`,
-  }
+    mid = props.traceY + props.traceH / 2,
+    amp = props.traceH / 2
   for (const g of [2, 1]) {
-    ctx.fillStyle = colors[g]
+    ctx.fillStyle = g === 1 ? '#4aa3e0' : '#aaa'
     for (let i = 0; i < nb; i++) {
       if (N.g[i] !== g) continue
       const top = mid - N.hi[i] * amp,
@@ -254,23 +232,16 @@ function draw(now = performance.now()) {
       w = Math.max(6, cw)
     ctx.strokeStyle = '#333'
     ctx.lineWidth = 1.2
-    ctx.strokeRect(x - w, tb.y - 6, w, tb.h + 12)
+    ctx.strokeRect(x - w, props.traceY - 6, w, props.traceH + 12)
   }
 }
 
 // axis (svg): bpm on the spectrogram's left (no clock times)
-const sb = computed(() => {
-  void behind.value
-  return specBox()
-})
-
 const HCOL = { W: '#e8d44d', REM: '#e8803a', N1: '#7fb8e8', N2: '#3a8ee8', N3: '#1f4fa0' }
 const hyp = computed(() => {
   const h = N.hyp
   if (!h) return null
-  void behind.value
-  const sb = specBox(),
-    y0 = sb.y + sb.h + props.hypGap,
+  const y0 = props.specY + props.specH + props.hypGap,
     rh = props.hypH / 5,
     span = N.seconds
   const xs = (t) => X(Math.min(1, Math.max(0, t / span)))
@@ -304,7 +275,6 @@ function set(c, instant) {
   go(hypv, 'h', c >= props.hypAt ? 1 : 0, props.hypMs, instant)
   go(zoom, 'z', c >= props.zoomAt ? 1 : 0, props.zoomMs, instant)
   go(rep, 'r', c >= props.reportAt ? 1 : 0, props.reportMs, instant)
-  go(behind, 'b', c >= props.behindAt ? 1 : 0, props.behindMs, instant)
 }
 watch($clicks, (c) => set(c))
 onMounted(async () => {
@@ -329,13 +299,13 @@ onBeforeUnmount(() => Object.values(rafs).forEach(cancelAnimationFrame))
           v-for="t in bpmTicks"
           :key="t"
           :x="x0 - 8"
-          :y="sb.y + sb.h * (1 - t / topNow) + 4"
+          :y="specY + specH * (1 - t / topNow) + 4"
           text-anchor="end"
         >
           {{ t }}
         </text>
         <text
-          :transform="`translate(${x0 - 44} ${sb.y + sb.h / 2}) rotate(-90)`"
+          :transform="`translate(${x0 - 44} ${specY + specH / 2}) rotate(-90)`"
           text-anchor="middle"
         >
           {{ unit }}

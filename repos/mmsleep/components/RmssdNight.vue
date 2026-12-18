@@ -17,7 +17,7 @@ function line(R, vals, keep) {
     pen = false
   R.t.forEach((t, i) => {
     const v = vals[i],
-      x = (t - R.t0) / R.seconds
+      x = t / R.seconds
     if (v == null || !keep(i) || x < 0 || x > 1) {
       pen = false
       return
@@ -26,13 +26,6 @@ function line(R, vals, keep) {
     pen = true
   })
   return d
-}
-const hours = (t0, sec) => {
-  // whole EST hours inside the span, as 0..1
-  const out = []
-  for (let h = Math.ceil((t0 - 5 * 3600) / 3600) * 3600 + 5 * 3600; h <= t0 + sec; h += 3600)
-    out.push((h - t0) / sec)
-  return out
 }
 const NIGHTS = [
   ['Wed Dec 9–10', A],
@@ -44,7 +37,7 @@ const NIGHTS = [
   y: 88 + i * 155,
   h: 118,
   mae: R.mae_med,
-  hours: hours(R.t0, R.seconds),
+  hours: R.hourTicks.map((t) => t / R.seconds),
   good: line(R, R.v2, (j) => R.cov[j] >= 0.3),
   ecg: line(R, R.ecg, () => true),
 }))

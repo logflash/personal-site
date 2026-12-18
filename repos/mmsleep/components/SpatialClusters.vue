@@ -1,12 +1,13 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useTweens } from '../composables/useTweens.js'
+import { easeInOutQuad as ease } from '../utils/easing.js'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import S from '../data/spatial.json'
 import LN from '../data/lanes.json'
 import FN from '../data/final.json'
 
 const props = defineProps({
-  showAt: { type: Number, default: 0 },
   clusterAt: { type: Number, default: 1 },
   lineAt: { type: Number, default: 2 },
   specAt: { type: Number, default: 3 },
@@ -14,36 +15,19 @@ const props = defineProps({
 })
 const { $clicks } = useSlideContext()
 const COLORS = ['#0099d6', '#f2c200'] // the two identities (most minutes first); unclustered = gray
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const c = ref(0),
   ln = ref(0),
   sp = ref(0),
-  fn = ref(0),
-  rafs = {}
-function tween(r, to, ms, instant, key = 'c') {
-  cancelAnimationFrame(rafs[key])
-  if (instant) {
-    r.value = to
-    return
-  }
-  const from = r.value,
-    t0 = performance.now()
-  const step = (now) => {
-    const k = Math.min((now - t0) / ms, 1)
-    r.value = from + (to - from) * k
-    if (k < 1) rafs[key] = requestAnimationFrame(step)
-  }
-  rafs[key] = requestAnimationFrame(step)
-}
+  fn = ref(0)
+const tween = useTweens()
 function set(k, instant) {
-  tween(c, k >= props.clusterAt ? 1 : 0, 1800, instant, 'c')
-  tween(ln, k >= props.lineAt ? 1 : 0, 1600, instant, 'ln')
-  tween(sp, k >= props.specAt ? 1 : 0, 900, instant, 'sp')
-  tween(fn, k >= props.finalAt ? 1 : 0, 1200, instant, 'fn')
+  tween(c, k >= props.clusterAt ? 1 : 0, 1800, instant)
+  tween(ln, k >= props.lineAt ? 1 : 0, 1600, instant)
+  tween(sp, k >= props.specAt ? 1 : 0, 900, instant)
+  tween(fn, k >= props.finalAt ? 1 : 0, 1200, instant)
 }
 watch($clicks, (k) => set(k))
 set($clicks.value, true)
-onBeforeUnmount(() => Object.values(rafs).forEach(cancelAnimationFrame))
 
 // the night: one lane per identity (P0 top, P1 bottom), its breathing envelope, then its spectrogram below it
 const X0 = 60,
@@ -51,7 +35,7 @@ const X0 = 60,
   TW = 30,
   SH = 200
 const LANE = [{ y: 18 }, { y: 280 }]
-const tx = (t) => X0 + ((t - LN.t0) / (LN.t1 - LN.t0)) * (X1 - X0)
+const tx = (t) => X0 + (t / LN.seconds) * (X1 - X0)
 const env = LN.lanes.map((L, m) => {
   const mid = LANE[m].y + TW / 2,
     sc = TW / 2 / Math.max(...L.hi.filter((v) => v != null).map(Math.abs), 1e-6),
@@ -117,7 +101,7 @@ onMounted(() => {
   finUrl.value = FN.lanes.map(draw)
 })
 
-const N = S.fp.length,
+const N = S.xy.length,
   COLS = 9
 
 const U = 3.2,
@@ -148,9 +132,9 @@ const box = (() => {
       .join('')
   )
 })()
-const items = S.fp.map((fp, i) => {
+const items = S.xy.map(([x, y], i) => {
   const g = [60 + (i % COLS) * 96, 70 + Math.floor(i / COLS) * 105] // the gallery
-  const m = [490 + S.xy[i][0] * 380, 300 + S.xy[i][1] * 210] // the cluster layout
+  const m = [490 + x * 380, 300 + y * 210] // the cluster layout
   const cells = S.prism[i]
     .map(([r, b, v]) => {
       const q = P(Math.floor(b / 7), b % 7, r - S.r_lo)

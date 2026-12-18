@@ -25,15 +25,28 @@ clicks: 9
 class: nudge-left
 ---
 
+<script setup>
+const compactTrace = {
+  height: 340,
+  top: 30,
+  breathAt: Infinity,
+  beatsAt: Infinity,
+  ibiAt: Infinity,
+  shrinkTo: 111,
+  shrinkWidth: 760,
+  shrinkPad: 24,
+  undoNudge: 3,
+}
+const marks = [
+  ...[15.5, 31, 46.5, 62, 77.5, 93].map((at) => ({ at, color: '#4aa3e0' })),
+  ...[55.5, 111, 166.5, 222].map((at) => ({ at, color: 'rgb(143, 98, 207)' })),
+]
+</script>
 
-<BreathTrace :height="340" :top="30" :breath-at="99" :beats-at="99" :ibi-at="99" :shrink-at="1" :shrink-to="111" :shrink-width="760" :shrink-pad="24" :undo-nudge="3" />
+<BreathTrace v-bind="compactTrace" :shrink-at="1" />
 
-<div v-click="5" class="absolute left-4 top-[168px]">  
-  
-  <SpecColumn :height="358" :marks-at="7" :marks="[
-    ...[15.5, 31, 46.5, 62, 77.5, 93].map((at) => ({ at, color: '#4aa3e0' })),
-    ...[55.5, 111, 166.5, 222].map((at) => ({ at, color: 'rgb(143, 98, 207)' })),
-  ]" />
+<div v-click="5" class="absolute left-4 top-[168px]">
+  <SpecColumn :height="358" :marks-at="7" :marks="marks" />
 </div>
 
 <Stft3D :show-at="2" :unwind-at="3" :turn-at="4" :hide-at="6" />
@@ -46,13 +59,11 @@ class: nudge-left
 clicks: 4
 ---
 
-
 <NightSpec />
 
 ---
 clicks: 7
 ---
-
 
 <RadarIntro />
 
@@ -60,27 +71,24 @@ clicks: 7
 clicks: 7
 ---
 
-
 <IcaInputs />
 
 ---
 clicks: 4
 ---
 
-
 <SpatialClusters />
 
 ---
 clicks: 3
+class: heart-rate-build
 ---
 
-
-<V1Build :spec-at="99" :night-at="99" />
+<V1Build />
 
 ---
 clicks: 4
 ---
-
 
 <HeartNight />
 
@@ -88,13 +96,11 @@ clicks: 4
 clicks: 4
 ---
 
-
 <RmssdBuild />
 
 ---
 clicks: 2
 ---
-
 
 <RmssdNight />
 

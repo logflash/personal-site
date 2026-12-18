@@ -1,4 +1,6 @@
 <script setup>
+import { easeInOutCubic as ease } from '../utils/easing.js'
+import { qmul, qrot as rot, slerp } from '../utils/projection.js'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import D from '../data/bands.json'
@@ -30,37 +32,15 @@ const font = "font: 400 11px 'IBM Plex Sans', sans-serif"
 // rotations as quaternions [w, x, y, z]. Camera: x right, y up, z toward the viewer.
 // World: rate -> x, imaginary -> y, real -> -z. A: yaw then pitch. B: rate -> y (up), real -> x (right), imaginary -> -z.
 const rad = (d) => (d * Math.PI) / 180
-const qmul = (a, b) => [
-  a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
-  a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
-  a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
-  a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
-]
 const axis = (x, y, z, d) => [
   Math.cos(rad(d) / 2),
   x * Math.sin(rad(d) / 2),
   y * Math.sin(rad(d) / 2),
   z * Math.sin(rad(d) / 2),
 ]
-function slerp(a, b, t) {
-  let d = a.reduce((s, v, i) => s + v * b[i], 0)
-  if (d < 0) {
-    b = b.map((v) => -v)
-    d = -d
-  }
-  if (d > 0.9995) return a.map((v, i) => v + (b[i] - v) * t)
-  const th = Math.acos(d),
-    s = Math.sin(th)
-  return a.map((v, i) => (Math.sin((1 - t) * th) * v + Math.sin(t * th) * b[i]) / s)
-}
-const rot = (q, v) => {
-  const p = qmul(qmul(q, [0, ...v]), [q[0], -q[1], -q[2], -q[3]])
-  return [p[1], p[2], p[3]]
-}
 const QA = qmul(axis(1, 0, 0, props.pitch), axis(0, 1, 0, -props.yaw))
 const QB = [0.5, -0.5, -0.5, 0.5] // x -> y, y -> -z, z -> -x
 
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 // phases decay together at an exponential rate: angle = phase * left, left falls as exp(-rate t) (shifted to end at 0)
 const left = computed(() => {
   const t = u.value,

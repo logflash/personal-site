@@ -1,5 +1,7 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useTweens } from '../composables/useTweens.js'
+import { easeInOutQuad as ease } from '../utils/easing.js'
+import { computed, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import S0 from '../data/heartspec.json'
 import N0 from '../data/heartnight.json'
@@ -17,14 +19,7 @@ const X0 = 70,
   W = X1 - X0,
   PURPLE = '#b000ff'
 const F = "font: 400 12px 'IBM Plex Sans', sans-serif"
-const ux = (N, t) => (t - N.t0) / N.seconds // 0..1 across the in-bed span
-const hours = (t0, sec) => {
-  // whole EST hours inside the span, as 0..1
-  const out = []
-  for (let h = Math.ceil((t0 - 5 * 3600) / 3600) * 3600 + 5 * 3600; h <= t0 + sec; h += 3600)
-    out.push((h - t0) / sec)
-  return out
-}
+const ux = (N, t) => t / N.seconds // 0..1 across the in-bed span
 function build(name, S, N, E) {
   // unit-square drawing (x 0..1, y 0..1 down) of one night
   let dots = ''
@@ -46,9 +41,9 @@ function build(name, S, N, E) {
   })
   return {
     name,
-    hours: hours(N.t0, N.seconds),
+    hours: N.hourTicks.map((t) => t / N.seconds),
     png: S.png,
-    ix: (S.x0 - N.t0) / N.seconds,
+    ix: S.x0 / N.seconds,
     iw: (S.x1 - S.x0) / N.seconds,
     dots,
     ecg,
@@ -61,22 +56,9 @@ const NIGHTS = [
   build('Fri Nov 20–21', S2, N2, E2),
 ]
 
-const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const k = ref($clicks.value >= 3 ? 1 : 0)
-let raf = 0
-watch($clicks, (c) => {
-  cancelAnimationFrame(raf)
-  const to = c >= 3 ? 1 : 0,
-    from = k.value,
-    t0 = performance.now()
-  const step = (now) => {
-    const q = Math.min((now - t0) / 1200, 1)
-    k.value = from + (to - from) * q
-    if (q < 1) raf = requestAnimationFrame(step)
-  }
-  raf = requestAnimationFrame(step)
-})
-onBeforeUnmount(() => cancelAnimationFrame(raf))
+const tween = useTweens()
+watch($clicks, (c) => tween(k, c >= 3 ? 1 : 0, 1200))
 const SMALL_H = 118,
   small = (i) => ({ y: 88 + i * 155, h: SMALL_H }) // legend at 26-70, last panel ends 516
 const box = (i) => {

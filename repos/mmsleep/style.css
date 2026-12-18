@@ -12,16 +12,12 @@
   transition-duration: 600ms;
 }
 
-/* fade in a block when it gets class `on` (layout kept, so other parts can measure it while hidden) */
-.fade-in {
-  opacity: 0;
-  transition: opacity 600ms ease;
-}
-.fade-in.on {
-  opacity: 1;
-}
-
 /* slide 3: even left/right padding on its last frame */
 .nudge-left {
   transform: translateX(-3px);
+}
+
+/* Composite the animated SVG at slide resolution so the traces stay aligned when scaled. */
+.slidev-layout.heart-rate-build {
+  transform: translateZ(0);
 }

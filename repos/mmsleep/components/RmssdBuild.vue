@@ -38,8 +38,7 @@ const TEX = katex.renderToString(
     String.raw`\mathbf{${Math.round(rmssd)}\ ms}`,
   { throwOnError: false },
 )
-const PURPLE = '#8f62cf',
-  RED = '#d62728'
+const PURPLE = '#8f62cf'
 const F = "font: 400 15px 'IBM Plex Sans', sans-serif" // as slide 8's axis labels
 const show = (c, delay = 0) => ({
   opacity: $clicks.value >= c ? 1 : 0,

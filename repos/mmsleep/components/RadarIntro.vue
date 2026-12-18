@@ -1,9 +1,14 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRadarStages } from '../composables/useRadarStages.js'
+import { qrot, slerp, fromRows } from '../utils/projection.js'
+import RadarSignal from './radar/RadarSignal.vue'
+import RadarDials from './radar/RadarDials.vue'
+import { easeInOutCubic as ease } from '../utils/easing.js'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import PSF from '../data/psf.json'
 import DL from '../data/dials.json'
-import CD from '../data/circle-demo.json' // the circle demo: P0's voxel 574 (0.93 m), Sat Nov 21-22, 01:28:12-01:28:42 EST
+import CD from '../data/circle-demo.json'
 
 const props = defineProps({
   blue: { type: String, default: '#4aa3e0' },
@@ -12,18 +17,15 @@ const props = defineProps({
   box: { type: String, default: '0 0 980 552' },
   w: { type: Number, default: 980 },
   h: { type: Number, default: 552 },
-  pulseAt: { type: Number, default: Infinity }, // a lone outgoing pulse (off: out-and-back says it)
   timeAt: { type: Number, default: 1 },
   binsAt: { type: Number, default: 2 },
   shellAt: { type: Number, default: 3 },
-  profileAt: { type: Number, default: Infinity },
   voxAt: { type: Number, default: 4 },
   phasorAt: { type: Number, default: 5 },
   psfAt: { type: Number, default: 6 },
-  p2At: { type: Number, default: 7 }, // profile: off
-  rangeM: { type: Number, default: Math.hypot(0.7, 0.35, 0.5) }, // the chest (radar 0.5 m above it)
+  p2At: { type: Number, default: 7 },
+  rangeM: { type: Number, default: Math.hypot(0.7, 0.35, 0.5) },
   binM: { type: Number, default: 0.04048859 },
-  resM: { type: Number, default: 0.0439 },
   maxM: { type: Number, default: 2.6 },
 })
 const { $clicks: slideClicks } = useSlideContext()
@@ -39,9 +41,9 @@ const RX = 120,
   RY = 282,
   S = 225 // radar position (slide px) and px per meter
 const SY = 0.35,
-  CX = 0.7 // the sleeper's side of the bed (m across; the other side stays empty) and chest (m along)
-const H = 0.5 // the radar's height above the sleeper (about 0.5 m over the bed)
-const TILT = (35.5 * Math.PI) / 180 // facing down at chest distance (0.7 m along), so the chest sits mid-voxel
+  CX = 0.7
+const H = 0.5
+const TILT = (35.5 * Math.PI) / 180
 // sensor frame (az, el about its facing) -> world, radar at (0, 0, H)
 const dir = (az, el, r) => {
   const x = r * Math.cos(el) * Math.cos(az),
@@ -53,117 +55,12 @@ const CH = computed(() => [RX + CX * S, RY - SY * S]) // chest on the slide (top
 const hr = (m) => Math.sqrt(Math.max(0, m * m - H * H)) // a range's circle on the sleeper's plane (top view)
 const R = computed(() => hr(props.rangeM) * S) // chest, across the bed plane
 const font = "font: 400 12px 'IBM Plex Sans', sans-serif"
-const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
 
-// one progress value per stage, clock-timed
-const st = {
-  pulse: ref(0),
-  time: ref(0),
-  bins: ref(0),
-  shell: ref(0),
-  profile: ref(0),
-  vox: ref(0),
-  phasor: ref(0),
-  psf: ref(0),
-  p2: ref(0),
-}
-const MS = {
-  pulse: 1100,
-  time: 2400,
-  bins: 900,
-  shell: 1600,
-  profile: 1200,
-  vox: 600,
-  phasor: 600,
-  psf: 1600,
-  p2: 900,
-}
-const AT = computed(() => ({
-  pulse: props.pulseAt,
-  time: props.timeAt,
-  bins: props.binsAt,
-  shell: props.shellAt,
-  profile: props.profileAt,
-  vox: props.voxAt,
-  phasor: props.phasorAt,
-  psf: props.psfAt,
-  p2: props.p2At,
-}))
-const rafs = {}
-function go(key, to, instant) {
-  cancelAnimationFrame(rafs[key])
-  const v = st[key],
-    from = v.value,
-    t0 = performance.now()
-  if (instant || from === to) {
-    v.value = to
-    return
-  }
-  const step = (now) => {
-    const p = Math.min((now - t0) / (MS[key] * Math.abs(to - from)), 1)
-    v.value = from + (to - from) * p
-    if (p < 1) rafs[key] = requestAnimationFrame(step)
-  }
-  rafs[key] = requestAnimationFrame(step)
-}
-let last = -1
-function set(c, instant) {
-  for (const k of Object.keys(st)) {
-    const on = c >= AT.value[k]
-    // animate only the stage just reached (or just left); everything else jumps
-    go(
-      k,
-      on ? 1 : 0,
-      instant || Math.abs(c - last) !== 1 || (c !== AT.value[k] && last !== AT.value[k]),
-    )
-  }
-  last = c
-}
-// on load/refresh the clicks get restored (possibly a step at a time): jump, don't replay the animations
-let born = performance.now()
-set($clicks.value, true) // before the first paint, so it never shows frame 0
-watch($clicks, (c) => set(c, props.frozen >= 0 || performance.now() - born < 800))
-onMounted(() => {
-  born = performance.now()
-  set($clicks.value, true)
-})
-onBeforeUnmount(() => Object.values(rafs).forEach(cancelAnimationFrame))
+const st = useRadarStages(props, $clicks)
 
 // 3D: x = range forward, y = across (up on the slide, top view), z = height. The view turns (quaternion slerp) from
 // straight down onto the bed to behind and above the radar, looking down the bed, with some perspective.
-// up at the shell, down at the profile, up again for the blur (psf)
-const turn = computed(() =>
-  Math.max(ease(st.shell.value) * (1 - ease(st.profile.value)), ease(st.psf.value)),
-)
-const qmul = (a, b) => [
-  a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
-  a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
-  a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
-  a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
-]
-const qrot = (q, v) => {
-  const p = qmul(qmul(q, [0, ...v]), [q[0], -q[1], -q[2], -q[3]])
-  return [p[1], p[2], p[3]]
-}
-function slerp(a, b, t) {
-  let d = a.reduce((s, v, i) => s + v * b[i], 0)
-  if (d < 0) {
-    b = b.map((v) => -v)
-    d = -d
-  }
-  if (d > 0.9995) return a.map((v, i) => v + (b[i] - v) * t)
-  const th = Math.acos(d),
-    sn = Math.sin(th)
-  return a.map((v, i) => (Math.sin((1 - t) * th) * v + Math.sin(t * th) * b[i]) / sn)
-}
-function fromRows(X, Y, Z) {
-  // rotation whose rows are the camera axes (in world coords) -> quaternion
-  const [m00, m01, m02] = X,
-    [m10, m11, m12] = Y,
-    [m20, m21, m22] = Z
-  const w = Math.sqrt(Math.max(0, 1 + m00 + m11 + m22)) / 2
-  return [w, (m21 - m12) / (4 * w), (m02 - m20) / (4 * w), (m10 - m01) / (4 * w)]
-}
+const turn = computed(() => Math.max(ease(st.shell.value), ease(st.psf.value)))
 const PITCH = (22 * Math.PI) / 180 // how steeply the 3D view looks down the bed
 const QB = fromRows(
   [0, -1, 0],
@@ -339,13 +236,7 @@ const arc = (cx, cy, r, a0, a1) => {
 }
 const FOV = 80
 
-const pulse = computed(() => {
-  const t = st.pulse.value
-  if (t <= 0 || t >= 1) return null
-  const r = hr(props.maxM * t) * S
-  return { d: arc(RX, RY, r, -FOV, FOV), o: Math.min(1, (1 - t) * 3) }
-})
-// round trip (click 2): out (first half), echo back from the person (second half), stopwatch
+// round trip (click 1): out (first half), echo back from the person (second half), stopwatch
 const trip = computed(() => {
   const t = st.time.value
   const out = t > 0 && t < 0.5 ? { d: arc(RX, RY, R.value * (t / 0.5), -FOV, FOV), o: 1 } : null
@@ -395,7 +286,7 @@ const binFill = computed(() => {
     ]) + 'Z'
   )
 })
-// the shell (click 4): the bin's middle sphere, its patch growing sideways from the side-view arc as the view turns
+// the shell (click 3): the bin's middle sphere, its patch growing sideways from the side-view arc as the view turns
 const shell = computed(() => {
   const e = ease(st.shell.value)
   if (e <= 0) return null
@@ -451,7 +342,7 @@ const shell = computed(() => {
       for (let t = SUB; t >= 0; t--) ring.push(pt(rad(a0), rad(e0 + ((e1 - e0) * t) / SUB)))
       quads.push({ d: path(ring) + 'Z', o: 0.02 + 0.1 * near((a0 + a1) / 2, (e0 + e1) / 2) })
     }
-  const o = Math.max(Math.min(1, e * 1.5) * (1 - ease(st.profile.value)), ease(st.psf.value))
+  const o = Math.max(Math.min(1, e * 1.5), ease(st.psf.value))
   return { quads, lines, o } // fades in while the view turns
 })
 // the rest of the scene recedes while one voxel is the subject (voxel and signal clicks), back for the blur
@@ -481,8 +372,6 @@ const voxel = computed(() => {
     fill: 0.45 * (1 - ease(st.psf.value)),
   }
 })
-// the voxel's phasor as you breathe: phase = 4 pi d / lambda swings with the chest (slide-2 trace, looped);
-// +-130 deg here (a few mm of chest motion at 4.8 mm wavelength). Runs while its stage shows.
 const clock = ref(0)
 let phRaf = 0
 watch(
@@ -504,7 +393,7 @@ watch(
 )
 onBeforeUnmount(() => cancelAnimationFrame(phRaf))
 
-const P0 = CD.people[0]
+const P0 = CD.trace
 
 const TH = (() => {
   const out = []
@@ -524,38 +413,18 @@ const TH = (() => {
 const dMin = Math.min(...TH),
   dMax = Math.max(...TH)
 
-const PIp = CD.people[1]
-const TH2 = (() => {
-  const out = []
-  let prev = 0,
-    off = 0
-  PIp.x.forEach((x, k) => {
-    const a = Math.atan2(PIp.y[k] - PIp.cy, x - PIp.cx)
-    if (k) {
-      if (a - prev > Math.PI) off -= 2 * Math.PI
-      else if (a - prev < -Math.PI) off += 2 * Math.PI
-    }
-    prev = a
-    out.push(a + off)
-  })
-  const m = (Math.min(...out) + Math.max(...out)) / 2
-  return out.map((v) => v - m)
-})()
 const phasor = computed(() => {
   const j = ease(st.p2.value),
     e = ease(st.phasor.value) // stays through the blur frames
   if (e <= 0) return null
-  const n = CD.t.length,
-    fps = (n - 1) / CD.t[n - 1],
+  const n = P0.x.length,
+    fps = (n - 1) / CD.duration,
     i = ((Math.floor(clock.value * fps) % n) + n) % n || 0
   const U = 48 / P0.r,
     PX = 700,
     PY = 215
 
-  const [ar, ai] = PSF.beams_c[DL.beam_deg.indexOf(20)][DL.beam_deg.indexOf(0)]
-  const [br_, bi] = PSF.beams_c2[DL.beam_deg.indexOf(20)][DL.beam_deg.indexOf(0)]
-  const kr = (GAIN2 * (br_ * ar + bi * ai)) / (ar * ar + ai * ai),
-    ki = (GAIN2 * (bi * ar - br_ * ai)) / (ar * ar + ai * ai)
+  const [kr, ki] = PSF.mix
   const leak = (k) => {
     const g = DL.th2[k] - (TH[k] - (dMin + dMax) / 2) + ROT2,
       vx = P0.x[k] - P0.cx,
@@ -614,7 +483,7 @@ const phasor = computed(() => {
 
 const ROT2 = (330 * Math.PI) / 180
 const GAIN2 = 4.5
-const DOT = { a: [blurA, 1], b: [blurB, 1], mix: ['#999', 1], bad: ['#999', 1] } // failing: the dial's background goes faint red
+const DOT = { a: [blurA, 1], b: [blurB, 1], mix: ['#999', 1], bad: ['#999', 1] }
 // voxel centers on the slide: fixed once the view has turned, so computed only when the view changes
 const dialAt = computed(() =>
   DL.beam_deg.flatMap((az) =>
@@ -636,7 +505,6 @@ const dials = computed(() => {
     out: dialAt.value.map(([cx, cy], k) => {
       const [zr, zi] = S.z[i][k],
         [fill, op] = S === DL.two ? DOT[S.cls[k]] : DOT.a
-      const bad = S === DL.two && S.cls[k] === 'bad' // only once person 2 is there: alone, every voxel is just you
       return { cx, cy, x: cx + L * zr, y: cy - L * zi, fill, op, arm: INK, bg: '#fff', bgOp: 0.75 }
     }),
   }
@@ -686,32 +554,6 @@ const blurFull = computed(() => {
     ]),
   } // you; you + person 2
 })
-// range profile (click 5): bars under the scene, one per bin, aligned with the arcs
-const profile = computed(() => {
-  const e = ease(st.profile.value),
-    base = 512,
-    n = Math.round(props.maxM / props.binM),
-    out = []
-  for (let i = 0; i < n; i++) {
-    // one reflector's echo at our range resolution (c / 2B = 4.39 cm: 3.41 GHz sweep): |sinc|, main lobe ~2 bins
-    const m = (i + 0.5) * props.binM,
-      u = (m - props.rangeM) / props.resM
-    const peak = Math.abs(u === 0 ? 1 : Math.sin(Math.PI * u) / (Math.PI * u))
-    const h =
-      (3 + 4 * Math.abs(Math.sin(i * 12.9898) * 0.5 + Math.sin(i * 3.1) * 0.3) + 70 * peak) * e
-    out.push({
-      x: RX + i * props.binM * S + 0.6,
-      w: props.binM * S - 1.2,
-      y: base - h,
-      h,
-      on: i === k.value,
-    })
-  }
-  return { bars: out, base, o: Math.min(1, e * 2) }
-})
-const ticks = computed(() =>
-  [0, 0.5, 1, 1.5, 2, 2.5].filter((m) => m <= props.maxM).map((m) => ({ m, x: RX + m * S })),
-)
 const sideOnly = computed(() => 1 - turn.value) // bin arcs and the stopwatch belong to the top view
 </script>
 
@@ -842,14 +684,6 @@ const sideOnly = computed(() => 1 - turn.value) // bin arcs and the stopwatch be
       />
     </g>
 
-    <path
-      v-if="pulse"
-      :d="pulse.d"
-      fill="none"
-      :stroke="INK"
-      stroke-width="1.6"
-      :opacity="pulse.o"
-    />
     <path v-if="trip.out" :d="trip.out.d" fill="none" :stroke="INK" stroke-width="1.6" />
     <path
       v-if="trip.back"
@@ -882,179 +716,14 @@ const sideOnly = computed(() => 1 - turn.value) // bin arcs and the stopwatch be
       <text :x="voxel.lx - 35" :y="voxel.ly + 5" text-anchor="end" font-weight="600">voxel</text>
     </g>
 
-    <g v-if="!bare && phasor" :opacity="phasor.e">
-      <path
-        :d="`M${phasor.PX - 95} ${phasor.o[1]}H${phasor.PX + 95}M${phasor.o[0]} ${phasor.PY + 95}V${phasor.PY - 95}`"
-        stroke="#999"
-        stroke-width="1"
-      />
-      <text
-        :x="phasor.PX"
-        :y="phasor.PY - 136"
-        text-anchor="middle"
-        font-weight="600"
-        style="font-size: 15px"
-      >
-        Modulated signal
-      </text>
-      <text :x="phasor.PX + 99" :y="phasor.o[1] + 4">I</text>
-      <text :x="phasor.o[0] + 4" :y="phasor.PY - 99">Q</text>
-      <circle
-        :cx="phasor.PX"
-        :cy="phasor.PY"
-        :r="48"
-        fill="none"
-        stroke="#ccc"
-        stroke-width="1"
-        :opacity="1 - phasor.j"
-      />
-      <circle
-        v-if="phasor.j > 0"
-        :cx="phasor.jc[0]"
-        :cy="phasor.jc[1]"
-        :r="phasor.jr"
-        fill="none"
-        stroke="#ccc"
-        stroke-width="1"
-        :opacity="phasor.j"
-      />
-
-      <path
-        :d="phasor.trail"
-        fill="none"
-        :stroke="blurA"
-        stroke-width="2"
-        stroke-opacity="0.5"
-        stroke-linecap="round"
-      />
-      <line
-        :x1="phasor.PX"
-        :y1="phasor.PY"
-        :x2="phasor.mid[0]"
-        :y2="phasor.mid[1]"
-        :stroke="blurA"
-        stroke-width="2.5"
-        stroke-linecap="round"
-      />
-      <g v-if="phasor.j > 0" :opacity="phasor.j">
-        <line
-          :x1="phasor.jc[0]"
-          :y1="phasor.jc[1]"
-          :x2="phasor.tip[0]"
-          :y2="phasor.tip[1]"
-          stroke="#2ca02c"
-          stroke-width="1.5"
-          stroke-dasharray="4 3"
-        />
-        <circle :cx="phasor.jc[0]" :cy="phasor.jc[1]" r="2.5" fill="#2ca02c" />
-      </g>
-      <line
-        v-if="phasor.j > 0"
-        :x1="phasor.mid[0]"
-        :y1="phasor.mid[1]"
-        :x2="phasor.tip[0]"
-        :y2="phasor.tip[1]"
-        :stroke="blurB"
-        stroke-width="3"
-        stroke-linecap="round"
-      />
-
-      <circle :cx="phasor.PX" :cy="phasor.PY" r="2.5" :fill="INK" />
-
-      <circle
-        :cx="phasor.tip[0]"
-        :cy="phasor.tip[1]"
-        r="4"
-        :fill="phasor.j > 0 ? '#2ca02c' : blurA"
-        :stroke="INK"
-        stroke-width="1"
-      />
-      <text
-        :x="phasor.PX"
-        :y="phasor.BY - 32"
-        text-anchor="middle"
-        font-weight="600"
-        style="font-size: 15px"
-      >
-        Demodulated signal
-      </text>
-      <path
-        v-if="phasor.br"
-        :d="phasor.br"
-        fill="none"
-        :stroke="blurA"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-      />
-      <circle
-        :cx="phasor.bdot[0]"
-        :cy="phasor.bdot[1]"
-        r="3.5"
-        :fill="blurA"
-        :stroke="INK"
-        stroke-width="1"
-      />
-      <g v-if="phasor.j > 0 && phasor.gr" :opacity="phasor.j">
-        <path
-          v-if="phasor.ghost"
-          :d="phasor.ghost"
-          fill="none"
-          :stroke="blurA"
-          stroke-width="1.5"
-          stroke-opacity="0.35"
-        />
-
-        <path
-          :d="phasor.gr"
-          fill="none"
-          stroke="#2ca02c"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-        />
-        <circle
-          :cx="phasor.gdot[0]"
-          :cy="phasor.gdot[1]"
-          r="3.5"
-          fill="#2ca02c"
-          :stroke="INK"
-          stroke-width="1"
-        />
-      </g>
-    </g>
-
-    <g v-if="!bare && dials" :opacity="dials.e">
-      <g v-for="(d, k) in dials.out" :key="'dl' + k">
-        <circle
-          :cx="d.cx"
-          :cy="d.cy"
-          r="11"
-          :fill="d.bg"
-          :fill-opacity="d.bgOp"
-          :stroke="INK"
-          stroke-width="0.8"
-        />
-        <line
-          :x1="d.cx"
-          :y1="d.cy"
-          :x2="d.x"
-          :y2="d.y"
-          :stroke="d.arm"
-          :stroke-opacity="d.op"
-          stroke-width="1.8"
-          stroke-linecap="round"
-        />
-        <circle
-          :cx="d.x"
-          :cy="d.y"
-          r="2.6"
-          :fill="d.fill"
-          :fill-opacity="d.op"
-          :stroke="d.arm"
-          :stroke-opacity="d.op"
-          stroke-width="0.6"
-        />
-      </g>
-    </g>
+    <RadarSignal
+      v-if="!bare && phasor"
+      :phasor="phasor"
+      :INK="INK"
+      :blur-a="blurA"
+      :blur-b="blurB"
+    />
+    <RadarDials v-if="!bare && dials" :dials="dials" :INK="INK" />
 
     <g :opacity="dim">
       <path
@@ -1067,23 +736,6 @@ const sideOnly = computed(() => 1 - turn.value) // bin arcs and the stopwatch be
         stroke-width="0.8"
         stroke-linejoin="round"
       />
-    </g>
-
-    <g :opacity="profile.o * (1 - ease(st.psf.value))">
-      <rect
-        v-for="(b, i) in profile.bars"
-        :key="i"
-        :x="b.x"
-        :y="b.y"
-        :width="b.w"
-        :height="b.h"
-        :fill="b.on ? BLUE : '#bbb'"
-      />
-      <path :d="`M${RX} ${profile.base}H${RX + maxM * S}`" stroke="#888" stroke-width="1" />
-      <text v-for="t in ticks" :key="t.m" :x="t.x" :y="profile.base + 16" text-anchor="middle">
-        {{ t.m }}
-      </text>
-      <text :x="RX + maxM * S + 10" :y="profile.base + 4">m</text>
     </g>
   </svg>
 </template>

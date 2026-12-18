@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref, watch, onBeforeUnmount } from 'vue'
+import { useTweens } from '../composables/useTweens.js'
+import { easeInOutQuad as ease } from '../utils/easing.js'
+import { computed, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
 import RadarIntro from './RadarIntro.vue'
 import ICA from '../data/ica.json'
@@ -61,36 +63,18 @@ const p = ref(0),
   ex = ref(0),
   ow = ref(0),
   ol = ref(0)
-let raf = 0
-const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2)
-const rafs = {}
-function tween(r, key, to, ms, instant) {
-  cancelAnimationFrame(rafs[key])
-  if (instant) {
-    r.value = to
-    return
-  }
-  const from = r.value,
-    t0 = performance.now()
-  const step = (now) => {
-    const k = Math.min((now - t0) / ms, 1)
-    r.value = from + (to - from) * k
-    if (k < 1) rafs[key] = requestAnimationFrame(step)
-  }
-  rafs[key] = requestAnimationFrame(step)
-}
+const tween = useTweens()
 function set(c, instant) {
-  tween(p, 'p', c >= props.fanAt ? 1 : 0, props.ms, instant)
-  tween(b, 'b', c >= props.boxAt ? 1 : 0, 600, instant)
-  tween(f, 'f', c >= props.feedAt ? 1 : 0, 2200, instant)
-  tween(ex, 'ex', c >= props.excAt ? 1 : 0, 600, instant)
-  tween(ol, 'ol', c >= props.olsAt ? 1 : 0, 900, instant)
-  tween(ow, 'ow', c >= props.ownAt ? 1 : 0, 900, instant)
-  tween(mp, 'mp', c >= props.mapAt ? 1 : 0, 900, instant)
+  tween(p, c >= props.fanAt ? 1 : 0, props.ms, instant)
+  tween(b, c >= props.boxAt ? 1 : 0, 600, instant)
+  tween(f, c >= props.feedAt ? 1 : 0, 2200, instant)
+  tween(ex, c >= props.excAt ? 1 : 0, 600, instant)
+  tween(ol, c >= props.olsAt ? 1 : 0, 900, instant)
+  tween(ow, c >= props.ownAt ? 1 : 0, 900, instant)
+  tween(mp, c >= props.mapAt ? 1 : 0, 900, instant)
 }
 watch($clicks, (c) => set(c))
 set($clicks.value, true)
-onBeforeUnmount(() => Object.values(rafs).forEach(cancelAnimationFrame))
 
 const FLIP = (j) => (j === 1 ? -1 : 1) // your component (1) drawn upside down: up = exhale
 const PERSON = { 1: { color: '#0099d6', name: 'you' }, 3: { color: '#f2c200', name: 'person 2' } }
