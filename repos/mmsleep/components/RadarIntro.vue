@@ -4,8 +4,8 @@ import { qrot, slerp, fromRows } from '../utils/projection.js'
 import RadarSignal from './radar/RadarSignal.vue'
 import RadarDials from './radar/RadarDials.vue'
 import { easeInOutCubic as ease } from '../utils/easing.js'
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useSlideContext } from '@slidev/client'
+import { computed, ref, watch } from 'vue'
+import { useIsSlideActive, useSlideContext } from '@slidev/client'
 import PSF from '../data/psf.json'
 import DL from '../data/dials.json'
 import CD from '../data/circle-demo.json'
@@ -373,25 +373,30 @@ const voxel = computed(() => {
   }
 })
 const clock = ref(0)
-let phRaf = 0
+const active = useIsSlideActive()
+let clockStart
 watch(
-  () => !props.bare && st.phasor.value > 0,
-  (on) => {
-    // the signal panel and the blur's dials (none when bare)
-    cancelAnimationFrame(phRaf)
-    if (!on) return
-    const t0 = performance.now()
+  [() => !props.bare && st.phasor.value > 0, active],
+  ([on, visible], _, onCleanup) => {
+    if (!on) {
+      clockStart = undefined
+      return
+    }
+    // Keep the time origin when Slidev caches this slide offscreen.
+    clockStart ??= performance.now()
+    if (!visible) return
+    const t0 = clockStart
     const step = (now) => {
       // redraw only when a new 32 fps data frame is due, not every screen refresh
       const c = Math.max(0, Math.floor(((now - t0) / 1000) * 32) / 32) // the first frame stamp can predate t0
       if (c !== clock.value) clock.value = c
       phRaf = requestAnimationFrame(step)
     }
-    phRaf = requestAnimationFrame(step)
+    let phRaf = requestAnimationFrame(step)
+    onCleanup(() => cancelAnimationFrame(phRaf))
   },
   { immediate: true },
 )
-onBeforeUnmount(() => cancelAnimationFrame(phRaf))
 
 const P0 = CD.trace
 
@@ -499,60 +504,59 @@ const dials = computed(() => {
   const S = j < 0.5 ? DL.one : DL.two,
     n = S.z.length,
     i = ((Math.floor(clock.value * DL.fps) % n) + n) % n || 0
+  const frame = S.z[i] // Interleaved real and imaginary components for each dial.
   const L = S === DL.two ? 10 / GAIN2 : 10 // keep the stronger sums inside their dials
   return {
     e,
     out: dialAt.value.map(([cx, cy], k) => {
-      const [zr, zi] = S.z[i][k],
+      const zr = frame[2 * k],
+        zi = frame[2 * k + 1],
         [fill, op] = S === DL.two ? DOT[S.cls[k]] : DOT.a
       return { cx, cy, x: cx + L * zr, y: cy - L * zi, fill, op, arm: INK, bg: '#fff', bgOp: 0.75 }
     }),
   }
 })
 
-const paint = (layers) => {
-  // layers: [cells, color]; later layers multiply over earlier ones (cyan x yellow = green)
+// The two images depend on the projection. Only their opacity changes during the fade.
+const blurFull = computed(() => {
   const c = document.createElement('canvas')
   c.width = 1960
   c.height = 1104
   const g = c.getContext('2d')
   g.scale(2, 2)
-  layers.forEach(([cells, color], i) => {
-    g.globalCompositeOperation = i ? 'multiply' : 'source-over'
-    g.fillStyle = color
-    for (const q of cells) {
-      g.globalAlpha = Math.min(1, q.a)
-      g.fill(new Path2D(q.d))
-    }
-  })
-  return c.toDataURL()
-}
-const blurFull = computed(() => {
-  // cells at full strength; fades go on the image's opacity
-  if (st.psf.value <= 0) return null
-  const r = props.rangeM,
-    D = 2.5,
-    cells = [],
-    cells2 = [],
-    rad = (d) => (d * Math.PI) / 180
-  const pt = (az, el) => P(...dir(rad(az), rad(el), r))
-  const at = (az, el, img) => Math.sqrt(img[Math.round(az) - PSF.deg0][Math.round(el) - PSF.deg0])
-  for (let az = -70; az < 70; az += D)
-    for (let el = -70; el < 70; el += D) {
+  g.fillStyle = blurA
+  const second = []
+  const rad = (d) => (d * Math.PI) / 180
+  const pt = (az, el) => P(...dir(rad(az), rad(el), props.rangeM))
+  // Each sample is the center of a 2.5° cell spanning −70° to 70° on each axis.
+  const D = 2.5
+  for (const [i, row] of PSF.img.entries()) {
+    const az = -70 + i * D
+    for (const [j, value] of row.entries()) {
+      const a = Math.sqrt(value)
+      const b = Math.sqrt(PSF.img2[i][j])
+      if (a < 0.04 && b < 0.04) continue
+      const el = -70 + j * D
       const q = [pt(az, el), pt(az + D, el), pt(az + D, el + D), pt(az, el + D)]
       const d = 'M' + q.map((v) => v.map((x) => x.toFixed(1)).join(' ')).join('L') + 'Z'
-      const a = at(az + D / 2, el + D / 2, PSF.img),
-        a2 = at(az + D / 2, el + D / 2, PSF.img2)
-      if (a >= 0.04) cells.push({ d, a })
-      if (a2 >= 0.04) cells2.push({ d, a: a2 })
+      const path = new Path2D(d)
+      if (a >= 0.04) {
+        g.globalAlpha = Math.min(1, a)
+        g.fill(path)
+      }
+      if (b >= 0.04) second.push({ path, alpha: b })
     }
-  return {
-    a: paint([[cells, blurA]]),
-    ab: paint([
-      [cells, blurA],
-      [cells2, blurB],
-    ]),
-  } // you; you + person 2
+  }
+  const a = c.toDataURL()
+  g.globalCompositeOperation = 'multiply'
+  g.fillStyle = blurB
+  for (const { path, alpha } of second) {
+    g.globalAlpha = Math.min(1, alpha)
+    g.fill(path)
+  }
+  const ab = c.toDataURL()
+  c.width = 0
+  return { a, ab }
 })
 const sideOnly = computed(() => 1 - turn.value) // bin arcs and the stopwatch belong to the top view
 </script>
@@ -611,7 +615,7 @@ const sideOnly = computed(() => 1 - turn.value) // bin arcs and the stopwatch be
       <path :d="binFill" :fill="BLUE" fill-opacity="0.35" />
     </g>
 
-    <g v-if="blurFull">
+    <g v-if="st.psf.value > 0">
       <image
         :href="blurFull.a"
         x="0"

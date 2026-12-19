@@ -1,7 +1,8 @@
 <script setup>
 import { useTweens } from '../composables/useTweens.js'
 import { easeInOutCubic as ease } from '../utils/easing.js'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useDelayedLayout } from '../composables/useChartLifecycle.js'
 import { useSlideContext } from '@slidev/client'
 import D from '../data/bands.json'
 
@@ -41,7 +42,7 @@ function link() {
     .filter(Boolean)
   ys.value = Object.fromEntries(links.value.map((l) => [l.b.at, l.y]))
 }
-const later = () => nextTick(() => setTimeout(link, 50))
+const later = useDelayedLayout(link, 50)
 onMounted(() => {
   later()
   addEventListener('resize', later)

@@ -1,5 +1,6 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
+import { onChartReady } from '../composables/useChartLifecycle.js'
 import { useSlideContext } from '@slidev/client'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
@@ -27,8 +28,7 @@ function jet(v) {
     t = x - k
   return `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(',')})`
 }
-onMounted(async () => {
-  await document.fonts.load('12px "IBM Plex Sans"')
+onChartReady(() => {
   const font = '12px "IBM Plex Sans", sans-serif',
     dy = B.spec_res,
     top = (B.spec.length - 0.5) * dy
@@ -80,6 +80,7 @@ onMounted(async () => {
     ],
     box.value,
   )
+  return () => u.destroy()
 })
 </script>
 

@@ -29,9 +29,8 @@ function build(name, S, N, E) {
   })
   let ecg = '',
     pen = false
-  E.t.forEach((t, i) => {
-    const b = E.bpm[i],
-      x = ux(N, t)
+  E.bpm.forEach((b, i) => {
+    const x = ux(N, i * E.stepSeconds)
     if (b == null || x < 0 || x > 1) {
       pen = false
       return

@@ -1,11 +1,16 @@
 <script setup>
 import { useTweens } from '../composables/useTweens.js'
 import { easeInOutQuad as ease } from '../utils/easing.js'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSlideContext } from '@slidev/client'
+import PrismCells from './PrismCells.vue'
 import S from '../data/spatial.json'
 import LN from '../data/lanes.json'
 import FN from '../data/final.json'
+import lane0 from '../data/lanes-0.png?inline'
+import lane1 from '../data/lanes-1.png?inline'
+import final0 from '../data/final-0.png?inline'
+import final1 from '../data/final-1.png?inline'
 
 const props = defineProps({
   clusterAt: { type: Number, default: 1 },
@@ -66,40 +71,8 @@ const fin = FN.lanes.map((L, m) => {
       .join('')
   return { clean: path(L.clean), gray: path(L.gray), color: COLORS[m] }
 })
-const specUrl = ref([]),
-  finUrl = ref([])
-const JET = (v) => {
-  const r = Math.min(Math.max(1.5 - Math.abs(4 * v - 3), 0), 1),
-    g = Math.min(Math.max(1.5 - Math.abs(4 * v - 2), 0), 1),
-    b = Math.min(Math.max(1.5 - Math.abs(4 * v - 1), 0), 1)
-  return [r * 255, g * 255, b * 255]
-}
-onMounted(() => {
-  const draw = (L) => {
-    const h = L.spec.length,
-      w = L.spec[0].length,
-      cv = document.createElement('canvas')
-    cv.width = w
-    cv.height = h
-    const ctx = cv.getContext('2d'),
-      im = ctx.createImageData(w, h)
-    for (let r = 0; r < h; r++)
-      for (let q = 0; q < w; q++) {
-        const v = L.spec[r][q],
-          o = 4 * (r * w + q)
-        if (v < 0) {
-          im.data.set([235, 235, 235, 255], o)
-          continue
-        }
-        const [R_, G, B] = JET(v / 255)
-        im.data.set([R_, G, B, 255], o)
-      }
-    ctx.putImageData(im, 0, 0)
-    return cv.toDataURL()
-  }
-  specUrl.value = LN.lanes.map(draw)
-  finUrl.value = FN.lanes.map(draw)
-})
+const specUrl = [lane0, lane1]
+const finUrl = [final0, final1]
 
 const N = S.xy.length,
   COLS = 9
@@ -135,12 +108,15 @@ const box = (() => {
 const items = S.xy.map(([x, y], i) => {
   const g = [60 + (i % COLS) * 96, 70 + Math.floor(i / COLS) * 105] // the gallery
   const m = [490 + x * 380, 300 + y * 210] // the cluster layout
-  const cells = S.prism[i]
-    .map(([r, b, v]) => {
-      const q = P(Math.floor(b / 7), b % 7, r - S.r_lo)
-      return { x: q[0], y: q[1], o: v, r }
-    })
-    .sort((p_, q_) => q_.r - p_.r)
+  const prism = S.prism[i] // Repeating range, beam, opacity triples.
+  const cells = []
+  for (let j = 0; j < prism.length; j += 3) {
+    const r = prism[j],
+      b = prism[j + 1]
+    const [x, y] = P(Math.floor(b / 7), b % 7, r - S.r_lo)
+    cells.push({ x, y, o: prism[j + 2], r })
+  }
+  cells.sort((a, b) => b.r - a.r)
   return { g, m, cells, col: S.cluster[i] >= 0 ? COLORS[S.cluster[i]] : '#999' }
 })
 const shown = computed(() => {
@@ -245,7 +221,7 @@ const shown = computed(() => {
         </text>
       </g>
     </g>
-    <g v-if="sp > 0 && specUrl.length" :opacity="ease(sp)">
+    <g v-if="sp > 0" :opacity="ease(sp)">
       <image
         v-for="(u, m) in specUrl"
         :key="'s' + m"
@@ -313,7 +289,7 @@ const shown = computed(() => {
       :fill="it.col"
       :opacity="it.line ? it.line.o * (1 - 0.6 * ease(sp)) * (1 - ease(fn)) : 0"
     />
-    <g v-for="(it, i) in shown" :key="i" :transform="it.tf" :opacity="it.op">
+    <g v-for="(it, i) in shown" :key="i" :transform="it.tf" :opacity="it.op" :fill="it.dot">
       <path
         :d="box"
         fill="none"
@@ -322,15 +298,7 @@ const shown = computed(() => {
         vector-effect="non-scaling-stroke"
         stroke-linejoin="round"
       />
-      <circle
-        v-for="(q, k) in it.cells"
-        :key="k"
-        :cx="q.x"
-        :cy="q.y"
-        r="1.3"
-        :fill="it.dot"
-        :fill-opacity="q.o"
-      />
+      <PrismCells :cells="it.cells" />
     </g>
   </svg>
 </template>

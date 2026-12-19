@@ -1,5 +1,6 @@
 <script setup>
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
+import { onChartReady } from '../composables/useChartLifecycle.js'
 import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
 import { useSlideContext } from '@slidev/client'
@@ -35,6 +36,11 @@ const { $clicks } = useSlideContext()
 const box = ref(null)
 const a = ref({ breath: 0, beats: 0, ibi: 0 }) // current opacities, 0..1
 let chart = null
+let fadeFrame, resizeFrame
+onBeforeUnmount(() => {
+  cancelAnimationFrame(fadeFrame)
+  cancelAnimationFrame(resizeFrame)
+})
 const target = (c) => ({
   breath: c >= props.breathAt && c < props.clearAt ? 1 : 0,
   beats: c >= props.beatsAt && c < props.endAt ? 1 : 0,
@@ -42,6 +48,7 @@ const target = (c) => ({
 })
 
 function fade(to, instant) {
+  cancelAnimationFrame(fadeFrame)
   const from = { ...a.value },
     t0 = performance.now()
   const step = (now) => {
@@ -49,13 +56,12 @@ function fade(to, instant) {
       e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2
     a.value = Object.fromEntries(Object.keys(to).map((k) => [k, from[k] + (to[k] - from[k]) * e]))
     chart?.redraw(false, false)
-    if (k < 1) requestAnimationFrame(step)
+    if (k < 1) fadeFrame = requestAnimationFrame(step)
   }
-  requestAnimationFrame(step)
+  fadeFrame = requestAnimationFrame(step)
 }
 
-onMounted(async () => {
-  await document.fonts.load('12px "IBM Plex Sans"') // canvas text needs the font loaded first
+onChartReady(() => {
   const t = B.y.map((_, i) => i / B.fps)
   const font = '12px "IBM Plex Sans", sans-serif'
   chart = new uPlot(
@@ -175,8 +181,14 @@ onMounted(async () => {
   )
   fade(target($clicks.value), true)
   if (height($clicks.value) !== props.height) resize(height($clicks.value), true)
+  return () => {
+    chart.destroy()
+    chart = null
+  }
 })
-watch($clicks, (c) => fade(target(c)))
+watch($clicks, (c) => {
+  if (chart) fade(target(c))
+})
 
 // shrink toward the top (chart height animates; the top edge stays put), clock-based, ease in-out
 let h = props.height,
@@ -185,6 +197,7 @@ const shift = ref(0) // px the chart's left edge moves right while narrowing
 const lift = ref(0) // px the whole chart moves up while shrinking: the top padding + the key's row
 const keyRow = ref(null)
 function resize(to, instant) {
+  cancelAnimationFrame(resizeFrame)
   const from = h,
     l0 = lift.value,
     w0 = w,
@@ -202,14 +215,17 @@ function resize(to, instant) {
     w = w0 + (w1 - w0) * e
     shift.value = props.width - w
     chart?.setSize({ width: Math.round(w), height: Math.round(h) })
-    if (k < 1) requestAnimationFrame(step)
+    if (k < 1) resizeFrame = requestAnimationFrame(step)
   }
-  requestAnimationFrame(step)
+  resizeFrame = requestAnimationFrame(step)
 }
 const height = (c) => (c >= props.shrinkAt ? props.shrinkTo : props.height)
-watch($clicks, (c) => {
-  if (height(c) !== Math.round(h)) resize(height(c))
-})
+watch(
+  () => height($clicks.value),
+  (to) => {
+    if (chart) resize(to)
+  },
+)
 </script>
 
 <template>

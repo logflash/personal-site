@@ -1,7 +1,8 @@
 <script setup>
 import { easeInOutCubic as ease } from '../utils/easing.js'
 import { qmul, qrot as rot, slerp } from '../utils/projection.js'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useDelayedLayout } from '../composables/useChartLifecycle.js'
 import { useSlideContext } from '@slidev/client'
 import D from '../data/bands.json'
 
@@ -116,7 +117,7 @@ function set(c, instant) {
   go(tv, 't', c >= props.turnAt ? 1 : 0, props.turnMs, instant)
 }
 watch($clicks, (c) => set(c))
-onMounted(() => nextTick(() => setTimeout(() => set($clicks.value, true), 60)))
+onMounted(useDelayedLayout(() => set($clicks.value, true), 60))
 onBeforeUnmount(() => Object.values(rafs).forEach(cancelAnimationFrame))
 const seg = (a, b) => `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`
 </script>

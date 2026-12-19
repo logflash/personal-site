@@ -1,6 +1,7 @@
 <script setup>
 import { easeInOutCubic as ease } from '../utils/easing.js'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { onChartReady } from '../composables/useChartLifecycle.js'
 import { useSlideContext } from '@slidev/client'
 import N0 from '../data/night.json'
 
@@ -106,28 +107,7 @@ const rep = ref(0)
 const pil = ref(0) // 0..1: noise pillars grayed
 const hypv = ref(0) // 0..1: hypnogram drawn in
 const top = () => N.top + (props.zoomTop - N.top) * ease(zoom.value) // bpm at the spectrogram's top edge
-const rafs = {}
-function go(v, key, to, ms, instant) {
-  cancelAnimationFrame(rafs[key])
-  const from = v.value,
-    t0 = performance.now()
-  const step = (now) => {
-    const p = instant ? 1 : Math.min((now - t0) / (ms * Math.abs(to - from) || 1), 1)
-    v.value = from + (to - from) * p
-    draw(now)
-    if (p < 1) rafs[key] = requestAnimationFrame(step)
-    else if (key === 's') tail(now)
-  }
-  rafs[key] = requestAnimationFrame(step)
-}
-function tail(start) {
-  // let the last columns finish falling
-  const step = (now) => {
-    draw(now)
-    if (now - start < props.fallMs + 50) rafs.tail = requestAnimationFrame(step)
-  }
-  rafs.tail = requestAnimationFrame(step)
-}
+let frame
 // window position in columns: cubic ease in and out, so it starts slow, races through the night and slows at the end
 const pos = (s) => N.cols * ease(s)
 function timeOf(col) {
@@ -143,7 +123,7 @@ function timeOf(col) {
 }
 
 const X = (frac) => props.x0 + frac * (props.x1 - props.x0)
-function draw(now = performance.now()) {
+function draw() {
   const cv = canvas.value
   if (!cv) return
   const ctx = cv.getContext('2d')
@@ -269,19 +249,47 @@ const topNow = computed(() => {
   return top()
 })
 
-function set(c, instant) {
-  go(sweep, 's', c >= props.slideAt ? 1 : 0, props.sweepMs, instant || c < props.slideAt)
-  go(pil, 'p', c >= props.pillarAt ? 1 : 0, props.pillarMs, instant)
-  go(hypv, 'h', c >= props.hypAt ? 1 : 0, props.hypMs, instant)
-  go(zoom, 'z', c >= props.zoomAt ? 1 : 0, props.zoomMs, instant)
-  go(rep, 'r', c >= props.reportAt ? 1 : 0, props.reportMs, instant)
+function set(c, instant = false) {
+  cancelAnimationFrame(frame)
+  const start = performance.now()
+  const tracks = []
+  function animate(value, at, ms) {
+    const to = c >= at ? 1 : 0
+    const from = value.value
+    if (from === to) return
+    const duration = instant ? 0 : ms * Math.abs(to - from)
+    tracks.push({ value, from, to, duration })
+  }
+  animate(sweep, props.slideAt, c < props.slideAt ? 0 : props.sweepMs)
+  animate(pil, props.pillarAt, props.pillarMs)
+  animate(hypv, props.hypAt, props.hypMs)
+  animate(zoom, props.zoomAt, props.zoomMs)
+  animate(rep, props.reportAt, props.reportMs)
+
+  // Update all tracks before painting. The hypnogram only affects the SVG.
+  function step(now) {
+    const elapsed = Math.max(0, now - start)
+    let repaint = instant
+    for (let i = tracks.length - 1; i >= 0; i--) {
+      const { value, from, to, duration } = tracks[i]
+      if (elapsed >= duration) {
+        value.value = to
+        tracks.splice(i, 1)
+      } else {
+        value.value = from + (to - from) * (elapsed / duration)
+      }
+      if (value !== hypv) repaint = true
+    }
+    if (repaint) draw()
+    if (tracks.length) frame = requestAnimationFrame(step)
+  }
+  frame = requestAnimationFrame(step)
 }
 watch($clicks, (c) => set(c))
-onMounted(async () => {
-  await document.fonts.load("12px 'IBM Plex Sans'")
+onChartReady(() => {
   set($clicks.value, true)
 })
-onBeforeUnmount(() => Object.values(rafs).forEach(cancelAnimationFrame))
+onBeforeUnmount(() => cancelAnimationFrame(frame))
 </script>
 
 <template>
