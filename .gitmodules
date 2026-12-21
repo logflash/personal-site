@@ -2,3 +2,7 @@
 	path = repos/glyphflux
 	url = https://github.com/logflash/glyphflux.git
 	branch = main
+[submodule "repos/gt-rrweb"]
+	path = repos/gt-rrweb
+	url = git@github.com:logflash/gt-rrweb.git
+	branch = main
