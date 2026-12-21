@@ -69,7 +69,10 @@
     inset: -10px;
   }
 
+  /* Reserve the button's space so scrolling never resizes the heading row. */
   .back-to-top {
+    display: flex;
+    visibility: hidden;
     color: var(--acc);
     border-color: color-mix(in srgb, var(--acc) 55%, var(--line));
     background: var(--hov);
@@ -205,7 +208,7 @@
   }
 
   :where(body[data-page-scrolled]) .back-to-top {
-    display: flex;
+    visibility: visible;
   }
 
   @media (hover: hover) {

@@ -32,7 +32,8 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
                 top: target.getBoundingClientRect().top,
                 height: target.getBoundingClientRect().height,
                 arrows: [...document.querySelectorAll('.back-to-top')].filter(
-                  (node) => getComputedStyle(node).display !== 'none',
+                  (node) =>
+                    node.getClientRects().length && getComputedStyle(node).visibility === 'visible',
                 ).length,
                 open: target instanceof HTMLDetailsElement ? target.open : null,
                 missingLogos: [...document.querySelectorAll('.resume-entry-logo img')]

@@ -13,6 +13,32 @@ const engines = {
 for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(engines)) {
   const browser = await engines[name]()
   try {
+    const mobile = await browser.newPage({ viewport: { width: 390, height: 700 }, hasTouch: true })
+    const headings = mobile.locator('.resume-page .h-row h3')
+    const positions = () =>
+      headings.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const rect = node.getBoundingClientRect()
+          // Firefox rounds viewport-relative coordinates differently after scrolling.
+          return [rect.left, rect.top + scrollY, rect.width, rect.height].map((n) => n.toFixed(2))
+        }),
+      )
+    for (const locale of ['en', 'es', 'ja']) {
+      await mobile.goto(`${base}/${locale}/resume`, { waitUntil: 'networkidle' })
+      await mobile.evaluate(() => document.fonts.ready.then(() => undefined))
+      const arrow = mobile.locator('.resume-page .back-to-top').first()
+      await arrow.waitFor({ state: 'hidden' })
+      const before = await positions()
+      assert.ok(before.length)
+      await mobile.evaluate(() => scrollTo({ top: 80, behavior: 'instant' }))
+      await arrow.waitFor({ state: 'visible' })
+      assert.deepEqual(await positions(), before, 'showing the arrow must not move headings')
+      await arrow.tap()
+      await mobile.waitForFunction(() => scrollY === 0)
+      await arrow.waitFor({ state: 'hidden' })
+      assert.deepEqual(await positions(), before, 'hiding the arrow must not move headings')
+    }
+    await mobile.close()
     const page = await browser.newPage({ viewport: { width: 390, height: 500 }, hasTouch: false })
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
