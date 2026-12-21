@@ -379,6 +379,7 @@ function PublicationEntry({
 }) {
   const gt = useMdxGT()
   const entry = useRememberedDisclosure(`publication:${publicationId ?? name}`)
+  const preprint = url.startsWith('/preprints/')
   useLayoutEffect(() => {
     if (!publicationId) return
     const reveal = () => {
@@ -402,7 +403,7 @@ function PublicationEntry({
           <strong className="resume-entry-title">{name}</strong>
           {authors && publicationId && <PublicationAuthors id={publicationId} authors={authors} />}
           <span className="publication-entry-meta">
-            {venue}
+            <span data-_gt-hash={translationHash(venue)}>{gt(venue)}</span>
             <DisclosureLabel />
           </span>
         </span>
@@ -411,7 +412,7 @@ function PublicationEntry({
         <p className="resume-copy-paragraph" data-_gt-hash={translationHash(description)}>
           {gt(description)}
         </p>
-        <a href={url} {...externalProps(true)}>
+        <a href={url} target="_blank" rel={preprint ? 'nofollow noreferrer' : 'noreferrer'}>
           <span data-_gt-hash={translationHash(translatedLabel)}>{gt(translatedLabel)}</span> ↗
         </a>
         {publicationId && <PublicationTools publicationId={publicationId} authors={authors} />}

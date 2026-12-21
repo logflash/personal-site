@@ -38,7 +38,7 @@ export default defineConfig({
   // and TanStack Start SSR pipeline as the handwritten TSX components.
   plugins: [
     {
-      name: 'unlisted-photo-headers',
+      name: 'local-static-routes',
       configureServer(server) {
         // Preview the built deck at the same URL as production, without a
         // second dev server or sending Slidev assets through the React router.
@@ -82,11 +82,13 @@ export default defineConfig({
           res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
           res.end(data)
         })
-        // Vercel applies these to the static image in production. Mirror them
-        // locally because public assets bypass the application middleware.
+        // Mirror Vercel headers for public assets that bypass application middleware.
         server.middlewares.use((req, res, next) => {
-          if (new URL(req.url ?? '/', 'http://localhost').pathname === '/headshot.png') {
+          const { pathname } = new URL(req.url ?? '/', 'http://localhost')
+          if (pathname === '/headshot.png' || pathname === '/preprints/cgm_clf.pdf') {
             res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+          }
+          if (pathname === '/headshot.png') {
             res.setHeader('Content-Disposition', 'inline; filename="headshot.png"')
           }
           next()

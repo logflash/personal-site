@@ -19,6 +19,7 @@ const MORPH_CSS_OUTPUT = join(GENERATED_DIR, 'fontMorphSources.css')
 const SOURCE_CATALOG = join(ROOT, 'src', '_gt', 'en.json')
 const TRANSLATED_ATTRIBUTES = new Set(['description', 'translatedLabel', 'translatedName'])
 const COMPONENT_TRANSLATED_ATTRIBUTES = {
+  PublicationEntry: new Set(['venue']),
   TransitionHeading: new Set(['returnLabel']),
   ResumeEntry: new Set(['date', 'fact', 'gpa', 'title']),
   ResumeSkillCard: new Set(['title']),

@@ -171,6 +171,11 @@ async function waitForServer(child, output) {
 }
 
 async function assertHttpPolicy() {
+  const preprint = await fetch(`${baseUrl}/preprints/cgm_clf.pdf`, { method: 'HEAD' })
+  assert.equal(preprint.status, 200)
+  assert.equal(preprint.headers.get('content-type'), 'application/pdf')
+  assert.equal(preprint.headers.get('x-robots-tag'), 'noindex, nofollow')
+
   const first = await fetch(`${baseUrl}/en`)
   assert.equal(first.status, 200)
   const html = await first.text()
@@ -718,11 +723,13 @@ async function assertCollectionNavigation(browser) {
         )
         if (route === 'publications') {
           assert.equal(await page.locator('a[href^="https://scholar.google.com/"]').count(), 1)
-          const entry = page.locator('.publication-entry')
-          await entry.locator('summary').click()
-          assert.equal(await entry.evaluate((element) => element.open), true)
-          await entry.locator('summary').click()
-          assert.equal(await entry.evaluate((element) => element.open), false)
+          for (const id of ['cgm', 'sweetdeep']) {
+            const entry = page.locator('#' + id)
+            await entry.locator('summary').click()
+            assert.equal(await entry.evaluate((element) => element.open), true)
+            await entry.locator('summary').click()
+            assert.equal(await entry.evaluate((element) => element.open), false)
+          }
         } else {
           assert.equal(await page.locator('.project').count(), 8)
           assert.equal(await page.locator('#course-projects').count(), 0)
@@ -922,7 +929,7 @@ async function assertRecordingReplay(browser) {
   await page.locator('.pill-nav [data-page-link="publications"]').click()
   await page.waitForURL(`${baseUrl}/en/publications`)
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-font-morph-active'))
-  await page.locator('.publication-entry summary').click()
+  await page.locator('#cgm summary').click()
   await page.waitForTimeout(250)
 
   await stop.click()
@@ -1057,12 +1064,9 @@ async function assertRecordingReplay(browser) {
   assert.equal(await replayDocument.locator('.not-found').count(), 0)
   assert.equal(await replayDocument.locator('#publications').count(), 1)
   assert.equal(await replayDocument.locator('.transition-page-title').textContent(), '発表論文')
+  assert.equal(await replayDocument.locator('#cgm').evaluate((element) => element.open), true)
   assert.equal(
-    await replayDocument.locator('.publication-entry').evaluate((element) => element.open),
-    true,
-  )
-  assert.equal(
-    await replayDocument.locator('.publication-entry .resume-entry-details a').innerText(),
+    await replayDocument.locator('#cgm .resume-entry-details a').innerText(),
     '論文を開く ↗',
   )
 

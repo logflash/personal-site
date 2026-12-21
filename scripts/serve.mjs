@@ -63,7 +63,9 @@ createServer(async (req, res) => {
           200,
           {
             'content-type': MIME[extname(filePath)] ?? 'application/octet-stream',
-            ...(deck && { 'x-robots-tag': 'noindex, nofollow' }),
+            ...((deck || pathname === '/preprints/cgm_clf.pdf') && {
+              'x-robots-tag': 'noindex, nofollow',
+            }),
           },
           data,
         )
