@@ -1,0 +1,14 @@
+{
+  "name": "llm-arch-slides",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "slidev",
+    "build": "slidev build --base /slides/llm-arch/ --out ../../../../dist/client/slides/llm-arch"
+  },
+  "dependencies": {
+    "@slidev/cli": "^53.2.1",
+    "@slidev/theme-default": "^0.25.0",
+    "vue": "^3.5.0"
+  }
+}

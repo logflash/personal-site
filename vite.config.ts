@@ -43,10 +43,18 @@ export default defineConfig({
         // Preview the built deck at the same URL as production, without a
         // second dev server or sending Slidev assets through the React router.
         server.middlewares.use(async (req, res, next) => {
-          const pathname = new URL(req.url ?? '/', 'http://localhost').pathname
-          if (pathname !== '/mmsleep' && !pathname.startsWith('/mmsleep/')) return next()
-          const root = resolve('dist/client/mmsleep')
-          const relative = pathname.replace(/^\/mmsleep\/?/, '') || 'index.html'
+          const { pathname, search } = new URL(req.url ?? '/', 'http://localhost')
+          const shortcut = /^\/(slides|mmsleep|llm-arch)\/?$/.exec(pathname)
+          if (shortcut) {
+            const target = shortcut[1] === 'slides' ? '/' : `/slides/${shortcut[1]}`
+            res.writeHead(307, { location: target + search })
+            return res.end()
+          }
+          if (!pathname.startsWith('/slides/')) return next()
+          const [, , deck, ...parts] = pathname.split('/')
+          if (deck !== 'mmsleep' && deck !== 'llm-arch') return next()
+          const root = resolve('dist/client/slides', deck)
+          const relative = parts.join('/') || 'index.html'
           const file = resolve(root, relative)
           if (!file.startsWith(root + sep)) {
             res.statusCode = 404
@@ -57,7 +65,7 @@ export default defineConfig({
           if (!data) {
             res.statusCode = 404
             return res.end(
-              'Build the presentation with: corepack pnpm --filter mmsleep-slides build',
+              `Build the presentation with: corepack pnpm --filter ${deck}-slides build`,
             )
           }
           const types: Record<string, string> = {

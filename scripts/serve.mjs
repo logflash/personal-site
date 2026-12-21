@@ -43,7 +43,16 @@ function send(req, res, status, headers, body) {
 createServer(async (req, res) => {
   try {
     const pathname = decodeURIComponent(req.url.split('?')[0])
-    const filePath = resolve(CLIENT_DIR, `.${pathname}`)
+    const shortcut = /^\/(slides|mmsleep|llm-arch)\/?$/.exec(pathname)
+    if (shortcut) {
+      const target = shortcut[1] === 'slides' ? '/' : `/slides/${shortcut[1]}`
+      res.writeHead(307, { location: target + new URL(req.url, 'http://localhost').search })
+      return res.end()
+    }
+    const deck = /^\/slides\/(mmsleep|llm-arch)(?:\/|$)/.test(pathname)
+    const asset =
+      deck && /^\/slides\/[^/]+\/?$/.test(pathname) ? `${pathname}/index.html` : pathname
+    const filePath = resolve(CLIENT_DIR, `.${asset}`)
     const isClientAsset = filePath.startsWith(`${CLIENT_DIR}${sep}`)
     if (pathname !== '/' && isClientAsset && existsSync(filePath)) {
       const data = await readFile(filePath).catch(() => null)
@@ -52,7 +61,10 @@ createServer(async (req, res) => {
           req,
           res,
           200,
-          { 'content-type': MIME[extname(filePath)] ?? 'application/octet-stream' },
+          {
+            'content-type': MIME[extname(filePath)] ?? 'application/octet-stream',
+            ...(deck && { 'x-robots-tag': 'noindex, nofollow' }),
+          },
           data,
         )
         return

@@ -1,0 +1,8 @@
+{
+  "name": "slides-shared",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "vue": "^3.5.0"
+  }
+}

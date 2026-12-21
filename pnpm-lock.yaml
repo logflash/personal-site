@@ -244,7 +244,19 @@ importers:
         specifier: 4.1.11
         version: 4.1.11(@opentelemetry/api@1.9.1)(@types/node@22.20.1)(vite@8.4.3(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.12)(yaml@2.9.1))
 
-  repos/mmsleep:
+  repos/slideshows/decks/llm-arch:
+    dependencies:
+      '@slidev/cli':
+        specifier: ^53.2.1
+        version: 53.3.1(@nuxt/kit@3.21.11)(@oxc-project/types@0.161.0)(@types/markdown-it@14.2.0)(@types/node@22.20.1)(@vitejs/devtools-kit@0.7.6(cac@7.1.1)(crossws@0.4.17(srvx@1.0.10))(srvx@1.0.10)(vite@8.4.3(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.12)(yaml@2.9.1)))(@vue/compiler-sfc@3.5.47)(cac@7.1.1)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(lightningcss@1.33.0)(markdown-it@15.0.3)(oxc-parser@0.153.0)(postcss@8.5.35)(react@19.2.8)(rolldown@1.4.0)(rollup@4.62.5)(srvx@1.0.10)(tsx@4.23.12)
+      '@slidev/theme-default':
+        specifier: ^0.25.0
+        version: 0.25.0
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@6.0.3)
+
+  repos/slideshows/decks/mmsleep:
     dependencies:
       '@slidev/cli':
         specifier: ^53.2.1
@@ -258,6 +270,24 @@ importers:
       uplot:
         specifier: ^1.6.32
         version: 1.6.32
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@6.0.3)
+
+  repos/slideshows/shared:
+    dependencies:
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@6.0.3)
+
+  repos/slideshows/template:
+    dependencies:
+      '@slidev/cli':
+        specifier: ^53.2.1
+        version: 53.3.1(@nuxt/kit@3.21.11)(@oxc-project/types@0.161.0)(@types/markdown-it@14.2.0)(@types/node@22.20.1)(@vitejs/devtools-kit@0.7.6(cac@7.1.1)(crossws@0.4.17(srvx@1.0.10))(srvx@1.0.10)(vite@8.4.3(@types/node@22.20.1)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.12)(yaml@2.9.1)))(@vue/compiler-sfc@3.5.47)(cac@7.1.1)(crossws@0.4.17(srvx@1.0.10))(esbuild@0.28.2)(lightningcss@1.33.0)(markdown-it@15.0.3)(oxc-parser@0.153.0)(postcss@8.5.35)(react@19.2.8)(rolldown@1.4.0)(rollup@4.62.5)(srvx@1.0.10)(tsx@4.23.12)
+      '@slidev/theme-default':
+        specifier: ^0.25.0
+        version: 0.25.0
       vue:
         specifier: ^3.5.0
         version: 3.5.47(typescript@6.0.3)

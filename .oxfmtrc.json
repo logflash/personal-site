@@ -5,7 +5,7 @@
     "src/generated/",
     "repos/glyphflux/",
     "repos/gt-rrweb/",
-    "repos/mmsleep/slides.md",
+    "repos/slideshows/**/slides.md",
     "gt-lock.json",
     "gt.config.json"
   ],

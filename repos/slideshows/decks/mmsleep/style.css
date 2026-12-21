@@ -1,0 +1,11 @@
+@import '../../shared/style.css';
+
+/* slide 3: even left/right padding on its last frame */
+.nudge-left {
+  transform: translateX(-3px);
+}
+
+/* Composite the animated SVG at slide resolution so the traces stay aligned when scaled. */
+.slidev-layout.heart-rate-build {
+  transform: translateZ(0);
+}

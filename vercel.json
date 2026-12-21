@@ -80,7 +80,7 @@
       ]
     },
     {
-      "source": "/mmsleep/:path*",
+      "source": "/slides/:path*",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
         { "key": "Cross-Origin-Embedder-Policy", "value": "unsafe-none" },
@@ -89,6 +89,10 @@
     }
   ],
   "redirects": [
+    { "source": "/slides", "destination": "/", "permanent": false },
+    { "source": "/slides/", "destination": "/", "permanent": false },
+    { "source": "/:deck(mmsleep|llm-arch)", "destination": "/slides/:deck", "permanent": false },
+    { "source": "/:deck(mmsleep|llm-arch)/", "destination": "/slides/:deck", "permanent": false },
     {
       "source": "/",
       "has": [{ "type": "cookie", "key": "generaltranslation.locale", "value": "en" }],
@@ -110,8 +114,8 @@
     { "source": "/", "destination": "/en", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/mmsleep", "destination": "/mmsleep/index.html" },
-    { "source": "/mmsleep/", "destination": "/mmsleep/index.html" },
+    { "source": "/slides/:deck(mmsleep|llm-arch)", "destination": "/slides/:deck/index.html" },
+    { "source": "/slides/:deck(mmsleep|llm-arch)/", "destination": "/slides/:deck/index.html" },
     { "source": "/(.*)", "destination": "/api/ssr" }
   ]
 }

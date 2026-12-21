@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "glyphflux": "node repos/glyphflux/bin/glyphflux.js",
+    "slides:new": "node repos/slideshows/new.js",
     "fonts:ja:build": "node scripts/build-japanese-font-subsets.mjs",
     "fonts:check": "node scripts/check-japanese-font-coverage.mjs",
     "sync:mdx": "node scripts/sync-mdx-messages.js",
@@ -21,7 +22,8 @@
     "prehost": "node scripts/sync-mdx-messages.js && corepack pnpm run sync:vendored && node resume/build.js",
     "host": "vite dev --host",
     "prebuild": "node scripts/sync-mdx-messages.js && corepack pnpm run sync:vendored",
-    "build": "node resume/build.js && node resume/check.js && vite build && corepack pnpm --filter mmsleep-slides build && tsc --noEmit",
+    "slides:build": "corepack pnpm --filter mmsleep-slides --filter llm-arch-slides --workspace-concurrency=1 run build",
+    "build": "node resume/build.js && node resume/check.js && vite build && corepack pnpm run slides:build && tsc --noEmit",
     "start": "node scripts/serve.mjs",
     "audit:security": "corepack pnpm audit --audit-level high",
     "test:security": "node scripts/security-regression.mjs",

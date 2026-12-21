@@ -1,0 +1,6 @@
+@import '../shared/style.css';
+
+.slidev-layout.two-cols {
+  align-content: center;
+  column-gap: 3rem;
+}
