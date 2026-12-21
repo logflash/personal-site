@@ -31,6 +31,7 @@ import morphSourcesCssUrl from '../generated/fontMorphSources.css?url'
 import { FONT_MORPH_CAUSE_STORAGE_KEY } from '../lib/fontMorphCause'
 import { useRouteFocus } from '../hooks/useRouteFocus'
 import { usePageMemory } from '../hooks/usePageMemory'
+import { useHistoryFontMorph } from '../hooks/useFontMorphNavigation'
 import { THEME_BOOT_SCRIPT } from '../lib/theme'
 import { LOCALE_PICKER_BOOT_SCRIPT } from '../lib/localePicker'
 import { PAGE_MEMORY_KEY, READING_RESTORE_BOOT_SCRIPT } from '../lib/pageMemory'
@@ -138,14 +139,32 @@ export const Route = createRootRoute({
       })
     }
   },
-  loader: async ({ location }) => {
-    // Unprefixed paths redirect before loading; explicit URL locales win.
-    const locale = localeFromPath(location.pathname) ?? DEFAULT_LOCALE
-    return {
-      locale,
-      translations: await loadTranslations(locale),
-      resetContributionCue: contributionCueShouldReset(),
-    }
+  shouldReload: ({ location }) =>
+    typeof document !== 'undefined' &&
+    localeFromPath(location.pathname) !== document.documentElement.lang,
+  loader: {
+    staleReloadMode: 'blocking',
+    handler: async ({ location }) => {
+      // Unprefixed paths redirect before loading; explicit URL locales win.
+      const locale = localeFromPath(location.pathname) ?? DEFAULT_LOCALE
+      const translations = loadTranslations(locale)
+      if (
+        typeof document !== 'undefined' &&
+        locale === 'ja' &&
+        document.documentElement.lang !== locale
+      ) {
+        await Promise.allSettled([
+          document.fonts.load('400 16px "Noto Sans JP"'),
+          document.fonts.load('600 16px "Noto Sans JP"'),
+          document.fonts.load('600 16px "Noto Serif JP"'),
+        ])
+      }
+      return {
+        locale,
+        translations: await translations,
+        resetContributionCue: contributionCueShouldReset(),
+      }
+    },
   },
   head: ({ loaderData }) => ({
     meta: [
@@ -212,6 +231,7 @@ export const Route = createRootRoute({
 function RootDocument({ children }: { children: ReactNode }) {
   useRouteFocus()
   usePageMemory()
+  useHistoryFontMorph()
   const nonce = useRouter().options.ssr?.nonce
   const { locale, translations, resetContributionCue } = Route.useLoaderData()
   const [replay, setReplay] = useState<RecorderBundle | null>(null)

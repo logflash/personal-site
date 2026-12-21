@@ -33,16 +33,21 @@ try {
     ]) {
       for (const position of ['middle', 'inside', 'bottom']) {
         const context = await browser.newContext({ viewport: { width, height: 850 } })
-        // Observe every animation frame from the start of the new document,
-        // including SSR before hydration. A final scroll assertion alone misses
+        // Observe every animation frame across the language switch,
+        // including the first translated frame. A final scroll assertion alone misses
         // the top-of-page flash this regression is intended to catch.
         await context.addInitScript(
-          ({ anchor }) => {
+          ({ anchor, next }) => {
             window.__readingFrames = []
             function sample() {
               const body = document.body
               const main = document.querySelector('main')
-              if (body && main && window.__readingFrames.length < 500) {
+              if (
+                body &&
+                main &&
+                document.documentElement.lang === next &&
+                window.__readingFrames.length < 500
+              ) {
                 const style = getComputedStyle(body)
                 const entry = [...document.querySelectorAll('[data-reading-anchor]')].find(
                   (element) => element.dataset.readingAnchor === anchor,
@@ -62,7 +67,7 @@ try {
             }
             requestAnimationFrame(sample)
           },
-          { anchor },
+          { anchor, next },
         )
         const page = await context.newPage()
         page.on('pageerror', (error) => errors.push(error.message))
@@ -138,13 +143,10 @@ try {
           } else switcher.querySelector(`[data-locale="${locale}"]`).click()
         }, next)
         await page.waitForURL(`${base}/${next}/resume${position === 'bottom' ? '#experience' : ''}`)
+        await page.waitForFunction(() => window.__readingFrames.length > 0)
         await settled(page)
         const frames = await page.evaluate(() => window.__readingFrames)
         const visible = frames.filter((frame) => frame.visible)
-        assert.ok(
-          frames.some((frame) => !frame.visible),
-          'destination waits for its restored layout',
-        )
         assert.ok(visible.length, 'destination becomes visible')
         for (const frame of visible) {
           assert.deepEqual(frame.boxes, before.boxes, 'no visible frame with reset disclosures')

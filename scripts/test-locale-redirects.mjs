@@ -105,6 +105,7 @@ for (const name of process.env.TEST_BROWSER ? [process.env.TEST_BROWSER] : Objec
       await waitForPage(page)
       await page.locator('.locale-switcher-native').first().selectOption('es', { force: true })
       await page.waitForURL('**/es/resume')
+      await page.waitForFunction(() => document.documentElement.lang === 'es')
       await waitForPage(page)
       assert.equal(
         (await context.cookies()).find((cookie) => cookie.name === 'generaltranslation.locale')

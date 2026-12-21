@@ -4,7 +4,7 @@ export const PAGE_MEMORY_KEY = 'ian-site-page-memory-v1'
 // and filters; usePageMemory then measures the translated layout and reveals it.
 // Fresh loads/reloads and blocked storage retain the normal SSR paint. If the
 // client bundle fails to load, the watchdog still makes the document readable.
-export const READING_RESTORE_BOOT_SCRIPT = `(()=>{try{const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');const navigation=performance.getEntriesByType('navigation')[0];if(navigation?.type!=='reload'&&memory?.language?.path===location.pathname&&Number.isFinite(memory.language.snapshot?.position?.y)){document.documentElement.dataset.initialReading='';history.scrollRestoration='manual';setTimeout(()=>document.documentElement.removeAttribute('data-initial-reading'),5000)}}catch{}})()`
+export const READING_RESTORE_BOOT_SCRIPT = `(()=>{try{const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');const navigation=performance.getEntriesByType('navigation')[0];if(navigation?.type==='back_forward'&&memory?.entries?.[history.state?.__TSR_key]){document.documentElement.dataset.initialReading='';history.scrollRestoration='manual';setTimeout(()=>document.documentElement.removeAttribute('data-initial-reading'),5000)}}catch{}})()`
 
 interface ReadingPosition {
   y: number
@@ -21,7 +21,6 @@ export interface ReadingSnapshot {
 
 interface PageMemory {
   entries: Record<string, ReadingSnapshot>
-  language?: { path: string; snapshot: ReadingSnapshot }
 }
 
 let cache: PageMemory | undefined
@@ -47,14 +46,12 @@ export function initialSnapshot() {
   const navigation = performance.getEntriesByType('navigation')[0] as
     | PerformanceNavigationTiming
     | undefined
-  if (navigation?.type !== 'reload' && memory.language?.path === location.pathname)
-    return memory.language.snapshot
   return navigation?.type === 'back_forward' ? memory.entries[history.state?.__TSR_key] : undefined
 }
 
-export function restoreValues(snapshot?: ReadingSnapshot) {
+export function restoreValues(snapshot: ReadingSnapshot | undefined, samePage: boolean) {
   activeValues = { ...snapshot?.values }
-  document.dispatchEvent(new Event(RESTORE_VALUES_EVENT))
+  if (samePage) document.dispatchEvent(new Event(RESTORE_VALUES_EVENT))
 }
 
 export function persistPageMemory() {
@@ -79,7 +76,15 @@ export function readValue(key: string) {
 }
 
 export function captureSnapshot(): ReadingSnapshot {
-  return { position: capturePosition(), values: { ...activeValues } }
+  // Native toggle events are queued. Read the actual disclosure state even
+  // when a traversal follows a click in the same task.
+  const values = { ...activeValues }
+  for (const entry of document.querySelectorAll<HTMLDetailsElement>(
+    'details[data-reading-anchor]',
+  )) {
+    values[entry.dataset.readingAnchor!] = entry.open
+  }
+  return { position: capturePosition(), values }
 }
 
 function capturePosition(): ReadingPosition {
@@ -98,9 +103,4 @@ function capturePosition(): ReadingPosition {
     offset: anchor?.getBoundingClientRect().top,
     graphX: document.querySelector<HTMLElement>('.cg-scroller')?.scrollLeft,
   }
-}
-
-export function rememberLanguagePosition(path: string) {
-  pageMemory().language = { path, snapshot: captureSnapshot() }
-  persistPageMemory()
 }

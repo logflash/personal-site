@@ -5,6 +5,11 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
 import { assertBrowserPreferences } from './browser-preferences-regression.mjs'
+import {
+  analyzePointerInput,
+  compressTimeline,
+  detectDoubleClicks,
+} from '../repos/gt-rrweb/src/replay/director.ts'
 
 const port = Number(process.env.SECURITY_TEST_PORT ?? 4327)
 const baseUrl = `http://localhost:${port}`
@@ -838,6 +843,29 @@ async function assertMorphCauses(browser) {
         assert.equal(events[0].source.style.fontWeight, cause === 'card' ? '500' : '400')
         assert.equal(events[1].target.style.fontWeight, settledWeight)
       }
+      // Both visits are now in history. Each must return to its own link,
+      // even though the most recent click selected the navigation surface.
+      if (route === 'publications') {
+        const card = 'publications-title'
+        const navigation = `${card}::${surface}`
+        for (const direction of ['goBack', 'goForward']) {
+          const keys = [navigation, navigation, card, card]
+          if (direction === 'goForward') keys.reverse()
+          for (const [index, key] of keys.entries()) {
+            await page.evaluate(() => (globalThis.__causeEvents = []))
+            await page[direction]()
+            await page.waitForFunction(() => globalThis.__causeEvents.length > 0)
+            await page.waitForFunction(
+              () => !document.documentElement.hasAttribute('data-font-morph-active'),
+            )
+            const events = await page.evaluate(() => globalThis.__causeEvents)
+            assert.equal(events.length, 1)
+            assert.equal(events[0].key, key)
+            assert.equal(events[0].source.style.fontRole, index % 2 ? 'serif' : 'sans')
+            assert.equal(events[0].target.style.fontRole, index % 2 ? 'sans' : 'serif')
+          }
+        }
+      }
     }
     if (width === 1365) {
       await page.locator('.side-nav [data-page-link="publications"]').click()
@@ -926,8 +954,31 @@ async function assertRecordingReplay(browser) {
   await page.locator('.identity-text-link').click()
   await page.waitForURL(`${baseUrl}/en`)
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-font-morph-active'))
+  await page.evaluate(() => {
+    window.__turns = []
+    window.addEventListener('font-morph:record', ({ detail }) => {
+      window.__turns.push(detail)
+      window.__firstLayer ??= document.querySelector('.font-morph-layer')
+    })
+  })
   await page.locator('.pill-nav [data-page-link="publications"]').click()
   await page.waitForURL(`${baseUrl}/en/publications`)
+  await page.waitForFunction(() => window.__turns.length === 1)
+  await page.waitForTimeout(350)
+  for (let i = 0; i < 6; i++) {
+    if (i % 2) await page.goForward()
+    else await page.goBack()
+    await page.waitForURL(i % 2 ? `${baseUrl}/en/publications` : `${baseUrl}/en`)
+    await page.waitForFunction((n) => window.__turns.length >= n, i + 2)
+    assert.equal(
+      await page.evaluate(
+        () => window.__firstLayer === document.querySelector('.font-morph-layer'),
+      ),
+      true,
+      'Back and Forward must keep the same live renderer',
+    )
+    if (i === 0) await page.waitForTimeout(100)
+  }
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-font-morph-active'))
   await page.locator('#cgm summary').click()
   await page.waitForTimeout(250)
@@ -960,6 +1011,23 @@ async function assertRecordingReplay(browser) {
   const downloadPath = await download.path()
   assert.ok(downloadPath, 'the replay JSON download must complete')
   const recordedBundle = JSON.parse(await readFile(downloadPath, 'utf8'))
+  // Export keeps original timestamps. Seek on the same clock as the player.
+  const { isDirectedClick } = analyzePointerInput(recordedBundle.events)
+  const timeline = compressTimeline(
+    recordedBundle.events,
+    detectDoubleClicks(recordedBundle.events, isDirectedClick),
+    isDirectedClick,
+  )
+  const turns = timeline.filter(
+    (event) => event.type === 5 && event.data?.tag === 'font-morph' && event.data.payload.segment,
+  )
+  assert.deepEqual(
+    turns.map((event) => event.data.payload.segment.to),
+    [0, 1, 0, 1, 0, 1],
+  )
+  for (const { data } of turns) {
+    assert.ok(data.payload.segment.from > 0 && data.payload.segment.from < 1)
+  }
   const backdropEvents = await page.locator('dialog[open]').evaluate((dialog, recording) => {
     const dataTransfer = new DataTransfer()
     dataTransfer.items.add(
@@ -1038,6 +1106,23 @@ async function assertRecordingReplay(browser) {
       { timeout: 30_000 },
     )
     await page.locator('#playBtn').click()
+    const firstTime = timeline[0].timestamp
+    const duration = timeline.at(-1).timestamp - firstTime
+    for (const time of [
+      (turns[0].timestamp + turns[1].timestamp) / 2,
+      turns.at(-1).timestamp + turns.at(-1).data.payload.duration / 2,
+    ]) {
+      await scrubTo((time - firstTime) / duration)
+      const painted = await page
+        .locator('#director canvas[data-font-morph-renderer="sdf"]')
+        .evaluate((canvas) =>
+          canvas
+            .getContext('2d')
+            .getImageData(0, 0, canvas.width, canvas.height)
+            .data.some((value, index) => index % 4 === 3 && value > 0),
+        )
+      assert.ok(painted, `Interrupted ${locale} replay must have visible ink`)
+    }
     console.log(`Replay reconstructed a visible Glyphflux frame: ${locale}.`)
   }
   await page.locator('#flags button[data-loc="en"]').click()

@@ -1,8 +1,7 @@
-import { useRouterState } from '@tanstack/react-router'
+import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import loadTranslations from '../loadTranslations'
 import { useLocale } from '../lib/i18n'
-import { rememberLanguagePosition } from '../lib/pageMemory'
 import {
   LOCALE_NATIVE_NAMES,
   SUPPORTED_LOCALES,
@@ -10,27 +9,8 @@ import {
   persistLocaleCookie,
 } from '../lib/localePath'
 
-const prefetchedDocuments = new Set<string>()
-
-function prefetchDocument(href: string) {
-  if (prefetchedDocuments.has(href)) return
-  prefetchedDocuments.add(href)
-
-  const link = document.createElement('link')
-  link.rel = 'prefetch'
-  link.as = 'document'
-  link.href = href
-  document.head.append(link)
-}
-
-/**
- * Locale picker for the path-prefixed routing (/en, /es, /ja). Switching is
- * a full-document navigation: the new locale's page is server-rendered (and
- * CDN-cached), and it keeps the router free to never re-run loaders within
- * a page view (see router.tsx). The cookie makes unprefixed paths remember
- * the choice on the next visit.
- */
 export function LocaleSwitcher({ suppressInteraction = false }: { suppressInteraction?: boolean }) {
+  const router = useRouter()
   const locale = useLocale()
   const location = useRouterState({ select: (state) => state.location })
   const [urlSuffix, setUrlSuffix] = useState(location.searchStr)
@@ -83,12 +63,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
     for (const alternate of SUPPORTED_LOCALES) {
       if (alternate === locale) continue
 
-      // Warm the exact JSON chunk used by GT after the navigation and the
-      // SSR document for the same locale-independent route.
       void loadTranslations(alternate).catch(() => {})
-      prefetchDocument(
-        `${pathnameForLocale(window.location.pathname, alternate)}${window.location.search}`,
-      )
     }
   }
 
@@ -97,17 +72,24 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
     prefetchScheduled.current = true
 
     // Let the pointer/focus event finish so the menu paints before module
-    // imports and document prefetching begin.
+    // imports begin.
     window.setTimeout(prefetchAlternateLocales, 0)
   }
 
   const changeLocale = (next: string, href?: string) => {
     if (suppressInteraction || next === locale) return
-    rememberLanguagePosition(pathnameForLocale(window.location.pathname, next))
+    setOpen(false)
     persistLocaleCookie(next)
-    window.location.href =
-      href ??
-      `${pathnameForLocale(window.location.pathname, next)}${window.location.search}${window.location.hash}`
+    const target = href ? new URL(href) : new URL(window.location.href)
+    target.pathname = pathnameForLocale(target.pathname, next)
+    // Language is a preference on this visit, not another step in history.
+    void router.navigate({
+      href: target.pathname + target.search + target.hash,
+      replace: true,
+      state: true,
+      resetScroll: false,
+      hashScrollIntoView: false,
+    })
   }
 
   return (

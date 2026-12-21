@@ -31,6 +31,7 @@ import { ProjectExplorer, ProjectGroup } from '../ProjectExplorer'
 import { PublicationTools } from '../PublicationTools'
 import { PublicationAuthors } from '../PublicationAuthors'
 import { NamePronunciation } from '../NamePronunciation'
+import { readValue } from '../../lib/pageMemory'
 import { useRememberedDisclosure, useRememberedState } from '../../hooks/usePageMemory'
 import type { publications } from '../../data/publications'
 
@@ -384,6 +385,7 @@ function PublicationEntry({
     if (!publicationId) return
     const reveal = () => {
       if (window.location.hash !== `#${publicationId}` || !entry.current) return
+      if (readValue('publication:' + publicationId) === false) return
       entry.current.open = true
       entry.current.scrollIntoView({ behavior: 'instant', block: 'start' })
     }

@@ -181,7 +181,7 @@ for (const name of names) {
         assert.equal(await menu.isVisible(), false, 'outside clicks dismiss the menu')
         console.log(`${name} ${width}px ${locale}: all option centers and keyboard controls passed`)
       }
-      // Exercise the real full-document locale navigation, including query/hash.
+      // Exercise the in-place locale switch, including query/hash.
       await page.goto(`${base}/en/resume?picker-test=1#experience`, { waitUntil: 'networkidle' })
       if (hasTouch) {
         await page.locator('.locale-switcher-native:visible').selectOption('es')
@@ -197,7 +197,7 @@ for (const name of names) {
         await options.locator('[data-locale="es"]').evaluate((link) => link.click())
       }
       await page.waitForURL(`${base}/es/resume?picker-test=1#experience`)
-      await page.waitForLoadState('networkidle')
+      await page.waitForFunction(() => document.documentElement.lang === 'es')
       if (hasTouch)
         assert.equal(await page.locator('.locale-switcher-native:visible').inputValue(), 'es')
       else

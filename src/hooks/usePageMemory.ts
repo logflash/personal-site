@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useRouter } from '@tanstack/react-router'
+import { localeFromPath, pathnameForLocale } from '../lib/localePath'
 import { syncScrollControls } from '../lib/pageScroll'
 import { readingAssetsReady } from '../lib/readingAssets'
 import { fitPublicationAuthors } from '../lib/publicationAuthors'
@@ -47,15 +48,14 @@ export function useRememberedDisclosure(key: string) {
     if (!ref.current) return
     const element = ref.current
     const restore = () => {
+      const saved = readValue(key)
       element.open =
-        Boolean(element.id && location.hash === `#${element.id}`) || readValue(key) === true
+        saved === true ||
+        (saved === undefined && Boolean(element.id && location.hash === `#${element.id}`))
     }
     restore()
-    const save = () => rememberValue(key, element.open)
-    element.addEventListener('toggle', save)
     document.addEventListener(RESTORE_VALUES_EVENT, restore)
     return () => {
-      element.removeEventListener('toggle', save)
       document.removeEventListener(RESTORE_VALUES_EVENT, restore)
     }
   }, [key])
@@ -131,6 +131,12 @@ export function usePageMemory() {
         restoring = false
       }
       cancelAnimationFrame(frame)
+      // Reposition in the route commit, before the first translated paint.
+      // Re-measure after nested layout effects update filters and skill cards.
+      if (position && !document.documentElement.hasAttribute('data-initial-reading')) {
+        apply()
+        restoring = true
+      }
       // Child layout effects can update React state (skills/project filters).
       // Wait for that commit and the fonts it uses before measuring a locale
       // switch. visibility/opacity must not remove the page from layout.
@@ -154,6 +160,8 @@ export function usePageMemory() {
       'onBeforeNavigate',
       ({ toLocation, pathChanged, hashChanged }) => {
         save()
+        ++generation
+        cancelAnimationFrame(frame)
         delete document.documentElement.dataset.initialHashTarget
         // Clearing the hash replaces the current entry. It is not Back/Forward:
         // restoring its saved position would cancel an in-flight scroll to top.
@@ -162,10 +170,13 @@ export function usePageMemory() {
           hashChanged &&
           !toLocation.hash &&
           toLocation.state.__TSR_key === currentEntry
-        pending = memory.entries[toLocation.state.__TSR_key ?? '']
+        const locale = localeFromPath(toLocation.pathname)
+        const switching =
+          pathChanged && locale && pathnameForLocale(currentPath, locale) === toLocation.pathname
+        pending = switching ? captureSnapshot() : memory.entries[toLocation.state.__TSR_key ?? '']
         // Explicit hash links preserve the current page's disclosures.
         // A newly pushed page starts fresh; history entries restore their own state.
-        if (!sameEntry && (pathChanged || pending)) restoreValues(pending)
+        if (!sameEntry && (pathChanged || pending)) restoreValues(pending, !pathChanged)
         restoring = true
       },
     )
@@ -197,7 +208,6 @@ export function usePageMemory() {
     document.addEventListener(READING_LAYOUT_READY_EVENT, onLayoutReady)
     // Capture before native links or the router change the active history entry.
     document.addEventListener('click', save, true)
-    delete memory.language
     persistPageMemory()
     restore(pending, location.hash.slice(1))
     return () => {

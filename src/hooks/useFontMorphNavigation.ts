@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from 'react'
+import { useRouter } from '@tanstack/react-router'
 import { beginFontMorph, prepareFontMorph } from '../lib/fontMorph'
+import { localeFromPath } from '../lib/localePath'
+import { navItems } from '../data/site'
 import {
   destinationMorphKey,
   morphSourceKey,
@@ -7,11 +10,43 @@ import {
   type FontMorphCause,
 } from '../lib/fontMorphCause'
 
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    morphCause?: FontMorphCause
+  }
+}
+
 type KeyResolver = () => string | undefined
 
 function activeDestinationKey() {
   return document.querySelector<HTMLElement>('[data-transition-heading] [data-font-morph]')?.dataset
     .fontMorph
+}
+
+// Browser traversal bypasses the click handlers. Capture the old route before
+// React replaces it, leaving scroll restoration and endpoint timing to their owners.
+export function useHistoryFontMorph() {
+  const router = useRouter()
+  useLayoutEffect(() => {
+    return router.history.subscribe(({ location, action }) => {
+      if (action.type === 'PUSH' || action.type === 'REPLACE') return
+      const from = router.state.resolvedLocation?.pathname
+      const to = location.pathname
+      const locale = localeFromPath(to)
+      if (!locale || !from || from === to || localeFromPath(from) !== locale) return
+      const home = `/${locale}`
+      if (to === home) {
+        const key = activeDestinationKey()
+        if (key) beginFontMorph(key)
+      } else if (from === home) {
+        const key = navItems.find((item) => item.to?.replace('$locale', locale) === to)?.transition
+        if (!key) return
+        const cause = location.state.morphCause
+        if (cause) rememberMorphCause(key, cause)
+        beginFontMorph(destinationMorphKey(key))
+      }
+    })
+  }, [router])
 }
 
 function useResolvedFontMorphNavigation(resolveKey: KeyResolver, remember?: () => void) {
@@ -64,7 +99,9 @@ export function useFontMorphNavigation(key: string, cause?: FontMorphCause) {
   const remember = useCallback(() => {
     if (cause) rememberMorphCause(key, cause)
   }, [key, cause])
-  return useResolvedFontMorphNavigation(resolveKey, remember)
+  const handlers = useResolvedFontMorphNavigation(resolveKey, remember)
+  // Each visit remembers its own link, even during recording or with storage blocked.
+  return cause ? { ...handlers, state: { morphCause: cause } } : handlers
 }
 
 export function useDestinationMorphKey(key: string) {

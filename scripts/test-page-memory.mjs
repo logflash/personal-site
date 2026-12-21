@@ -232,6 +232,15 @@ try {
         true,
         'explicit deep link expands paper',
       )
+      await page.locator('#sweetdeep summary').click()
+      await navigate(page, '/' + locale)
+      await page.goBack()
+      await settled(page)
+      assert.equal(
+        await page.locator('#sweetdeep').evaluate((el) => el.open),
+        false,
+        'Back respects an explicitly collapsed deep link',
+      )
       console.log(
         `Passed ${locale} ${width}px: history, filters, disclosures, skills, language position, fresh navigation, refresh, deep link`,
       )
@@ -239,6 +248,74 @@ try {
     }
   }
   if (!process.argv.includes('--hash-only')) {
+    for (const width of [1440, 390]) {
+      const page = await browser.newPage({
+        viewport: { width, height: 850 },
+        hasTouch: width === 390,
+      })
+      page.setDefaultTimeout(10000)
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(base + '/en')
+      await settled(page)
+      if (width === 390) {
+        // Switch during the first morph. The old English outlines must
+        // never be reversed into the Japanese destination.
+        await page.evaluate(() => {
+          window.started = false
+          addEventListener('font-morph:record', () => (window.started = true), { once: true })
+        })
+        await page.locator('.quick-links [data-font-morph="resume-title"]').click()
+        await page.waitForFunction(() => window.started)
+      } else await navigate(page, '/en/resume')
+      await page.evaluate(() => {
+        const entries = document.querySelectorAll('#education details')
+        entries[0].open = true
+        entries[1].open = true
+        entries[1].open = false
+        document.querySelector('.resume-skill-card-toggle').click()
+        scrollTo({ top: 16, behavior: 'instant' })
+        window.turns = []
+        addEventListener('font-morph:record', ({ detail }) => {
+          window.turns.push([detail.source.text, detail.target.text])
+        })
+      })
+      const picker = page.locator('.locale-switcher:visible')
+      if (await picker.locator('select').isVisible())
+        await picker.locator('select').selectOption('ja')
+      else {
+        await picker.locator('.locale-switcher-trigger').click()
+        await picker.locator('[data-locale="ja"]').click()
+      }
+      await page.waitForSelector('html[lang="ja"] .transition-page-title')
+      assert.equal(await page.locator('.font-morph-layer').count(), 0)
+      const read = () =>
+        page.evaluate(() => ({
+          y: scrollY,
+          boxes: [...document.querySelectorAll('#education details')].map((entry) => entry.open),
+          skill: document.querySelector('.resume-skill-card-toggle').getAttribute('aria-expanded'),
+        }))
+      const expected = await read()
+      assert.deepEqual(expected.boxes.slice(0, 2), [true, false])
+      for (let i = 0; i < 8; i++) {
+        if (i % 2) await page.goForward()
+        else await page.goBack()
+        await page.waitForFunction((count) => window.turns.length === count, i + 1)
+        assert.equal(page.url(), base + (i % 2 ? '/ja/resume' : '/ja'))
+        if (!i) await page.waitForTimeout(350)
+        if (i % 2) {
+          await page.waitForFunction(() => document.querySelector('#education details'))
+          await page.evaluate(
+            () =>
+              new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+          )
+          assert.deepEqual(await read(), expected)
+        }
+      }
+      await settled(page)
+      assert.deepEqual(await page.evaluate(() => window.turns), Array(8).fill(['履歴書', '履歴書']))
+      await page.close()
+      console.log('Passed translated Back/Forward morphs and restored disclosures at', width)
+    }
     const context = await browser.newContext({
       viewport: { width: 390, height: 850 },
       hasTouch: true,
@@ -266,19 +343,21 @@ try {
     )
     await page.goBack()
     await settled(page)
-    assert.equal(
-      await page.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
-      'true',
-      'cross-document Back preserves filter',
-    )
-    await page.goBack()
-    await settled(page)
+    assert.equal(page.url(), `${base}/ja`)
     assert.ok(
       Math.abs((await graph.evaluate((element) => element.scrollLeft)) - graphX) < 2,
       'Back restores graph horizontal scroll',
     )
+    await page.goForward()
+    await settled(page)
+    assert.equal(page.url(), base + '/ja/projects')
+    assert.equal(
+      await page.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
+      'true',
+      'Forward preserves the translated filter',
+    )
     await context.close()
-    console.log('Passed mobile graph scroll, translated filter, and cross-document history')
+    console.log('Passed mobile graph scroll, translated filter, and translated history')
 
     const blocked = await browser.newContext()
     await blocked.addInitScript(() => {
