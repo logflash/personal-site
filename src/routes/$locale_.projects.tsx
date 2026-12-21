@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useLayoutEffect } from 'react'
 import { SiteShell } from '../components/SiteShell'
+import { validateProjectSearch } from '../components/ProjectExplorer'
 import { ProjectStarsContext } from '../components/ProjectStarsContext'
 import { pageMdxComponents } from '../components/mdx/MdxContent'
 import ProjectsContent from '../content/Projects.mdx'
@@ -9,6 +10,7 @@ import { fetchGitHubStats } from '../lib/githubStats'
 import { localeHead } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale_/projects')({
+  validateSearch: validateProjectSearch,
   loader: () => fetchGitHubStats(),
   head: ({ params }) => localeHead(params.locale, 'projects'),
   component: ProjectsPage,

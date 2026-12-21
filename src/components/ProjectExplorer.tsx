@@ -6,10 +6,10 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { getRouteApi } from '@tanstack/react-router'
 import { msg } from 'gt-react'
 import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
-import { useRememberedState } from '../hooks/usePageMemory'
 
 const topics = [
   { id: 'all', label: msg('All projects') },
@@ -17,6 +17,14 @@ const topics = [
   { id: 'robotics', label: msg('Robotics') },
   { id: 'systems', label: msg('Tools & systems') },
 ] as const
+type Topic = (typeof topics)[number]['id']
+
+export function validateProjectSearch(search: Record<string, unknown>) {
+  const topic = topics.find(({ id }) => id === search.topic)?.id
+  return { topic: topic === 'all' ? undefined : topic }
+}
+
+const projectsRoute = getRouteApi('/$locale_/projects')
 const TopicContext = createContext('all')
 type ProjectElement = ReactElement<{ topics: string }>
 const matches = (project: ProjectElement, topic: string) =>
@@ -24,7 +32,19 @@ const matches = (project: ProjectElement, topic: string) =>
 
 export function ProjectExplorer({ children }: { children: ReactNode }) {
   const gt = useTranslate()
-  const [topic, setTopic] = useRememberedState<string>('project-topic', 'all')
+  const { topic = 'all' } = projectsRoute.useSearch()
+  const navigate = projectsRoute.useNavigate()
+  const setTopic = (next: Topic) => {
+    if (next === topic) return
+    void navigate({
+      search: (previous) => ({ ...previous, topic: next === 'all' ? undefined : next }),
+      replace: true,
+      hash: true,
+      state: true,
+      resetScroll: false,
+      hashScrollIntoView: false,
+    })
+  }
   const groups = Children.toArray(children).filter(isValidElement) as ReactElement<{
     children: ReactNode
   }>[]

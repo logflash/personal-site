@@ -62,7 +62,11 @@ part of the accessibility and security suites.
 
 ### Local experiments
 
-The project list has topic filters; publication details include copyable citations,
+Project filters have shareable URLs such as `/en/projects?topic=robotics`.
+The server renders `learning`, `robotics` or `systems` directly. Choosing All projects
+clears the parameter. Changing filters replaces the current history entry.
+
+Publication details include copyable citations,
 BibTeX, and links that reopen the paper; the homepage's “About this site” disclosure
 contains a Glyphflux type specimen and a gt-rrweb recording button. New copy is
 hand-translated in all three `src/_gt` catalogs. Citation metadata lives in
@@ -99,7 +103,7 @@ title. Reversing mid-transition starts from the last rendered frame. Reduced
 motion skips the animation. The gt-rrweb replay uses the recorded turns.
 
 Each history entry, including a résumé section link, remembers scroll position,
-open cards, project filters and contribution graph scroll. The site stores
+open cards and contribution graph scroll. The site stores
 these snapshots in session storage and falls back to memory when storage is
 blocked. A language switch replaces the current entry, keeping the same
 reading anchor and offset as the text reflows. Back and Forward keep the

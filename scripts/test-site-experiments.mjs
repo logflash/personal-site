@@ -28,8 +28,34 @@ async function accessible(page, label) {
   )
 }
 
+// Direct links must render the filtered list before hydration, including
+// on a first visit with no saved history or JavaScript.
+async function checkProjectLinks(locale) {
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  for (const [topic, index, count] of [
+    ['learning', 1, 4],
+    ['robotics', 2, 5],
+    ['systems', 3, 3],
+    ['unknown', 0, 8],
+  ]) {
+    const response = await page.goto(`${baseUrl}/${locale}/projects?topic=${topic}`)
+    assert.equal(response.status(), 200)
+    assert.equal(
+      await page.locator('.project-filters button').nth(index).getAttribute('aria-pressed'),
+      'true',
+    )
+    assert.equal(await page.locator('.project:visible').count(), count)
+    assert.equal(
+      await page.locator('link[rel="canonical"]').getAttribute('href'),
+      `https://ianhenriques.com/${locale}/projects`,
+    )
+  }
+  await page.close()
+}
+
 try {
   for (const locale of process.argv.includes('--replay-only') ? [] : ['en', 'es', 'ja']) {
+    await checkProjectLinks(locale)
     for (const width of [1440, 320]) {
       const context = await browser.newContext({
         viewport: { width, height: 1000 },
@@ -50,17 +76,34 @@ try {
       const page = await context.newPage()
       page.on('pageerror', (error) => errors.push(error.message))
       await page.goto(`${baseUrl}/${locale}/projects`, { waitUntil: 'networkidle' })
+      const initialLength = await page.evaluate(() => history.length)
       const filters = page.locator('.project-filters button')
       for (const [index, count] of [8, 4, 5, 3].entries()) {
         await filters.nth(index).click()
+        const topic = ['', 'learning', 'robotics', 'systems'][index]
+        await page.waitForURL(`${baseUrl}/${locale}/projects${topic ? '?topic=' + topic : ''}`)
+        await page.waitForFunction(
+          (i) =>
+            document.querySelectorAll('.project-filters button')[i].getAttribute('aria-pressed') ===
+            'true',
+          index,
+        )
         assert.equal(await page.locator('.project:visible').count(), count)
         assert.equal(await filters.nth(index).getAttribute('aria-pressed'), 'true')
         assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 8`))
         for (const group of await page.locator('.project-group:visible').all())
           assert.ok(await group.locator('.project:visible').count())
       }
+      await page.reload({ waitUntil: 'networkidle' })
+      assert.equal(await page.locator('.project:visible').count(), 3)
       await filters.first().focus()
       await page.keyboard.press('Enter')
+      await page.waitForURL(`${baseUrl}/${locale}/projects`)
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.project-filters button').getAttribute('aria-pressed') === 'true',
+      )
+      assert.equal(await page.evaluate(() => history.length), initialLength)
       assert.equal(await page.locator('.project:visible').count(), 8)
       await accessible(page, `${locale} ${width} projects`)
       if (locale === 'en' && width === 1440)

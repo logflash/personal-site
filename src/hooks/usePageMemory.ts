@@ -158,24 +158,23 @@ export function usePageMemory() {
 
     const before = router.subscribe(
       'onBeforeNavigate',
-      ({ toLocation, pathChanged, hashChanged }) => {
+      ({ fromLocation, toLocation, pathChanged, hashChanged }) => {
         const outgoing = save()
         ++generation
         cancelAnimationFrame(frame)
         delete document.documentElement.dataset.initialHashTarget
-        // Clearing the hash replaces the current entry. It is not Back/Forward:
-        // restoring its saved position would cancel an in-flight scroll to top.
+        const saved = memory.entries[toLocation.state.__TSR_key ?? '']
+        // Filter changes and clearing a hash update the current view in place.
+        // Restoring a scroll position here would interrupt the user's scroll.
         sameEntry =
           !pathChanged &&
-          hashChanged &&
-          !toLocation.hash &&
-          toLocation.state.__TSR_key === currentEntry
+          (hashChanged
+            ? !toLocation.hash && toLocation.state.__TSR_key === currentEntry
+            : fromLocation?.searchStr !== toLocation.searchStr && !saved)
         const locale = localeFromPath(toLocation.pathname)
         const switching =
           pathChanged && locale && pathnameForLocale(currentPath, locale) === toLocation.pathname
-        pending = switching
-          ? (outgoing ?? captureSnapshot())
-          : memory.entries[toLocation.state.__TSR_key ?? '']
+        pending = switching ? (outgoing ?? captureSnapshot()) : saved
         // Explicit hash links preserve the current page's disclosures.
         // A newly pushed page starts fresh; history entries restore their own state.
         if (!sameEntry && (pathChanged || pending)) restoreValues(pending, !pathChanged)

@@ -329,7 +329,7 @@ try {
     await navigate(page, '/en/projects')
     await page.locator('.project-filters button').nth(3).click()
     await page.locator('.locale-switcher-native:visible').selectOption('ja')
-    await page.waitForURL(`${base}/ja/projects`)
+    await page.waitForURL(`${base}/ja/projects?topic=systems`)
     await settled(page)
     assert.equal(
       await page.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
@@ -345,7 +345,7 @@ try {
     )
     await page.goForward()
     await settled(page)
-    assert.equal(page.url(), base + '/ja/projects')
+    assert.equal(page.url(), base + '/ja/projects?topic=systems')
     assert.equal(
       await page.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
       'true',
