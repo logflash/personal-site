@@ -4,5 +4,5 @@
 	branch = main
 [submodule "repos/gt-rrweb"]
 	path = repos/gt-rrweb
-	url = git@github.com:logflash/gt-rrweb.git
+	url = https://github.com/logflash/gt-rrweb.git
 	branch = main
