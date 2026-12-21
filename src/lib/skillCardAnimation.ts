@@ -2,10 +2,10 @@ import type { eventWithTime } from '@rrweb/types'
 import type { GTReplayerFrame } from 'gt-rrweb/replay'
 
 export const SKILL_CARD_RECORD_EVENT = 'resume-skill-card:record'
-export const SKILL_CARD_ANIMATION_KIND = 'skill-card'
+const SKILL_CARD_ANIMATION_KIND = 'skill-card'
 export const SKILL_CARD_ANIMATION_MS = 420
 
-export interface SkillCardAnimationPayload {
+interface SkillCardAnimationPayload {
   version: 1
   kind: typeof SKILL_CARD_ANIMATION_KIND
   key: string

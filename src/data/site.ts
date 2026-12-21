@@ -34,7 +34,7 @@ export const navItems: NavItem[] = [
   { id: 'contact', label: 'Contact' },
 ]
 
-export const resumeNavItems: NavItem[] = [
+const resumeNavItems: NavItem[] = [
   { id: 'home', label: 'Home' },
   { id: 'education', label: 'Education' },
   { id: 'experience', label: 'Experience' },

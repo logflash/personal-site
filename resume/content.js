@@ -115,7 +115,7 @@ export function parseResume(source) {
   return { sections }
 }
 
-export function plainInline(nodes) {
+function plainInline(nodes) {
   return nodes
     .map((node) => (node.kind === 'text' ? node.value : plainInline(node.children)))
     .join('')

@@ -61,7 +61,6 @@
     "gt-i18n": "1.0.16",
     "gt-react": "^11.1.12",
     "gt-rrweb": "workspace:*",
-    "gt-tanstack-start": "^11.1.12",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

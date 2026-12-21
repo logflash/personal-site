@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 
-export async function assertReducedMotionRecording(browser, { baseUrl, createContext }) {
+async function assertReducedMotionRecording(browser, { baseUrl, createContext }) {
   const context = await createContext(browser, {
     reducedMotion: 'reduce',
     viewport: { width: 1440, height: 1000 },

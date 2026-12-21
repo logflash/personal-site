@@ -28,7 +28,7 @@ export function decodeProjectStarSnapshot(value: string | null): ProjectStarCoun
   }
 }
 
-export function hasAllProjectStars(stars: ProjectStarCounts): boolean {
+function hasAllProjectStars(stars: ProjectStarCounts): boolean {
   return PROJECT_REPOSITORIES.every(
     (repository) =>
       Number.isSafeInteger(stars[repository]) &&

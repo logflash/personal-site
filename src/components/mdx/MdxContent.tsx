@@ -1,5 +1,4 @@
 import { Link, getRouteApi } from '@tanstack/react-router'
-import { msg } from 'gt-react'
 import {
   Children,
   Fragment,
@@ -43,8 +42,6 @@ interface SectionContextValue {
 const SectionContext = createContext<SectionContextValue | null>(null)
 const rootRoute = getRouteApi('__root__')
 const RESUME_SKILL_MIGRATION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-export const ProjectStarsTranslationSource = msg('GitHub stars')
 
 function text(children: ReactNode, component: string): string {
   if (typeof children === 'string') return children.trim()
@@ -100,7 +97,7 @@ function translatedInline(children: ReactNode, gt: (source: string) => string): 
   })
 }
 
-export function MdxSection({
+function MdxSection({
   id,
   tight = false,
   className,
@@ -131,7 +128,7 @@ export function MdxSection({
   )
 }
 
-export function MdxHeading({ children }: ComponentPropsWithoutRef<'h2'>) {
+function MdxHeading({ children }: ComponentPropsWithoutRef<'h2'>) {
   const section = useContext(SectionContext)
   const gt = useMdxGT()
   if (!section) throw new Error('MDX headings must be inside MdxSection')
@@ -147,7 +144,7 @@ export function MdxHeading({ children }: ComponentPropsWithoutRef<'h2'>) {
   )
 }
 
-export function MdxParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
+function MdxParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
   const section = useContext(SectionContext)
   const gt = useMdxGT()
   if (!section) throw new Error('MDX paragraphs must be inside MdxSection')
@@ -180,7 +177,7 @@ function NameIntroduction({
   )
 }
 
-export function NotFoundHomeLink({ translatedLabel }: { translatedLabel: string }) {
+function NotFoundHomeLink({ translatedLabel }: { translatedLabel: string }) {
   const gt = useMdxGT()
   const { locale } = rootRoute.useLoaderData()
 
@@ -192,7 +189,7 @@ export function NotFoundHomeLink({ translatedLabel }: { translatedLabel: string 
   )
 }
 
-export function TransitionHeading({
+function TransitionHeading({
   transition,
   returnTo,
   returnLabel,
@@ -227,7 +224,7 @@ export function TransitionHeading({
   )
 }
 
-export function ResumeCopy({ children }: { children: ReactNode }) {
+function ResumeCopy({ children }: { children: ReactNode }) {
   return <div className="resume-copy">{children}</div>
 }
 
@@ -237,7 +234,7 @@ function ResumePdfOnly() {
   return null
 }
 
-export function ResumeSectionHeading({ children }: ComponentPropsWithoutRef<'h3'>) {
+function ResumeSectionHeading({ children }: ComponentPropsWithoutRef<'h3'>) {
   const section = useContext(SectionContext)
   const gt = useMdxGT()
   if (!section) throw new Error('Resume headings must be inside MdxSection')
@@ -254,21 +251,21 @@ export function ResumeSectionHeading({ children }: ComponentPropsWithoutRef<'h3'
   )
 }
 
-export function ResumeParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
+function ResumeParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
   const gt = useMdxGT()
   return <p className="resume-copy-paragraph">{translatedInline(children, gt)}</p>
 }
 
-export function ResumeListItem({ children }: ComponentPropsWithoutRef<'li'>) {
+function ResumeListItem({ children }: ComponentPropsWithoutRef<'li'>) {
   const gt = useMdxGT()
   return <li>{translatedInline(children, gt)}</li>
 }
 
-export function QuickLinks({ children }: { children: ReactNode }) {
+function QuickLinks({ children }: { children: ReactNode }) {
   return <div className="quick-links">{elements(children)}</div>
 }
 
-export function QuickLink({
+function QuickLink({
   label,
   translatedLabel,
   href,
@@ -300,7 +297,7 @@ export function QuickLink({
   )
 }
 
-export function TransitionLink({
+function TransitionLink({
   transition,
   to,
   translatedLabel,
@@ -359,11 +356,11 @@ function PaperIcon() {
   )
 }
 
-export function Stack({ children }: { children: ReactNode }) {
+function Stack({ children }: { children: ReactNode }) {
   return <div className="stack">{elements(children)}</div>
 }
 
-export function PublicationEntry({
+function PublicationEntry({
   publicationId,
   authors,
   name,
@@ -424,7 +421,7 @@ export function PublicationEntry({
   )
 }
 
-export function Paper({
+function Paper({
   name,
   translatedName,
   venue,
@@ -492,7 +489,7 @@ function resumeSkillColor(label: string, language: boolean) {
   return language ? (LANGUAGE_COLORS[label] ?? 'var(--acc)') : 'var(--mut)'
 }
 
-export function ResumeEntry({
+function ResumeEntry({
   logo,
   title,
   date,
@@ -575,7 +572,7 @@ interface ResumeSkillProps {
   pdfDetail?: string
 }
 
-export function ResumeSkill({ label, language = false }: ResumeSkillProps) {
+function ResumeSkill({ label, language = false }: ResumeSkillProps) {
   const gt = useMdxGT()
   const color = resumeSkillColor(label, language)
   return (
@@ -675,7 +672,7 @@ function createSkillDotMigration(
   return { animations, layer }
 }
 
-export function ResumeSkillCard({ title, children }: { title: string; children: ReactNode }) {
+function ResumeSkillCard({ title, children }: { title: string; children: ReactNode }) {
   const gt = useMdxGT()
   const contentId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
@@ -802,7 +799,7 @@ export function ResumeSkillCard({ title, children }: { title: string; children: 
   )
 }
 
-export function Project({
+function Project({
   translatedName,
   description,
   url,
@@ -870,11 +867,11 @@ export function Project({
   )
 }
 
-export function ContactRows({ children }: { children: ReactNode }) {
+function ContactRows({ children }: { children: ReactNode }) {
   return <div className="contact-rows">{elements(children)}</div>
 }
 
-export function ContactRow({
+function ContactRow({
   label,
   translatedLabel,
   value,

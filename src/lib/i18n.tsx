@@ -98,7 +98,7 @@ export function StructuredTranslation({
 type IcuVariables = Record<string, string | number>
 
 /** Format an ICU message with the active locale without adding wrapper markup. */
-export function useIcuFormatter(source: string) {
+function useIcuFormatter(source: string) {
   const { locale, translations } = useTranslationContext()
   const hash = translationHash(source)
   const translated = translations[hash]

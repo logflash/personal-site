@@ -3,7 +3,7 @@ interface CacheRecord {
   value: string | null
 }
 
-export interface VisitCacheStore {
+interface VisitCacheStore {
   get(key: string): Promise<unknown>
   set(key: string, value: CacheRecord, options: { ttl: number }): Promise<unknown>
 }

@@ -1,12 +1,14 @@
+import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import { expectedContent } from './content.js'
 import { resumeInputHash } from './inputs.js'
 import { resumeLocales, resumePaths } from './i18n.js'
 
 const root = new URL('../', import.meta.url)
-export const orphanThreshold = 0.2
+const orphanThreshold = 0.2
 
 // Geometry comes from Typst's actual paragraph boxes, not guessed page margins.
 // PDF.js supplies the final rendered glyph positions within those boxes.
@@ -48,7 +50,69 @@ export function findOrphan(lines, availableWidth) {
   return ratio <= orphanThreshold + 1e-9 ? { text: last.text, ratio } : null
 }
 
-export async function checkResume(locale = 'en') {
+async function checkEnglishPages(pages, paths) {
+  const data = JSON.parse(await readFile(new URL('resume/generated/' + paths.data, root), 'utf8'))
+  const source = await readFile(new URL(data.source, root))
+  assert.equal(data.sha256, createHash('sha256').update(source).digest('hex'), 'Stale MDX data')
+  const expected = expectedContent(data)
+  const dates = expected.dates.map((date) => date.replace(/ *[—–] */g, ' – '))
+  const renderedDates = []
+  const links = new Set()
+  const fonts = new Set(['AvenirNextLTPro-Light', 'AvenirNextLTPro-LightItalic', 'CourierNewPSMT'])
+  let text = ''
+  assert.equal(pages.length, 2, 'Expected a two-page English résumé')
+  for (const { page, items, styles } of pages) {
+    assert.deepEqual(page.view, [0, 0, 612, 792], 'Expected US Letter')
+    // Resolve PDF.js font IDs to the embedded PostScript names.
+    await page.getOperatorList()
+    for (const id of new Set(items.map((item) => item.fontName).filter(Boolean))) {
+      const name = page.commonObjs.get(id).name.split('+').at(-1)
+      assert.ok(fonts.has(name), 'Unexpected font: ' + name)
+    }
+    for (const { url, unsafeUrl, rect } of await page.getAnnotations()) {
+      if (url && rect[2] > rect[0] && rect[3] > rect[1]) links.add(unsafeUrl ?? url)
+    }
+    for (const item of items) {
+      text += (item.str ?? '') + (item.hasEOL ? '\n' : '')
+      if (!item.str?.trim()) continue
+      const x = item.transform[4]
+      const right = x + item.width
+      const baseline = page.view[3] - item.transform[5]
+      const { ascent, descent } = styles[item.fontName]
+      const top = baseline - ascent * item.height
+      const bottom = baseline - descent * item.height
+      assert.ok(
+        x >= 30 && right <= 582 && top >= 25 && bottom <= 756,
+        'Outside résumé margins: ' + item.str,
+      )
+      if (dates.includes(item.str.trim())) {
+        assert.ok(Math.abs(right - 579.6) < 0.05, 'Misaligned date: ' + item.str)
+        renderedDates.push(item.str.trim())
+      }
+    }
+    text += '\n'
+  }
+  assert.deepEqual(renderedDates.sort(), dates.sort(), 'Missing or duplicated dates')
+  for (const url of expected.urls) assert.ok(links.has(url), 'Missing résumé link: ' + url)
+  const words = (value) => value.toLowerCase().match(/[a-z0-9]+/g) ?? []
+  const counts = new Map()
+  for (const word of words(text)) counts.set(word, (counts.get(word) ?? 0) + 1)
+  for (const word of words(expected.text.join(' '))) {
+    assert.ok(counts.get(word), 'Missing source word: ' + word)
+    counts.set(word, counts.get(word) - 1)
+  }
+  assert.doesNotMatch(text, /—|(?<! )–|–(?! )/, 'Use spaced en dashes')
+  assert.match(text, /translation – including Lottie and SVG – using/)
+  assert.match(text, /Programming Languages:/)
+  assert.equal(text.match(/GPA:/g)?.length, 5, 'Keep all education GPAs')
+  assert.match(
+    text,
+    /Class of 1939 Award.*Class of ’25 *$/m,
+    'Keep the award and graduation year together',
+  )
+}
+
+async function checkResume(locale = 'en') {
   const enforceOrphans = locale === 'en'
   const paths = resumePaths(locale)
   const bytes = await readFile(new URL(`output/pdf/${paths.pdf}`, root))
@@ -63,14 +127,20 @@ export async function checkResume(locale = 'en') {
     throw new Error('Website PDF differs from the checked output. Run pnpm resume:build first.')
   }
   if (!layout.paragraphs?.length) throw new Error('PDF has no paragraph measurements')
-  const task = getDocument({ data: new Uint8Array(bytes), isEvalSupported: false })
+  const task = getDocument({
+    data: new Uint8Array(bytes),
+    isEvalSupported: false,
+    fontExtraProperties: locale === 'en',
+  })
+  const englishPages = []
   const failures = []
   let wrapped = 0
   try {
     const pdf = await task.promise
     for (let number = 1; number <= pdf.numPages; number++) {
       const page = await pdf.getPage(number)
-      const { items } = await page.getTextContent()
+      const { items, styles } = await page.getTextContent()
+      if (locale === 'en') englishPages.push({ page, items, styles })
       for (const area of layout.paragraphs.filter((entry) => entry.page === number)) {
         if (!(area.width > 0 && area.height > 0) || area.y + area.height > page.view[3]) {
           throw new Error(
@@ -90,6 +160,7 @@ export async function checkResume(locale = 'en') {
           })
       }
     }
+    if (locale === 'en') await checkEnglishPages(englishPages, paths)
   } finally {
     await task.destroy()
   }

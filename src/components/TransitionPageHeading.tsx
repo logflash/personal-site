@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useDestinationMorphKey, useFontMorphNavigation } from '../hooks/useFontMorphNavigation'
 
-export type HeaderTransitionHandlers = ReturnType<typeof useFontMorphNavigation>
+type HeaderTransitionHandlers = ReturnType<typeof useFontMorphNavigation>
 
 /** Curved return arrow shared by desktop's inline control and mobile's circle. */
 export function UndoIcon() {

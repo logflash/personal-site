@@ -6,7 +6,7 @@ export const PAGE_MEMORY_KEY = 'ian-site-page-memory-v1'
 // client bundle fails to load, the watchdog still makes the document readable.
 export const READING_RESTORE_BOOT_SCRIPT = `(()=>{try{const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');const navigation=performance.getEntriesByType('navigation')[0];if(navigation?.type!=='reload'&&memory?.language?.path===location.pathname&&Number.isFinite(memory.language.snapshot?.position?.y)){document.documentElement.dataset.initialReading='';history.scrollRestoration='manual';setTimeout(()=>document.documentElement.removeAttribute('data-initial-reading'),5000)}}catch{}})()`
 
-export interface ReadingPosition {
+interface ReadingPosition {
   y: number
   atBottom?: boolean
   anchor?: string
@@ -82,7 +82,7 @@ export function captureSnapshot(): ReadingSnapshot {
   return { position: capturePosition(), values: { ...activeValues } }
 }
 
-export function capturePosition(): ReadingPosition {
+function capturePosition(): ReadingPosition {
   const anchors = [...document.querySelectorAll<HTMLElement>('main [data-reading-anchor]')].filter(
     (element) => element.getClientRects().length && element.getBoundingClientRect().bottom > 0,
   )

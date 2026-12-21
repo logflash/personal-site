@@ -12,7 +12,6 @@ export function resumePaths(locale) {
     pdf: `IanResume${suffix}.pdf`,
     data: `resume${suffix}.json`,
     layout: `resume-layout${suffix}.json`,
-    content: `resume-content${suffix}.json`,
     report: `resume-orphans${suffix}.json`,
   }
 }

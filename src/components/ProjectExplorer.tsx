@@ -71,4 +71,6 @@ export function ProjectGroup({ year, children }: { year: string; children: React
   )
 }
 
+// GT skips the MDX components directory where the star count is rendered.
+export const ProjectStarsTranslationSource = msg('GitHub stars')
 export const ProjectFilterTranslation = msg('Filter projects')

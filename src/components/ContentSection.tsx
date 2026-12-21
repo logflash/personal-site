@@ -10,7 +10,7 @@ const documents = {
   homeLinks: HomeLinksContent,
 }
 
-export type ContentSectionName = keyof typeof documents
+type ContentSectionName = keyof typeof documents
 
 export const ContentSection = memo(function ContentSection({ name }: { name: ContentSectionName }) {
   const Document = documents[name]

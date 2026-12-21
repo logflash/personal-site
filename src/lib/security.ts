@@ -1,8 +1,8 @@
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 const SUPPORTED_METHODS = new Set([...SAFE_METHODS, 'POST', 'PUT', 'PATCH', 'DELETE'])
-export const MAX_REQUEST_BODY_BYTES = 1024 * 1024
+const MAX_REQUEST_BODY_BYTES = 1024 * 1024
 
-export type RequestRejection = {
+type RequestRejection = {
   status: number
   message: string
   headers?: Record<string, string>
@@ -27,7 +27,7 @@ export function createCspNonce() {
   return crypto.randomUUID().replaceAll('-', '')
 }
 
-export function createContentSecurityPolicy(nonce: string, development: boolean) {
+function createContentSecurityPolicy(nonce: string, development: boolean) {
   const connectSources = development ? "'self' ws: wss:" : "'self'"
   const directives = [
     "default-src 'none'",

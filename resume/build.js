@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { NodeCompiler } from '@myriaddreamin/typst-ts-node-compiler'
-import { expectedContent, parseResume } from './content.js'
+import { parseResume } from './content.js'
 import { resumeInputHash } from './inputs.js'
 import { loadResumeTranslator, resumeLocales, resumePaths, translateResume } from './i18n.js'
 
@@ -90,10 +90,6 @@ async function build() {
       ['public', 'output/pdf'].map((directory) =>
         writeChanged(join(root, directory, paths.pdf), pdf),
       ),
-    )
-    await writeChanged(
-      join(root, 'output/pdf', paths.content),
-      JSON.stringify(expectedContent(translated), null, 2) + '\n',
     )
     console.log(`Built ${paths.pdf} from GT (${pdf.length} bytes)`)
   }
