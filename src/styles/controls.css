@@ -54,6 +54,11 @@
   display: none;
 }
 
+.publication-group {
+  margin-top: 24px;
+}
+
+.publication-group + .publication-group,
 .project-group + .project-group {
   margin-top: 28px;
 }

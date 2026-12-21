@@ -133,6 +133,7 @@
 
   .h-row,
   .transition-page-heading,
+  .publication-group > h3,
   .project-group > h3 {
     break-after: avoid;
   }

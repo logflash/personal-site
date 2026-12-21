@@ -361,6 +361,15 @@ function Stack({ children }: { children: ReactNode }) {
   return <div className="stack">{elements(children)}</div>
 }
 
+function PublicationGroup({ year, children }: { year: string; children: ReactNode }) {
+  return (
+    <div className="publication-group">
+      <h3>{year}</h3>
+      <Stack>{children}</Stack>
+    </div>
+  )
+}
+
 function PublicationEntry({
   publicationId,
   authors,
@@ -944,5 +953,6 @@ export const resumeMdxComponents = {
 export const pageMdxComponents = {
   ...sharedMdxComponents,
   PageCopy: ResumeCopy,
+  PublicationGroup,
   PublicationEntry,
 }
