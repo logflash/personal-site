@@ -37,7 +37,7 @@ test('all GT locales translate the complete résumé while retaining links and t
     assert.equal(education.filter((entry) => entry.gpa).length, 5)
     assert.equal(
       education[0].gpa,
-      locale === 'ja' ? 'GPA：5.00 / 5.00（A 1科目）' : 'GPA: 5.00 / 5.00 (1 A)',
+      locale === 'ja' ? 'GPA：5.00 / 5.00（A+ 1科目、A 1科目）' : 'GPA: 5.00 / 5.00 (1 A+, 1 A)',
     )
     const python = result.sections.find((section) => section.kind === 'skills').entries[0].skills[0]
     assert.equal(python.label, 'Python')

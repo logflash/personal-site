@@ -12,7 +12,7 @@ test('shared résumé keeps PDF-only sections and education GPAs', () => {
     ['summary', 'education', 'experience', 'projects', 'skills'],
   )
   const education = data.sections.find((section) => section.kind === 'education').entries
-  assert.equal(education[0].gpa, 'GPA: 5.00 / 5.00 (1 A)')
+  assert.equal(education[0].gpa, 'GPA: 5.00 / 5.00 (1 A+, 1 A)')
   assert.equal(education.filter((entry) => entry.gpa).length, 5)
   const expected = expectedContent(data)
   assert.equal(expected.dates.length, 19)
