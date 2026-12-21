@@ -6,3 +6,7 @@
 	path = repos/gt-rrweb
 	url = https://github.com/logflash/gt-rrweb.git
 	branch = main
+[submodule "repos/slideshows"]
+	path = repos/slideshows
+	url = https://github.com/logflash/slideshows.git
+	branch = main
