@@ -3,7 +3,10 @@ import { useEffect, useRef } from 'react'
 
 /** Keep keyboard focus with the mounted route, after its morph has settled. */
 export function useRouteFocus() {
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  // The URL can change while the outgoing heading is still mounted.
+  const pathname = useRouterState({
+    select: (state) => state.resolvedLocation?.pathname ?? state.location.pathname,
+  })
   const previousPath = useRef(pathname)
   const keyboard = useRef(false)
   const origins = useRef(new Map<string, string>())

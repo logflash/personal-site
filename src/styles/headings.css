@@ -1,0 +1,122 @@
+/* ---- Section headings with hover hash anchors ---- */
+
+.h-row {
+  position: relative;
+  display: grid;
+  align-items: baseline;
+  margin: 0 0 16px;
+}
+
+.h-row > :is(h2, h3, .hash) {
+  /* Share the first baseline even when a locale uses fallback font metrics. */
+  grid-area: 1 / 1;
+}
+
+.h-row.tight {
+  margin-bottom: 8px;
+}
+
+.h-row :is(h2, h3),
+.transition-page-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hash {
+  justify-self: start;
+  transform: translateX(calc(-100% - 8px));
+  font-family: var(--font-serif);
+  font-size: 23px;
+  font-weight: 600; /* the only serif weight the page loads */
+  color: var(--acc);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.hash:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .h-row:hover .hash {
+    opacity: 1;
+  }
+}
+
+/* The heading is only a tap target on mobile; desktop uses the # anchor. */
+.h-link {
+  pointer-events: none;
+}
+
+/* Mobile-only: shown in a section heading while a #section hash is set. */
+.heading-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  color: var(--acc);
+  cursor: pointer;
+  padding: 0;
+  flex: none;
+}
+
+.heading-control:active {
+  color: var(--fg);
+}
+
+@media (hover: hover) {
+  html:not(.touch) .heading-control:hover {
+    color: var(--fg);
+  }
+}
+
+.back-to-top {
+  display: none;
+}
+
+/* ---- Reusable route-level transitioning headings ---- */
+
+.transition-page-heading {
+  position: relative;
+  width: fit-content;
+}
+
+.transition-page-heading-action {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  margin-right: 8px;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.15s;
+}
+
+.transition-page-heading-action:focus-within {
+  opacity: 1;
+}
+
+.transition-page-heading-action[data-transition-action-hovered] {
+  opacity: 1;
+}
+
+/* Live morphs remove the active attribute when they settle. During replay,
+   fallback marks both normal settlement and an early off-screen cut while the
+   recorded active-attribute removal may still be waiting later in the stream. */
+:root[data-font-morph-active]:not([data-font-morph-fallback]) .transition-page-heading-action {
+  opacity: 0;
+  pointer-events: none;
+  transition: none;
+}
+
+.transition-page-heading-action-control svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

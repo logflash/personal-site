@@ -1,0 +1,177 @@
+/* Design tokens. */
+:root {
+  color-scheme: light;
+  --font-morph-duration: 760ms;
+
+  --bg: #fcfbf8;
+  --fg: #1e1e1c;
+  --mut: #55534c;
+  --acc: #6d45d8;
+  --line: #e7e3f0;
+  --hov: #f2effa;
+  --side: #f4f1fb;
+
+  --font-sans: 'IBM Plex Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans JP', ui-monospace, Menlo, monospace;
+  --font-serif: 'Source Serif 4', 'Noto Serif JP', Georgia, serif;
+
+  /* Continuous OKLab scale weighted by log2(count), fixed from 1 to 64.
+     Zero contributions use a separate empty color. */
+  --cg-empty: #efecf7;
+  --cg-min: #c7b5ed;
+  --cg-full: #6d45d8;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111318;
+  --fg: #e4e5e9;
+  --mut: #a6a9b4;
+  --acc: #a08cff;
+  --line: #272338;
+  --hov: #1a1728;
+  --side: #161423;
+
+  --cg-empty: #1e1a30;
+  --cg-min: #493a82;
+  --cg-full: #b3a0ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* The boot script adds this before CSS is evaluated so a refreshed deep link
+   starts at its target instead of visibly animating there from the top. */
+html[data-initial-hash],
+html[data-initial-reading] {
+  scroll-behavior: auto;
+}
+
+/* The body-end boot script reveals the server-rendered page only after the
+   initial anchor has been positioned, so the top is never a visible frame. */
+html[data-initial-hash] body,
+html[data-initial-assets] body {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Keep the translated document in layout while its remembered UI state and
+   font metrics settle. Opacity also covers children with explicit visibility. */
+html[data-initial-reading] body {
+  opacity: 0;
+  pointer-events: none;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.25s,
+    color 0.25s;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---- Layout ---- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link,
+.identity-tools {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  padding: 12px;
+  border: 1px solid var(--acc);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  transform: translateY(calc(-100% - 16px));
+}
+
+.skip-link:focus,
+.identity-tools:focus-within {
+  transform: none;
+}
+
+.identity-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: calc(100vw - 16px);
+}
+
+.identity-tools button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--acc);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--acc);
+  font: inherit;
+  cursor: pointer;
+}
+
+.identity-tools button:focus-visible,
+.replay-close:focus-visible,
+.cg-cell:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+
+/* These keyboard helpers are translated above the screen until focused.
+   Fixed boxes repeat on printed pages, where that negative translation can
+   paint their borders over the preceding page's content at some print scales. */
+@media print {
+  .skip-link,
+  .identity-tools {
+    display: none;
+  }
+}
+
+.layout {
+  --sidebar-width: 250px;
+
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.content {
+  grid-column: 2;
+  min-width: 0;
+}
+
+main {
+  padding: 84px 72px 64px;
+}
+
+.section {
+  max-width: 660px;
+  scroll-margin-top: 16px;
+}
+
+.section + .section {
+  margin-top: 38px;
+}

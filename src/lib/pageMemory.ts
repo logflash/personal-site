@@ -1,7 +1,7 @@
 export const PAGE_MEMORY_KEY = 'ian-site-page-memory-v1'
 
 // Runs in <head>, before SSR content can paint. Hydration restores disclosures
-// and filters; usePageMemory then measures the translated layout and reveals it.
+// and filters; usePageMemory then measures the restored layout and reveals it.
 // Fresh loads/reloads and blocked storage retain the normal SSR paint. If the
 // client bundle fails to load, the watchdog still makes the document readable.
 export const READING_RESTORE_BOOT_SCRIPT = `(()=>{try{const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');const navigation=performance.getEntriesByType('navigation')[0];if(navigation?.type==='back_forward'&&memory?.entries?.[history.state?.__TSR_key]){document.documentElement.dataset.initialReading='';history.scrollRestoration='manual';setTimeout(()=>document.documentElement.removeAttribute('data-initial-reading'),5000)}}catch{}})()`

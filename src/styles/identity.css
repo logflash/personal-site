@@ -1,0 +1,220 @@
+/* ---- Shared pieces ---- */
+
+.avatar {
+  display: block;
+  border-radius: 50%;
+  /* This small, first-paint asset is deliberately inlined with the critical
+     CSS. A separately fetched <img> can paint empty on a cold load or when the
+     identity tree remounts between sibling routes. */
+  background: center / cover no-repeat url('../assets/avatar-160.webp?inline');
+  flex: none;
+}
+
+/* Press-and-hold recording gesture: a progress ring charges around the
+   avatar for one second, then the site enters gt-rrweb recording mode. */
+.avatar-hold {
+  position: relative;
+  display: block;
+  width: fit-content;
+  flex: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.avatar-hold .avatar {
+  /* Let the wrapper own the gesture so image-specific save/OCR menus do not
+     treat the avatar as the long-press target. */
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.avatar-hold.charging .avatar {
+  transform: scale(0.96);
+}
+
+.avatar-ring {
+  position: absolute;
+  inset: -5px;
+  width: calc(100% + 10px);
+  height: calc(100% + 10px);
+  color: var(--acc);
+  transform: rotate(-90deg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.avatar-ring circle {
+  fill: none;
+  stroke-width: 1.2;
+}
+
+.avatar-ring .ring-track {
+  stroke: var(--line);
+}
+
+.avatar-ring .ring-progress {
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.avatar-hold.charging .avatar-ring {
+  opacity: 1;
+}
+
+.avatar-hold.charging .ring-progress {
+  animation: avatar-charge 1s linear forwards;
+}
+
+@keyframes avatar-charge {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.name-pronunciation {
+  position: relative;
+  display: inline-block;
+}
+
+.name-pronunciation-trigger {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: help;
+  touch-action: manipulation;
+}
+
+.name-pronunciation-trigger::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.08em;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 2px;
+  background: radial-gradient(circle, var(--mut) 0.65px, transparent 0.85px) center / 4px 2px
+    repeat-x;
+  pointer-events: none;
+}
+
+.name-pronunciation-trigger:focus-visible {
+  outline: 1px solid var(--mut);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.name-pronunciation-hint {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(calc(-50% + var(--pronunciation-shift, 0px)));
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--mut);
+  /* The site's Latin webfont subsets omit several IPA symbols. */
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.name-pronunciation-hint[data-open] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Keep the hint hoverable across the small gap below the name. */
+.name-pronunciation-hint::before {
+  content: '';
+  position: absolute;
+  inset: -7px 0 auto;
+  height: 7px;
+}
+
+@media print {
+  .name-pronunciation-trigger::after,
+  .name-pronunciation-hint {
+    display: none;
+  }
+}
+
+.handle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--mut);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: none;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+/* Both glyphs stay in the server and client markup. The pre-paint data-theme
+   attribute alone decides which one is visible, avoiding a hydration swap. */
+.theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-icon-sun {
+  display: inline;
+}
+
+:root[data-theme='dark'] .theme-icon-moon {
+  display: none;
+}
+
+/* Hover styles only on real pointers: on touch, tapped elements keep their
+   :hover state until the next tap, which reads as a stuck selection. Some
+   browsers (Samsung Internet on S Pen devices) report hover support for
+   finger input, so the root boot script latches html.touch on first touch —
+   hover rules require both the media query and the class to be absent. */
+@media (hover: hover) {
+  html:not(.touch) .theme-toggle:hover {
+    color: var(--fg);
+    border-color: var(--mut);
+  }
+}

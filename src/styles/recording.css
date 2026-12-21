@@ -1,0 +1,121 @@
+/* ---- Recording overlay ---- */
+
+/* gt-rrweb's capture overlay (frame, REC badge, stop button) ships with a
+   hardcoded red and exposes only inline styles plus the rr-block class, so
+   the site-accent recolor needs !important. */
+.rr-block > div {
+  outline-color: var(--acc) !important;
+}
+
+.rr-block span {
+  background: var(--acc) !important;
+}
+
+.rr-block button {
+  background: var(--acc) !important;
+  border-color: var(--acc) !important;
+}
+
+/* While recording, shrink the whole site into the capture frame: lay out at
+   full viewport width with a virtual viewport matching the locked recording
+   aspect, then scale it to exactly fill the frame outline. The custom
+   properties are set by CaptureScale (__root.tsx); the `body` in the selector
+   out-specifies gt-rrweb's own injected frame rule on the same element. */
+html.gt-recording body .layout {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 100vw !important;
+  height: calc(100vw * var(--gt-capture-height-ratio, 0.5625)) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  transform: translate(-50%, -50%) scale(var(--gt-capture-scale, 1)) !important;
+}
+
+/* Scroll only the document column. Keeping the sidebar outside the scrolling
+   layer prevents transformed sticky text from being re-rasterized at slightly
+   different subpixels on every rrweb scroll tick. */
+html.gt-recording .content {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Size the sidebar to the capture's virtual viewport, not the real one. */
+html.gt-recording .sidebar {
+  height: calc(100vw * var(--gt-capture-height-ratio, 0.5625));
+}
+
+/* ---- Replay overlay ---- */
+
+/* Dropping a recording JSON on the avatar highlights it as a drop target. */
+.avatar-hold.drop-ready .avatar-ring {
+  opacity: 1;
+}
+
+.avatar-hold.drop-ready .ring-track {
+  stroke: var(--acc);
+}
+
+/* Full-screen replay layer (Identity portals it to <body>). The box hosts the
+   gt-rrweb player, which sizes its own height from the recording's aspect
+   ratio; dropping another recording JSON on it swaps the replay (debug mode),
+   any other file refreshes the page, and clicking the backdrop collapses the
+   overlay. Flex keeps the box centered on both axes at any window size. */
+.replay-overlay {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--fg);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 65%);
+  backdrop-filter: blur(4px);
+}
+
+dialog.replay-overlay:not([open]) {
+  display: none;
+}
+
+.replay-close {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(255 255 255 / 75%);
+  cursor: pointer;
+}
+
+.replay-close:hover {
+  background: rgb(255 255 255 / 8%);
+  color: white;
+}
+
+.replay-close:focus-visible {
+  outline-color: currentColor;
+}
+
+/* The vw/vh terms fit the box to the window (16:9 stage + player chrome);
+   the pixel cap decides its size on large screens. */
+.replay-overlay-box {
+  width: min(94vw, calc(88vh * 16 / 9), 2160px);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+}

@@ -18,14 +18,13 @@ const firstPaintAssets = new Map([
   ],
 ])
 
-let inlineCss = [
-  'src/styles/fonts.css',
-  'repos/glyphflux/styles.css',
-  'src/styles/global.css',
-  'src/generated/fontMorphSources.css',
-]
-  .map((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8'))
-  .join('\n')
+// global.css is the ordered entry point for both environments. Reading the
+// imports here preserves public font URLs and avoids a second CSS request.
+const stylesheet = new URL('./src/styles/global.css', import.meta.url)
+let inlineCss = readFileSync(stylesheet, 'utf8')
+  .replace(/@import ['"]([^'"]+)['"];/g, (_, path) =>
+    readFileSync(new URL(path, stylesheet), 'utf8'),
+  )
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .replace(/\s+/g, ' ')
 

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { switchLocaleInPlace } from './regression/locale.mjs'
 
 const base = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5173'
 const browser = await chromium.launch({
@@ -127,21 +128,7 @@ try {
         }))
         scriptReadyAt = Date.now() + 700
         fontsReadyAt = Date.now() + 1200
-        // Do not let Playwright scroll the mobile selector into view first.
-        // Open the custom menu before choosing: it captures the live fragment
-        // when opened, just as it does for a real pointer/keyboard interaction.
-        await page.locator('.locale-switcher:visible').evaluate((switcher) => {
-          const native = switcher.querySelector('select')
-          if (getComputedStyle(native).display === 'none')
-            switcher.querySelector('.locale-switcher-trigger').click()
-        })
-        await page.locator('.locale-switcher:visible').evaluate((switcher, locale) => {
-          const native = switcher.querySelector('select')
-          if (getComputedStyle(native).display !== 'none') {
-            native.value = locale
-            native.dispatchEvent(new Event('change', { bubbles: true }))
-          } else switcher.querySelector(`[data-locale="${locale}"]`).click()
-        }, next)
+        await switchLocaleInPlace(page, next)
         await page.waitForURL(`${base}/${next}/resume${position === 'bottom' ? '#experience' : ''}`)
         await page.waitForFunction(() => window.__readingFrames.length > 0)
         await settled(page)

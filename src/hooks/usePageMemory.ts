@@ -83,8 +83,10 @@ export function usePageMemory() {
       // The recorder uses a scaled, separately scrolling content frame.
       // Do not replace a normal reading position with its temporary geometry.
       if (document.documentElement.style.getPropertyValue('--gt-capture-scale')) return
-      memory.entries[currentEntry] = captureSnapshot()
+      const snapshot = captureSnapshot()
+      memory.entries[currentEntry] = snapshot
       persistPageMemory()
+      return snapshot
     }
 
     const restore = (snapshot: ReadingSnapshot | undefined, hash: string) => {
@@ -137,9 +139,7 @@ export function usePageMemory() {
         apply()
         restoring = true
       }
-      // Child layout effects can update React state (skills/project filters).
-      // Wait for that commit and the fonts it uses before measuring a locale
-      // switch. visibility/opacity must not remove the page from layout.
+      // Cross-document history also waits for hydration, fonts and images.
       frame = requestAnimationFrame(() => {
         if (disposed || run !== generation) return
         if (document.documentElement.hasAttribute('data-initial-reading')) {
@@ -159,7 +159,7 @@ export function usePageMemory() {
     const before = router.subscribe(
       'onBeforeNavigate',
       ({ toLocation, pathChanged, hashChanged }) => {
-        save()
+        const outgoing = save()
         ++generation
         cancelAnimationFrame(frame)
         delete document.documentElement.dataset.initialHashTarget
@@ -173,7 +173,9 @@ export function usePageMemory() {
         const locale = localeFromPath(toLocation.pathname)
         const switching =
           pathChanged && locale && pathnameForLocale(currentPath, locale) === toLocation.pathname
-        pending = switching ? captureSnapshot() : memory.entries[toLocation.state.__TSR_key ?? '']
+        pending = switching
+          ? (outgoing ?? captureSnapshot())
+          : memory.entries[toLocation.state.__TSR_key ?? '']
         // Explicit hash links preserve the current page's disclosures.
         // A newly pushed page starts fresh; history entries restore their own state.
         if (!sameEntry && (pathChanged || pending)) restoreValues(pending, !pathChanged)

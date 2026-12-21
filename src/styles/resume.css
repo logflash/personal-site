@@ -1,0 +1,447 @@
+/* ---- Resume ---- */
+
+.resume-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.transition-page-title {
+  width: fit-content;
+  color: var(--fg);
+}
+
+.resume-copy {
+  max-width: 660px;
+  margin-top: 20px;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.resume-copy > .section {
+  max-width: none;
+  margin-top: 38px;
+}
+
+.resume-page .h-row h3,
+.resume-page .h-row:has(h3) .hash {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.resume-copy-paragraph {
+  margin: 10px 0 0;
+}
+
+.resume-entry {
+  --resume-entry-border: var(--line);
+  --resume-entry-gap: 14px;
+  --resume-entry-inline-padding: 14px;
+  --resume-entry-logo-size: 48px;
+
+  overflow: hidden;
+  border: 1px solid var(--resume-entry-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mut);
+}
+
+.resume-entry[open] {
+  --resume-entry-border: color-mix(in srgb, var(--acc) 40%, var(--line));
+}
+
+.resume-entry + .resume-entry {
+  margin-top: 12px;
+}
+
+.resume-entry-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--resume-entry-gap);
+  padding: 16px var(--resume-entry-inline-padding);
+  cursor: pointer;
+  list-style: none;
+}
+
+.resume-entry-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.resume-entry-toggle::marker {
+  content: '';
+}
+
+.resume-entry-toggle:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .resume-entry-toggle:hover {
+    background: var(--hov);
+  }
+}
+
+.resume-entry-logo {
+  display: flex;
+  width: var(--resume-entry-logo-size);
+  height: var(--resume-entry-logo-size);
+  flex: 0 0 var(--resume-entry-logo-size);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, #111 14%, transparent);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.resume-entry-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  object-fit: contain;
+}
+
+.resume-entry-overview {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resume-entry-facts {
+  display: grid;
+  grid-template-areas:
+    'title date'
+    'fact gpa';
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: 4px 20px;
+}
+
+.resume-entry-facts-with-action {
+  --disclosure-action-natural-wrap: 0;
+
+  grid-template-areas:
+    'title date'
+    'fact action';
+}
+
+.resume-entry-facts-with-action.resume-entry-facts-with-gpa {
+  --disclosure-action-natural-wrap: 1;
+
+  grid-template-areas:
+    'title date'
+    'fact gpa'
+    '. action';
+}
+
+.resume-entry-title {
+  grid-area: title;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.resume-entry-date,
+.resume-entry-gpa {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-style: normal;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.resume-entry-date {
+  grid-area: date;
+  color: var(--fg);
+}
+
+.resume-entry-fact {
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.resume-entry-fact {
+  grid-area: fact;
+  color: var(--fg);
+}
+
+.resume-entry-facts-with-action:not(.resume-entry-facts-with-gpa) .resume-entry-fact {
+  grid-column: 1 / -1;
+  padding-right: 22px;
+}
+
+.resume-entry-action {
+  grid-area: action;
+  align-self: end;
+  justify-self: end;
+}
+
+.resume-entry-gpa {
+  grid-area: gpa;
+  color: var(--fg);
+}
+
+.chips.resume-entry-languages {
+  margin-top: 4px;
+  flex-wrap: wrap;
+  column-gap: 10px;
+}
+
+.resume-entry-languages > .disclosure-label,
+.resume-skill-card-dots > .disclosure-label {
+  margin-inline-start: auto;
+}
+
+.section[data-coupled-disclosure-wrapped] .resume-entry-languages > .disclosure-label {
+  flex-basis: 100%;
+  justify-content: flex-end;
+  margin-inline-start: 0;
+}
+
+.resume-entry-details {
+  padding: 14px var(--resume-entry-inline-padding) 16px;
+  border-top: 1px solid var(--resume-entry-border);
+}
+
+.resume-entry-details > .resume-copy-paragraph:first-child {
+  margin-top: 0;
+}
+
+.resume-entry-details > ul:last-child {
+  margin-bottom: 0;
+}
+
+.resume-copy strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.resume-copy em {
+  font-style: italic;
+}
+
+.resume-copy a {
+  color: var(--acc);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--acc) 55%, transparent);
+  text-underline-offset: 2px;
+}
+
+.resume-copy .row-link {
+  text-decoration: none;
+}
+
+.resume-copy .h-link {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.resume-copy .hash {
+  color: var(--acc);
+  text-decoration: none;
+}
+
+.resume-copy ul {
+  margin: 6px 0 16px;
+  padding-left: 22px;
+}
+
+.resume-copy li + li {
+  margin-top: 3px;
+}
+
+.resume-copy li > ul {
+  margin: 3px 0 5px;
+}
+
+.resume-skill-card {
+  --resume-skill-border: var(--line);
+
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--resume-skill-border);
+  border-radius: 8px;
+  background: transparent;
+}
+
+.resume-skill-card[data-open] {
+  --resume-skill-border: color-mix(in srgb, var(--acc) 40%, var(--line));
+}
+
+.resume-skill-card + .resume-skill-card {
+  margin-top: 10px;
+}
+
+.resume-skill-card-toggle {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.resume-skill-card-toggle:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .resume-skill-card-toggle:hover {
+    background: var(--hov);
+  }
+}
+
+.resume-skill-card-title {
+  min-width: 0;
+  flex: 0 1 auto;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.resume-skill-card-dots {
+  display: flex;
+  min-width: 72px;
+  flex: 1 1 72px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.resume-skill-card-overview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.disclosure-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--mut);
+  vertical-align: -2px;
+}
+
+.resume-entry[open] .disclosure-label,
+.resume-skill-card[data-open] .disclosure-label {
+  visibility: hidden;
+}
+
+.disclosure-accessible-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.disclosure-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin-top: 12px;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.disclosure-close:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .disclosure-close:hover {
+    background: var(--hov);
+    color: var(--fg);
+  }
+}
+
+.resume-skill-card[data-open] .resume-skill-card-dots {
+  visibility: hidden;
+}
+
+.resume-skill-card-content {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.resume-skill-card[data-open] .resume-skill-card-content {
+  height: auto;
+  visibility: visible;
+}
+
+.resume-skill-card-details {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--resume-skill-border);
+}
+
+.resume-copy .resume-skill-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-skill-item {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--mut);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.resume-skill-item .lang-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.resume-skill-migration-layer {
+  position: absolute;
+  z-index: 1000;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.resume-skill-migration-layer .resume-skill-migrating-dot {
+  position: absolute;
+  display: block;
+  background: var(--resume-skill-dot-color) !important;
+  border-radius: 50%;
+  transform-origin: 0 0;
+  will-change: transform;
+}

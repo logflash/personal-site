@@ -1,0 +1,241 @@
+/* ---- Contribution graph ---- */
+
+.cg-scroller {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cg {
+  container-type: inline-size;
+}
+
+.cg-scroll-viewport {
+  position: relative;
+}
+
+.cg-scroll-hint {
+  display: none;
+  position: absolute;
+  top: 50%;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--acc);
+  cursor: pointer;
+  transform: translateY(-50%);
+  animation: cg-scroll-cue-pulse 1.1s ease-in-out infinite;
+}
+
+.cg-scroll-hint:hover {
+  border-color: var(--acc);
+}
+
+.cg-scroll-viewport .cg-scroll-hint[hidden] {
+  display: none;
+  animation: none;
+}
+
+.cg-scroll-hint:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+@keyframes cg-scroll-cue-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.cg-scroll-hint-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@container (max-width: 650px) {
+  html:not([data-contribution-scroll-cue-dismissed]) .cg-scroll-hint {
+    display: flex;
+  }
+}
+
+/* The body-end layout script starts near the recent end with a few weeks
+   still available to the right, before revealing the graph. */
+html[data-initial-scroll] .cg-scroller {
+  visibility: hidden;
+}
+
+.cg-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.cg-inner {
+  width: max-content;
+  /* A scaled edge cell and its shadow must remain inside the horizontal
+     scroller's paint box. The scroller necessarily clips both axes, so reserve
+     explicit paint gutters on the exposed left and bottom edges. */
+  padding-inline: 14px 12px;
+  padding-block-end: 14px;
+}
+
+.cg-months {
+  position: relative;
+  height: 17px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--mut);
+}
+
+.cg-months span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.cg-grid {
+  display: flex;
+  gap: 3px;
+  width: max-content;
+}
+
+.cg-week {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cg-cell {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--cg-empty);
+  flex: none;
+}
+
+.cg-cell.cg-pad {
+  background: transparent;
+}
+
+/* Hovered day pops above its neighbors: a slight lift with a page-background
+   ring so the cell reads as raised rather than just enlarged. The pop is
+   near-instant (transition on :hover) but the release decays over ~2.5s (transition
+   here), so sweeping the pointer leaves a trail of settling cells. z-index
+   decays discretely, holding the shrinking cell above its neighbors for the
+   first half of the release. Transform and shadow only — cheap enough for
+   the ~370-cell grid. */
+.cg-grid .cg-cell {
+  position: relative;
+  z-index: 0;
+  transition:
+    transform 2.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 2.5s cubic-bezier(0.22, 1, 0.36, 1),
+    z-index 2.5s;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .cg-grid .cg-cell:not(.cg-pad):hover {
+    z-index: 1;
+    transform: scale(1.8);
+    box-shadow:
+      0 0 0 1px var(--bg),
+      0 1px 5px rgba(0, 0, 0, 0.25);
+    transition:
+      transform 0.04s ease-out,
+      box-shadow 0.04s ease-out;
+  }
+}
+
+/* Touch selection is delegated by the grid, so every phone gets the same sticky
+   tap interaction without relying on inconsistent mobile :hover behavior. */
+.cg-grid .cg-cell.cg-touch-active {
+  z-index: 1;
+  transform: scale(1.8);
+  box-shadow:
+    0 0 0 1px var(--bg),
+    0 1px 5px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.04s ease-out,
+    box-shadow 0.04s ease-out;
+}
+
+.cg-meta {
+  display: flex;
+  flex-wrap: wrap; /* long translations drop the legend to its own row */
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--mut);
+}
+
+/* Prefer breaking between the caption halves; a half wider than the line
+   (long translations on narrow screens) wraps internally instead of
+   overflowing. */
+.cg-meta a {
+  min-width: 0;
+}
+
+.cg-meta a span {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* All summary variants occupy the same grid cell. Invisible localized copies
+   of the default and widest daily caption make the flex row reserve whichever
+   layout needs the most room at the current viewport, so the legend and the
+   content below it do not jump when a day becomes active. */
+.cg-summary {
+  display: grid;
+}
+
+.cg-summary > .cg-summary-slot {
+  display: block;
+  grid-area: 1 / 1;
+}
+
+.cg-summary-reserve {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .cg-meta a:hover {
+    color: var(--acc);
+  }
+}
+
+/* Atomic: never shrinks or wraps internally, in any language */
+.cg-legend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.cg-legend .cg-cell {
+  width: 8px;
+  height: 8px;
+}
+
+.cg-legend :first-of-type {
+  margin-left: 2px;
+}

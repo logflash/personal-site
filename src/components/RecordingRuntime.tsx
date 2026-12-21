@@ -27,7 +27,7 @@ const DESKTOP_ASPECT = 16 / 9
 const MOBILE_ASPECT = 3 / 4
 const MOBILE_FRAME = { aspect: MOBILE_ASPECT } as const
 
-// While recording, global.css scales the whole site (.layout) down into the
+// While recording, recording.css scales the whole site (.layout) down into the
 // capture frame. The aspect is supplied by ResponsiveRecorder and remains
 // fixed for the entire recording.
 function CaptureScale({ aspect }: { aspect: number }) {

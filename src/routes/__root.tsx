@@ -5,7 +5,6 @@ import { Analytics } from '@vercel/analytics/react'
 import type { RecorderBundle } from 'gt-rrweb'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import fontMorphCssUrl from '../../repos/glyphflux/styles.css?url'
 import { LazyReplayOverlay } from '../components/LazyReplayOverlay'
 import { NotFoundPage } from '../components/NotFoundPage'
 import {
@@ -25,9 +24,7 @@ import { TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
 import { personStructuredData } from '../lib/seo'
 import { TranslationProvider } from '../lib/i18n'
 import loadTranslations from '../loadTranslations'
-import fontsCssUrl from '../styles/fonts.css?url'
 import globalCssUrl from '../styles/global.css?url'
-import morphSourcesCssUrl from '../generated/fontMorphSources.css?url'
 import { FONT_MORPH_CAUSE_STORAGE_KEY } from '../lib/fontMorphCause'
 import { useRouteFocus } from '../hooks/useRouteFocus'
 import { usePageMemory } from '../hooks/usePageMemory'
@@ -212,16 +209,8 @@ export const Route = createRootRoute({
         crossOrigin: 'anonymous' as const,
         fetchPriority: 'low',
       })),
-      // Dev only: linked stylesheets keep CSS editing live; production
-      // inlines the CSS below to remove the only render-blocking requests.
-      ...(import.meta.env.DEV
-        ? [
-            { rel: 'stylesheet', href: fontsCssUrl },
-            { rel: 'stylesheet', href: fontMorphCssUrl },
-            { rel: 'stylesheet', href: globalCssUrl },
-            { rel: 'stylesheet', href: morphSourcesCssUrl },
-          ]
-        : []),
+      // Vite serves the same stylesheet live in development and inline in production.
+      ...(import.meta.env.DEV ? [{ rel: 'stylesheet', href: globalCssUrl }] : []),
     ],
   }),
   notFoundComponent: NotFoundPage,

@@ -91,10 +91,27 @@ weights from endpoint styles and hands the final frame directly to native text.
 `pnpm test:contribution-scroll` checks cue dismissal at the right edge across
 the four browsers, including blocked storage and resizing.
 
+### Navigation and page memory
+
+Back and Forward animate the heading between the homepage link and the page
+title. Reversing mid-transition starts from the last rendered frame. Reduced
+motion skips the animation. The gt-rrweb replay uses the recorded turns.
+
+Each history entry, including a résumé section link, remembers scroll position,
+open cards, project filters and contribution graph scroll. The site stores
+these snapshots in session storage and falls back to memory when storage is
+blocked. A language switch replaces the current entry, keeping the same
+reading anchor and offset as the text reflows. Back and Forward keep the
+selected language. For example, open Resume in English, switch to Japanese,
+then press Back to return to the Japanese homepage.
+
+With the dev server on port 5173, run `pnpm test:page-memory` and
+`pnpm test:locale-restoration` to check history and translated first frames.
+
 ## Internationalization
 
 English (default), Spanish, and Japanese, routed by path prefix (`/en`, `/es`,
-`/ja`). An explicit prefix wins. For unprefixed page paths, the root route
+`/ja`). On direct visits an explicit prefix wins. For unprefixed page paths, the root route
 uses the last language saved in the `generaltranslation.locale` cookie and
 defaults to English. Its loader supplies the locale and catalog to
 `TranslationProvider`. The MDX sync script registers page copy from
@@ -133,6 +150,8 @@ serves the same build locally via `scripts/serve.mjs`.
 - `src/hooks/` — `useTheme` (light/dark, persisted to localStorage), `useHashRoute`
   (click-driven hash routing; scrolling to the top clears it)
 - `src/lib/seo.ts` — per-locale head tags; `src/lib/localePath.ts` — locale helpers
-- `src/styles/global.css` — design tokens and responsive rules; the sidebar
-  collapses to the mobile top bar below 880px
+- `src/styles/global.css` orders the shared styles, page styles, responsive rules,
+  accessibility overrides and print layout. Vite inlines the bundle in production.
+- `scripts/security-regression.mjs` starts the production test server and runs
+  the browser and HTTP checks in `scripts/regression/`.
 - `public/` — static assets and generated résumé PDFs

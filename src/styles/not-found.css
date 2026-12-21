@@ -1,0 +1,163 @@
+/* ---- Not found ---- */
+
+.not-found-frame {
+  width: min(100%, 660px);
+}
+
+.not-found-path {
+  max-width: 100%;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  color: var(--mut);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.not-found .hash {
+  display: none;
+}
+
+.not-found-specimen {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 28px 0 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.not-found-specimen:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 8px;
+  border-radius: 2px;
+}
+
+.not-found-specimen-stage {
+  --font-morph-sans-weight: 400;
+  --font-morph-serif-weight: 600;
+  --font-morph-serif-optical-size: 23;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  min-width: 2.2em;
+  height: 1.15em;
+  font-size: clamp(88px, 12vw, 144px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* Glyphflux owns the outline; this illustration owns its local placement.
+   Override the controller's viewport coordinates so page scrolling, elastic
+   overscroll, and recording transforms move the artwork with its text box. */
+.not-found-specimen-stage > .not-found-artwork {
+  position: absolute !important;
+  inset: 50% auto auto 0 !important;
+  z-index: 0 !important;
+  width: calc(
+    var(--not-found-sans-width) + (var(--not-found-serif-width) - var(--not-found-sans-width)) *
+      var(--not-found-progress)
+  ) !important;
+  height: calc(
+    var(--not-found-sans-height) + (var(--not-found-serif-height) - var(--not-found-sans-height)) *
+      var(--not-found-progress)
+  ) !important;
+  transform: translateY(-50%) !important;
+}
+
+.not-found-serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-variation-settings: 'opsz' 23;
+}
+
+.not-found-sans {
+  color: #a3a3a3;
+  font-family: var(--font-sans);
+  font-size: 0.89em;
+  font-weight: 400;
+}
+
+.not-found-specimen-stage > span {
+  grid-area: 1 / 1;
+  font-synthesis: none;
+  font-kerning: normal;
+  font-variant-ligatures: none;
+}
+
+.not-found-specimen[data-ready] .not-found-specimen-stage > span,
+.not-found-specimen[data-typeface='serif'] .not-found-sans,
+.not-found-specimen[data-typeface='sans'] .not-found-serif {
+  opacity: 0;
+}
+
+@media print {
+  .not-found-artwork {
+    display: none !important;
+  }
+
+  .not-found-specimen[data-ready][data-typeface='serif'] .not-found-serif,
+  .not-found-specimen[data-ready][data-typeface='sans'] .not-found-sans {
+    opacity: 1;
+  }
+}
+
+.not-found .body-text {
+  max-width: 500px;
+  margin-bottom: 24px;
+  font-size: 15px;
+}
+
+.not-found-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--acc);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.not-found-home-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.not-found-home-link svg path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.not-found-home-link:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .not-found-home-link:hover {
+    border-color: var(--acc);
+    background: var(--hov);
+    color: var(--fg);
+  }
+}

@@ -1,0 +1,320 @@
+/* ---- Desktop sidebar ---- */
+
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--side);
+  display: flex;
+  flex-direction: column;
+  padding: 36px 26px 24px;
+  gap: 28px;
+  /* A viewport-height sticky element can move by the fractional remainder of
+     its containing block when the document clamps to its final anchor. Keep
+     persistent chrome viewport-fixed so content height and locale metrics can
+     never change its raster position. A transformed recording layout remains
+     its fixed containing block, preserving capture behavior. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  height: 100dvh;
+  transition: background-color 0.25s;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sidebar .avatar {
+  width: 76px;
+  height: 76px;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 15px;
+}
+
+.side-nav a {
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--mut);
+}
+
+.side-nav [data-font-morph],
+.pill-nav [data-font-morph] {
+  display: inline-block;
+  font-weight: inherit;
+}
+
+.side-nav a[aria-current='page'],
+.pill-nav a[aria-current='page'] {
+  color: var(--fg);
+  background: var(--hov);
+  font-weight: 500;
+}
+
+.side-nav .resume-home-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.side-nav .resume-home-nav-link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-active-section='home'] .side-nav a[data-section='home'],
+:root[data-active-section='projects'] .side-nav a[data-section='projects'],
+:root[data-active-section='contact'] .side-nav a[data-section='contact'],
+:root[data-active-section='education'] .side-nav a[data-section='education'],
+:root[data-active-section='experience'] .side-nav a[data-section='experience'],
+:root[data-active-section='skills'] .side-nav a[data-section='skills'],
+:root[data-active-section='publications'] .side-nav a[data-section='publications'] {
+  background: var(--hov);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .side-nav a:hover {
+    background: var(--hov);
+    color: var(--fg);
+  }
+}
+
+.side-spacer {
+  flex: 1;
+}
+
+.side-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--mut);
+}
+
+.footer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Authored option rows avoid browser/OS-specific native menu alignment. */
+.locale-switcher {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: calc(7ch + 18px);
+  max-width: 104px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.locale-switcher-trigger,
+.locale-switcher-native {
+  appearance: none;
+  width: 100%;
+  min-height: inherit;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--mut);
+  font: inherit;
+  padding: 4px 8px;
+  text-overflow: ellipsis;
+  text-align: center;
+  cursor: pointer;
+}
+
+.locale-switcher-native {
+  display: none;
+  text-align-last: center;
+}
+
+.locale-switcher-native option {
+  text-align: center;
+  text-align-last: center;
+}
+
+.mobile-header .locale-switcher {
+  max-width: 88px;
+}
+
+.locale-switcher-options {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  bottom: calc(100% + 4px);
+  min-width: 100%;
+  width: max-content;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+}
+
+.mobile-header .locale-switcher-options {
+  top: calc(100% + 4px);
+  bottom: auto;
+}
+
+/* Mobile browsers retain their native popup even with a hover-capable pen or
+   mouse. A narrow/zoomed desktop still uses centered custom option rows. */
+:root[data-native-locale-picker] .locale-switcher-native {
+  display: block;
+}
+
+:root[data-native-locale-picker] .locale-switcher-trigger,
+:root[data-native-locale-picker] .locale-switcher-options {
+  display: none;
+}
+
+/* Fallback for touch browsers that do not expose a recognizable platform. */
+@media (pointer: coarse) and (hover: none) {
+  .locale-switcher-native {
+    display: block;
+  }
+
+  .locale-switcher-trigger,
+  .locale-switcher-options {
+    display: none;
+  }
+}
+
+.locale-switcher-option {
+  display: block;
+  padding: 7px 8px;
+  border-radius: 3px;
+  color: var(--mut);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.locale-switcher-option[aria-current] {
+  color: var(--fg);
+  background: var(--side);
+}
+
+.locale-switcher-option:hover,
+.locale-switcher-option:focus-visible {
+  color: var(--fg);
+  background: var(--hov);
+}
+
+.locale-switcher-trigger:focus-visible,
+.locale-switcher-native:focus-visible,
+.locale-switcher-option:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.locale-switcher-native:focus-visible {
+  outline-offset: 0;
+}
+
+/* ---- Mobile top bar + pill nav ---- */
+
+.mobile-top {
+  display: none;
+}
+
+.print-contact {
+  display: none;
+}
+
+.mobile-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--side);
+  transition: background-color 0.25s;
+}
+
+.mobile-header .identity-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.mobile-header .avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.mobile-header .who {
+  gap: 1px;
+}
+
+.mobile-header .name {
+  font-size: 14px;
+}
+
+.mobile-header .handle {
+  font-size: 11px;
+}
+
+.mobile-header .spacer {
+  flex: 1;
+}
+
+.mobile-header .theme-toggle {
+  width: 34px;
+  height: 34px;
+}
+
+.pill-nav {
+  display: flex;
+  gap: 6px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  font-size: 14.5px;
+  scrollbar-width: none;
+}
+
+.pill-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.pill-nav a {
+  padding: 7px 14px;
+  border-radius: 99px;
+  color: var(--mut);
+  white-space: nowrap;
+}
+
+:root[data-active-section='projects'] .pill-nav a[data-section='projects'],
+:root[data-active-section='contact'] .pill-nav a[data-section='contact'],
+:root[data-active-section='education'] .pill-nav a[data-section='education'],
+:root[data-active-section='experience'] .pill-nav a[data-section='experience'],
+:root[data-active-section='skills'] .pill-nav a[data-section='skills'],
+:root[data-active-section='publications'] .pill-nav a[data-section='publications'] {
+  background: var(--hov);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  html:not(.touch) .pill-nav a:hover {
+    background: var(--hov);
+    color: var(--fg);
+  }
+}

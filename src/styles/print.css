@@ -1,0 +1,153 @@
+/* Keep the safety gap inside the main content: a print dialog can override
+   @page margins. Clone the padding on every fragment so continuation pages
+   also protect the text, while the header and dividers can reach the edges. */
+@media print {
+  .layout {
+    display: block;
+    min-height: 0;
+  }
+
+  /* Use the compact identity header at every print scale, leaving the full
+     page width for content rather than reserving a desktop sidebar column. */
+  .sidebar,
+  .hash {
+    display: none;
+  }
+
+  .mobile-top {
+    display: block;
+  }
+
+  .mobile-header .locale-switcher,
+  .mobile-header .theme-toggle,
+  .pill-nav {
+    display: none;
+  }
+
+  .print-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: right;
+  }
+
+  .print-contact a {
+    color: var(--acc);
+  }
+
+  main {
+    padding: 12mm;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .section,
+  .quick-links,
+  .resume-copy,
+  .colophon {
+    max-width: none;
+  }
+
+  .contact,
+  .colophon,
+  .copyright-mobile {
+    margin-inline: -12mm;
+    padding-inline: 12mm;
+  }
+
+  .copyright-mobile {
+    display: block;
+    margin-top: 24px;
+    break-inside: avoid;
+  }
+
+  .colophon:not([open]) > summary {
+    padding-bottom: 40px;
+  }
+
+  @media (max-width: 880px) {
+    .colophon:not([open]) > summary {
+      padding-bottom: 28px;
+    }
+  }
+
+  .resume-page {
+    min-height: 0;
+  }
+
+  /* Reveal all details for print without mutating remembered screen state. */
+  .resume-page details::details-content {
+    content-visibility: visible;
+  }
+
+  .resume-page .resume-skill-card-content {
+    height: auto;
+    overflow: visible;
+    visibility: visible;
+  }
+
+  .resume-page .resume-skill-card {
+    break-inside: avoid;
+  }
+
+  .resume-page .resume-skill-card-dots {
+    display: none;
+  }
+
+  /* The PDF download and interactive controls add no value on paper. */
+  .resume-page .resume-copy > .stack:has(> .pub),
+  .resume-page .transition-page-heading-action,
+  .resume-page .heading-control,
+  .resume-page .disclosure-label,
+  .resume-page .disclosure-close {
+    display: none;
+  }
+
+  .resume-page .resume-copy > .section:first-of-type {
+    margin-top: 24px;
+  }
+
+  .resume-page .resume-entry-toggle {
+    padding-block: 10px;
+    break-after: avoid;
+  }
+
+  .resume-page .resume-entry-facts {
+    grid-template-areas:
+      'title date'
+      'fact fact';
+  }
+
+  .resume-page .resume-entry-facts-with-gpa {
+    grid-template-areas:
+      'title date'
+      'fact fact'
+      '. gpa';
+  }
+
+  .resume-page .resume-entry-fact {
+    padding-right: 0;
+  }
+
+  .h-row,
+  .transition-page-heading,
+  .project-group > h3 {
+    break-after: avoid;
+  }
+
+  .cg,
+  .quick-links > a,
+  .project,
+  .contact-row,
+  .resume-entry-toggle {
+    break-inside: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+}

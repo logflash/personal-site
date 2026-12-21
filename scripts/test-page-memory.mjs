@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { switchLocaleInPlace } from './regression/locale.mjs'
 
 const base = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5173'
 const browser = await chromium.launch({
@@ -201,13 +202,7 @@ try {
       await entries.nth(2).locator('summary').click()
       await readAt(page, selector)
       const nextLocale = { en: 'es', es: 'ja', ja: 'en' }[locale]
-      await page.locator('.locale-switcher:visible').evaluate((switcher, next) => {
-        const native = switcher.querySelector('select')
-        if (getComputedStyle(native).display !== 'none') {
-          native.value = next
-          native.dispatchEvent(new Event('change', { bubbles: true }))
-        } else switcher.querySelector(`[data-locale="${next}"]`).click()
-      }, nextLocale)
+      await switchLocaleInPlace(page, nextLocale)
       await page.waitForURL(`${base}/${nextLocale}/resume`)
       await settled(page)
       assert.equal(
