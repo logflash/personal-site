@@ -52,7 +52,7 @@ function createContentSecurityPolicy(nonce: string, development: boolean) {
     "form-action 'none'",
     "frame-ancestors 'none'",
     "require-trusted-types-for 'script'",
-    'trusted-types default',
+    'trusted-types default glyphflux-worker',
   ]
 
   if (!development) directives.push('upgrade-insecure-requests')

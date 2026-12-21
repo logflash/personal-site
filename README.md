@@ -5,7 +5,8 @@ TanStack Start (SSR) + React 19 + TypeScript, internationalized with
 
 ## Develop
 
-Initialize Glyphflux, gt-rrweb and the Slidev decks before installing the workspace.
+Use Node.js 22.12 or newer. Initialize Glyphflux, gt-rrweb and the Slidev decks
+before installing the workspace.
 
 ```sh
 git submodule update --init --recursive
@@ -151,7 +152,7 @@ serves the same build locally via `scripts/serve.mjs`.
   (click-driven hash routing; scrolling to the top clears it)
 - `src/lib/seo.ts` — per-locale head tags; `src/lib/localePath.ts` — locale helpers
 - `src/styles/global.css` orders the shared styles, page styles, responsive rules,
-  accessibility overrides and print layout. Vite inlines the bundle in production.
+  accessibility overrides and print layout. TanStack Start inlines the bundle in production.
 - `scripts/security-regression.mjs` starts the production test server and runs
   the browser and HTTP checks in `scripts/regression/`.
 - `public/` — static assets and generated résumé PDFs

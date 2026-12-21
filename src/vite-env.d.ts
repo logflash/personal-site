@@ -8,6 +8,3 @@ declare module '*.mdx' {
   }>
   export default MDXContent
 }
-
-/** Site CSS inlined at build time by `define` in vite.config.ts. */
-declare const __INLINE_CSS__: string

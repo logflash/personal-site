@@ -17,5 +17,3 @@ overrides:
   'js-yaml@>=4.0.0 <4.3.2': 4.3.2
   'esbuild@>=0.27.3 <0.28.1': 0.28.2
   vitest: 4.1.11
-  '@tanstack/react-router': 1.170.41
-  '@tanstack/react-start': 1.168.60

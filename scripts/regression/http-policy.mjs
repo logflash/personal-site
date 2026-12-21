@@ -47,7 +47,7 @@ export async function assertHttpPolicy() {
     "style-src 'self'",
     "style-src-attr 'unsafe-inline'",
     "require-trusted-types-for 'script'",
-    'trusted-types default',
+    'trusted-types default glyphflux-worker',
   ]) {
     assert.ok(csp.includes(directive), `CSP must contain ${directive}`)
   }

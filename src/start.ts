@@ -1,5 +1,5 @@
 import { createMiddleware, createStart } from '@tanstack/react-start'
-import { getResponseHeaders, setResponseHeaders } from '@tanstack/react-start/server'
+import { setResponseHeaders } from '@tanstack/react-start/server'
 import { emeraldHtml } from './lib/emerald'
 import {
   createCspNonce,
@@ -76,9 +76,7 @@ const securityMiddleware = createMiddleware().server(async ({ request, next }) =
     })
   }
 
-  const headers = getResponseHeaders()
-  for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value)
-  setResponseHeaders(headers)
+  setResponseHeaders(new Headers(securityHeaders))
 
   return next({ context: { cspNonce: nonce } })
 })

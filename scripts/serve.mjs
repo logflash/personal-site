@@ -63,6 +63,9 @@ createServer(async (req, res) => {
           200,
           {
             'content-type': MIME[extname(filePath)] ?? 'application/octet-stream',
+            ...(pathname.startsWith('/assets/') && {
+              'cross-origin-embedder-policy': 'require-corp',
+            }),
             ...((deck || pathname === '/preprints/cgm_clf.pdf') && {
               'x-robots-tag': 'noindex, nofollow',
             }),

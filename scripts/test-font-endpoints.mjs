@@ -9,6 +9,7 @@ const browser = await chromium.launch({
   headless: true,
 })
 async function assertNotFoundMorph(page, locale, width) {
+  await page.addInitScript({ path: 'node_modules/@rrweb/record/umd/record.js' })
   await page.goto(`${baseUrl}/${locale}/missing-page`, { waitUntil: 'networkidle' })
   await page.locator('.not-found-specimen[data-ready]').waitFor()
   await page.setViewportSize({ width, height: 400 })
@@ -61,7 +62,6 @@ async function assertNotFoundMorph(page, locale, width) {
     }
   }
   await page.setViewportSize({ width, height: 1000 })
-  await page.addScriptTag({ path: 'node_modules/@rrweb/record/umd/record.js' })
   await page.evaluate(() => {
     window.__notFoundEvents = []
     window.__stopNotFoundRecording = window.rrwebRecord.record({

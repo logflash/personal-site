@@ -20,11 +20,11 @@ import {
   INITIAL_RIGHT_REVEAL_PX,
 } from '../lib/contributionGraphLayout'
 import { requestBypassesCache } from '../lib/contributionSession'
-import { TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
+import { CSP_NONCE_META_SELECTOR, TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
 import { personStructuredData } from '../lib/seo'
 import { TranslationProvider } from '../lib/i18n'
 import loadTranslations from '../loadTranslations'
-import globalCssUrl from '../styles/global.css?url'
+import '../styles/global.css'
 import { FONT_MORPH_CAUSE_STORAGE_KEY } from '../lib/fontMorphCause'
 import { useRouteFocus } from '../hooks/useRouteFocus'
 import { usePageMemory } from '../hooks/usePageMemory'
@@ -209,8 +209,6 @@ export const Route = createRootRoute({
         crossOrigin: 'anonymous' as const,
         fetchPriority: 'low',
       })),
-      // Vite serves the same stylesheet live in development and inline in production.
-      ...(import.meta.env.DEV ? [{ rel: 'stylesheet', href: globalCssUrl }] : []),
     ],
   }),
   notFoundComponent: NotFoundPage,
@@ -221,7 +219,10 @@ function RootDocument({ children }: { children: ReactNode }) {
   useRouteFocus()
   usePageMemory()
   useHistoryFontMorph()
-  const nonce = useRouter().options.ssr?.nonce
+  // These scripts run while parsing the server document. Browsers mask the
+  // nonce attribute as an empty string before React hydrates the markup.
+  const router = useRouter()
+  const nonce = import.meta.env.SSR ? router.options.ssr?.nonce : ''
   const { locale, translations, resetContributionCue } = Route.useLoaderData()
   const [replay, setReplay] = useState<RecorderBundle | null>(null)
   const [runtime, setRuntime] = useState<RecordingRuntimeComponent | null>(null)
@@ -279,8 +280,13 @@ function RootDocument({ children }: { children: ReactNode }) {
         <script nonce={nonce} type="application/ld+json">
           {JSON.stringify(personStructuredData(locale))}
         </script>
-        {import.meta.env.DEV ? null : <style nonce={nonce}>{__INLINE_CSS__}</style>}
         <HeadContent />
+        {/* Start puts the nonce in meta.content. Vite reads meta.nonce for CSS hot updates. */}
+        {import.meta.env.DEV && (
+          <script nonce={nonce}>
+            {`document.querySelector('${CSP_NONCE_META_SELECTOR}').nonce=document.currentScript.nonce`}
+          </script>
+        )}
       </head>
       <body suppressHydrationWarning>
         <TranslationProvider locale={locale} translations={translations}>

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
 import mdx from '@mdx-js/rollup'
@@ -6,31 +5,6 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-
-// Inlined into a <style> tag in production (removes the only render-blocking
-// request); dev uses a normal stylesheet link so CSS edits stay live.
-const firstPaintAssets = new Map([
-  [
-    '../assets/avatar-160.webp?inline',
-    `data:image/webp;base64,${readFileSync(
-      new URL('./src/assets/avatar-160.webp', import.meta.url),
-    ).toString('base64')}`,
-  ],
-])
-
-// global.css is the ordered entry point for both environments. Reading the
-// imports here preserves public font URLs and avoids a second CSS request.
-const stylesheet = new URL('./src/styles/global.css', import.meta.url)
-let inlineCss = readFileSync(stylesheet, 'utf8')
-  .replace(/@import ['"]([^'"]+)['"];/g, (_, path) =>
-    readFileSync(new URL(path, stylesheet), 'utf8'),
-  )
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\s+/g, ' ')
-
-for (const [assetPath, dataUrl] of firstPaintAssets) {
-  inlineCss = inlineCss.replaceAll(assetPath, dataUrl)
-}
 
 export default defineConfig({
   // MDX stays a build-time concern: its output passes through the same React
@@ -84,6 +58,9 @@ export default defineConfig({
         // Mirror Vercel headers for public assets that bypass application middleware.
         server.middlewares.use((req, res, next) => {
           const { pathname } = new URL(req.url ?? '/', 'http://localhost')
+          if (pathname.endsWith('.worker.ts')) {
+            res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
+          }
           if (pathname === '/headshot.png' || pathname === '/preprints/cgm_clf.pdf') {
             res.setHeader('X-Robots-Tag', 'noindex, nofollow')
           }
@@ -94,13 +71,10 @@ export default defineConfig({
         })
       },
     },
-    tanstackStart(),
+    tanstackStart({ server: { build: { inlineCss: true } } }),
     mdx(),
     viteReact(),
   ],
-  define: {
-    __INLINE_CSS__: JSON.stringify(inlineCss),
-  },
   // The outline fallback loads its compiler dependencies inside a module
   // worker. ES output permits those lazy chunks and keeps them out of the page.
   worker: { format: 'es' },

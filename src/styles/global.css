@@ -1,4 +1,3 @@
-/* Keep this file to plain imports in cascade order. vite.config.ts also reads this list. */
 @import './fonts.css';
 @import '../../repos/glyphflux/styles.css';
 @import './base.css';

@@ -1,10 +1,26 @@
 import { configureFontMorph } from 'glyphflux'
-import FontMorphOutlineWorker from '../../repos/glyphflux/src/outline.worker.ts?worker'
+import outlineWorkerUrl from '../../repos/glyphflux/src/outline.worker.ts?worker&url'
 import {
   glyphfluxManifestByKey,
   glyphfluxManifestUrlsByText,
 } from '../generated/glyphfluxManifests'
 import { createPreparedGlyphfluxLoader } from './preparedGlyphflux'
+
+// Only Vite's bundled worker can be used through this policy. Keep the
+// default policy closed to arbitrary script and worker URLs.
+const workerPolicy = (
+  globalThis as {
+    trustedTypes?: {
+      createPolicy(
+        name: string,
+        rules: { createScriptURL(): string },
+      ): {
+        createScriptURL(input: string): unknown
+      }
+    }
+  }
+).trustedTypes?.createPolicy('glyphflux-worker', { createScriptURL: () => outlineWorkerUrl })
+const workerUrl = workerPolicy?.createScriptURL('') ?? outlineWorkerUrl
 
 const loadPreparedOutlines = createPreparedGlyphfluxLoader(
   glyphfluxManifestByKey,
@@ -26,7 +42,7 @@ configureFontMorph({
       : 'sans',
   resolveTextIdentity: (element) => element.dataset._gtHash,
   loadPreparedOutlines,
-  createWorker: () => new FontMorphOutlineWorker(),
+  createWorker: () => new Worker(workerUrl as string, { type: 'module' }),
 })
 
 export {

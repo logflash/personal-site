@@ -57,6 +57,20 @@ export async function assertBrowserPolicy(browser) {
     assert.equal(await page.locator('html').getAttribute('lang'), locale)
     assert.equal((await page.title()).length > 0, true)
     await assertAvatarReady(page, locale, 'home')
+    assert.equal(
+      await page.evaluate(() => {
+        const nonce = document.querySelector('meta[property="csp-nonce"]')?.content
+        return Boolean(
+          nonce &&
+          [...document.querySelectorAll('style')].some(
+            (style) => style.nonce === nonce && style.textContent.includes('.avatar'),
+          ),
+        )
+      }),
+      true,
+      'the inline site stylesheet must use the response nonce',
+    )
+    assert.equal(await page.locator('link[rel="stylesheet"]').count(), 0)
 
     const transition = page.locator('a.transition-link').first()
     await transition.waitFor({ state: 'visible' })
@@ -151,6 +165,7 @@ export async function assertBrowserPolicy(browser) {
     })
     assert.equal(response?.status(), 404, `${locale} missing routes must return HTTP 404`)
     assert.equal(await notFoundPage.locator('html').getAttribute('lang'), locale)
+    await notFoundPage.locator('.not-found-specimen[data-ready]').waitFor()
     assert.equal(await notFoundPage.locator('.not-found h2').textContent(), heading)
     assert.equal(
       await notFoundPage.locator('head meta[name="robots"]').getAttribute('content'),
