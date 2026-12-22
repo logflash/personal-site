@@ -3,16 +3,16 @@ import { useLayoutEffect } from 'react'
 import { SiteShell } from '../components/SiteShell'
 import { validateProjectSearch } from '../components/ProjectExplorer'
 import { ProjectStarsContext } from '../components/ProjectStarsContext'
-import { pageMdxComponents } from '../components/mdx/MdxContent'
-import ProjectsContent from '../content/Projects.mdx'
+import { pageMdxComponents } from '../components/MdxContent'
+import ProjectsContent from '../content/mdx/Projects.mdx'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import { fetchGitHubStats } from '../lib/githubStats'
-import { localeHead } from '../lib/seo'
+import { localeHead, rootCatalog } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale_/projects')({
   validateSearch: validateProjectSearch,
   loader: () => fetchGitHubStats(),
-  head: ({ params }) => localeHead(params.locale, 'projects'),
+  head: ({ params, matches }) => localeHead(params.locale, rootCatalog(matches), 'projects'),
   component: ProjectsPage,
 })
 

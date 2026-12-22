@@ -1,14 +1,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useLayoutEffect } from 'react'
 import { SiteShell } from '../components/SiteShell'
-import { resumeMdxComponents } from '../components/mdx/MdxContent'
-import ResumeContent from '../content/Resume.mdx'
-import { profile } from '../data/site'
+import { resumeMdxComponents } from '../components/MdxContent'
+import ResumeContent from '../content/mdx/Resume.mdx'
+import { pageTitle, rootCatalog } from '../lib/seo'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 
 export const Route = createFileRoute('/$locale_/resume')({
-  head: () => ({
-    meta: [{ title: `Resume — ${profile.name}` }, { name: 'robots', content: 'noindex' }],
+  head: ({ matches }) => ({
+    meta: [
+      { title: pageTitle(rootCatalog(matches), 'resume') },
+      { name: 'robots', content: 'noindex' },
+    ],
   }),
   component: ResumePage,
 })

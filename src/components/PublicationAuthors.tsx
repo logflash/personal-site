@@ -1,8 +1,15 @@
+import type { InvariantText } from '../lib/displayText'
 import { Fragment, useLayoutEffect, useRef } from 'react'
 import { profile } from '../data/site'
 import { fitPublicationAuthors } from '../lib/publicationAuthors'
 
-export function PublicationAuthors({ id, authors }: { id: string; authors: readonly string[] }) {
+export function PublicationAuthors({
+  id,
+  authors,
+}: {
+  id: string
+  authors: readonly InvariantText[]
+}) {
   const container = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     const row = container.current
@@ -18,10 +25,11 @@ export function PublicationAuthors({ id, authors }: { id: string; authors: reado
 
   // SSR includes every whole-name option. Parser-time layout selects a row
   // through a body CSS variable, so hydration never replaces the author text.
+  const authorList = authors.join(', ') as InvariantText
   const options = [
     ...Array.from({ length: Math.max(0, authors.length - 2) }, (_, index) => [
       ...authors.slice(0, index + 1),
-      '…',
+      '…' as const,
       authors.at(-1)!,
     ]),
     authors,
@@ -31,9 +39,9 @@ export function PublicationAuthors({ id, authors }: { id: string; authors: reado
       ref={container}
       className="publication-entry-authors"
       data-author-key={id}
-      title={authors.join(', ')}
+      title={authorList}
     >
-      <span className="sr-only">{authors.join(', ')}</span>
+      <span className="sr-only">{authorList}</span>
       <span
         className="publication-entry-authors-options"
         aria-hidden="true"

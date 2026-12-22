@@ -13,7 +13,10 @@ const dataUrl = (source) => `data:text/javascript;base64,${Buffer.from(source).t
 const repositoryModuleUrl = dataUrl(await transpile('../src/lib/projectRepositories.ts'))
 const { PROJECT_REPOSITORIES, githubRepositoryKey } = await import(repositoryModuleUrl)
 
-const projectMdx = await readFile(new URL('../src/content/Projects.mdx', import.meta.url), 'utf8')
+const projectMdx = await readFile(
+  new URL('../src/content/mdx/Projects.mdx', import.meta.url),
+  'utf8',
+)
 const contentRepositories = [
   ...projectMdx.matchAll(/\burl="(https:\/\/github\.com\/[^\"]+)"/g),
 ].map(([, url]) => githubRepositoryKey(url))

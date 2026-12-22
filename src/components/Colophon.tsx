@@ -1,5 +1,7 @@
+import { invariant } from '../content/ui/invariants'
+import type { SourceText } from '../lib/displayText'
+import ui from '../content/ui/labels'
 import { useEffect, useState } from 'react'
-import { msg } from 'gt-react'
 import { useFontMorphNavigation } from '../hooks/useFontMorphNavigation'
 import { useLocale, useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
@@ -8,16 +10,7 @@ import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import { useRememberedDisclosure } from '../hooks/usePageMemory'
 import { pageScroller } from '../lib/pageScroll'
 
-export const colophonMessages = [
-  msg('About this site'),
-  msg('Smooth view transitions'),
-  msg('Change typeface'),
-  msg('Watch the fonts of headings smoothly morph and glide as you navigate this site.'),
-  msg('A site you can replay'),
-  msg('Record a short visit, then replay it in English, Spanish, or Japanese with gt-rrweb.'),
-]
-
-function Copy({ text }: { text: string }) {
+function Copy({ text }: { text: SourceText }) {
   const gt = useTranslate()
   return <span data-_gt-hash={translationHash(text)}>{gt(text)}</span>
 }
@@ -36,7 +29,7 @@ function TypeSpecimen() {
       type="button"
       className="type-specimen"
       disabled={!fontsReady}
-      title={gt('Change typeface')}
+      title={gt(ui.actions.typeface)}
       onPointerDown={onPointerDown}
       onPointerEnter={onPointerEnter}
       onClick={(event) => {
@@ -48,15 +41,15 @@ function TypeSpecimen() {
         <span
           key={String(serif)}
           data-font-morph="colophon-specimen"
-          data-_gt-hash={translationHash('Projects')}
+          data-_gt-hash={translationHash(ui.navigation.projects)}
           className={serif ? 'specimen-serif transition-page-title' : 'specimen-sans'}
         >
-          {gt('Projects')}
+          {gt(ui.navigation.projects)}
         </span>
       </span>
       <span className="type-specimen-caption">
         <span className="type-specimen-instruction">
-          <Copy text="Change typeface" />
+          <Copy text={ui.actions.typeface} />
         </span>
         <svg
           className="type-specimen-arrow"
@@ -99,15 +92,15 @@ export function Colophon() {
   return (
     <details ref={entry} data-reading-anchor="colophon" className="colophon">
       <summary onClick={reveal}>
-        <Copy text="About this site" />
+        <Copy text={ui.about.title} />
       </summary>
       <div className="colophon-grid">
         <section>
           <h3>
-            <Copy text="Smooth view transitions" />
+            <Copy text={ui.about.transitions} />
           </h3>
           <p>
-            <Copy text="Watch the fonts of headings smoothly morph and glide as you navigate this site." />
+            <Copy text={ui.about.demo} />
           </p>
           <TypeSpecimen />
           <a
@@ -116,15 +109,15 @@ export function Colophon() {
             target="_blank"
             rel="noreferrer"
           >
-            Glyphflux ↗
+            {invariant.glyphflux} ↗
           </a>
         </section>
         <section>
           <h3>
-            <Copy text="A site you can replay" />
+            <Copy text={ui.about.replay} />
           </h3>
           <p>
-            <Copy text="Record a short visit, then replay it in English, Spanish, or Japanese with gt-rrweb." />
+            <Copy text={ui.about.record} />
           </p>
           <button
             className="colophon-record"
@@ -133,7 +126,7 @@ export function Colophon() {
             onClick={() => start([locale, ...SUPPORTED_LOCALES.filter((item) => item !== locale)])}
           >
             <span className="record-dot" aria-hidden="true" />
-            <Copy text="Start recording" />
+            <Copy text={ui.recording.start} />
           </button>
           <a
             className="colophon-source"
@@ -141,7 +134,7 @@ export function Colophon() {
             target="_blank"
             rel="noreferrer"
           >
-            gt-rrweb ↗
+            {invariant.replay} ↗
           </a>
         </section>
       </div>

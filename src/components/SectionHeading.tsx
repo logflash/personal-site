@@ -1,10 +1,12 @@
+import type { LocalizedText } from '../lib/displayText'
+import ui from '../content/ui/labels'
 import { Link } from '@tanstack/react-router'
 import { revisitSection, useBackToTop } from '../hooks/useHashRoute'
 import { useTranslate } from '../lib/i18n'
 
 interface SectionHeadingProps {
   id: string
-  title: string
+  title: LocalizedText
   /** Source-message hash used by gt-rrweb when a recording starts in any locale. */
   translationHash?: string
   /** Research/Projects use a tighter bottom margin than About/Contact. */
@@ -57,8 +59,8 @@ export function SectionHeading({
       <button
         type="button"
         className="heading-control back-to-top"
-        title={gt('Back to top')}
-        aria-label={gt('Back to top')}
+        title={gt(ui.navigation.backToTop)}
+        aria-label={gt(ui.navigation.backToTop)}
         onClick={backToTop}
       >
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">

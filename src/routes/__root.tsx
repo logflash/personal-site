@@ -4,7 +4,7 @@ import { getRequest } from '@tanstack/react-start/server'
 import { Analytics } from '@vercel/analytics/react'
 import type { RecorderBundle } from 'gt-rrweb'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { LazyReplayOverlay } from '../components/LazyReplayOverlay'
 import { NotFoundPage } from '../components/NotFoundPage'
 import {
@@ -23,7 +23,7 @@ import { requestBypassesCache } from '../lib/contributionSession'
 import { CSP_NONCE_META_SELECTOR, TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
 import { personStructuredData } from '../lib/seo'
 import { TranslationProvider } from '../lib/i18n'
-import loadTranslations from '../loadTranslations'
+import { loadPageTranslations } from '../loadTranslations'
 import '../styles/global.css'
 import { FONT_MORPH_CAUSE_STORAGE_KEY } from '../lib/fontMorphCause'
 import { useRouteFocus } from '../hooks/useRouteFocus'
@@ -144,7 +144,7 @@ export const Route = createRootRoute({
     handler: async ({ location }) => {
       // Unprefixed paths redirect before loading; explicit URL locales win.
       const locale = localeFromPath(location.pathname) ?? DEFAULT_LOCALE
-      const translations = loadTranslations(locale)
+      const translations = loadPageTranslations(locale)
       if (
         typeof document !== 'undefined' &&
         locale === 'ja' &&
@@ -278,7 +278,7 @@ function RootDocument({ children }: { children: ReactNode }) {
             READING_RESTORE_BOOT_SCRIPT}
         </script>
         <script nonce={nonce} type="application/ld+json">
-          {JSON.stringify(personStructuredData(locale))}
+          {JSON.stringify(personStructuredData(locale, translations))}
         </script>
         <HeadContent />
         {/* Start puts the nonce in meta.content. Vite reads meta.nonce for CSS hot updates. */}
@@ -291,7 +291,8 @@ function RootDocument({ children }: { children: ReactNode }) {
       <body suppressHydrationWarning>
         <TranslationProvider locale={locale} translations={translations}>
           <RecordingRuntimeContext.Provider value={recorderControls}>
-            {children}
+            {/* TanStack types this slot as ReactNode and supplies its route element. */}
+            {children as ReactElement}
             {RecordingRuntime ? (
               <RecordingRuntime
                 request={recordingRequest}

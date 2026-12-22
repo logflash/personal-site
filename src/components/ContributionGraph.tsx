@@ -1,19 +1,19 @@
+import type { InvariantText } from '../lib/displayText'
+import type { LocalizedText } from '../lib/displayText'
+import ui from '../content/ui/labels'
 import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
-import { T, Var, msg } from 'gt-react'
 import { profile } from '../data/site'
 import {
   CONTRIBUTION_SCROLL_CUE_STORAGE_KEY,
   CONTRIBUTION_WEEK_PITCH_PX,
 } from '../lib/contributionGraphLayout'
 import type { ContributionDay, ContributionsResponse } from '../lib/contributions'
-import { IcuTranslation, StructuredTranslation, useTranslate } from '../lib/i18n'
-import { contributionDateValue, DAILY_CONTRIBUTION_SUMMARY } from '../lib/contributionLabels'
+import { DailyContribution, ContributionSummary, useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 
 const DAYS_PER_WEEK = 7
 const MIN_LABEL_GAP_WEEKS = 3
 const DEFAULT_SUMMARY_RESTORE_MS = 1000
-const CONTRIBUTION_SUMMARY_HASH = '4a68cb0d1371a99a'
 
 // A fixed range keeps the same count the same color across visits.
 const CONTRIBUTION_COLOR_MAX = 64
@@ -30,25 +30,6 @@ function contributionDateFor(target: EventTarget | null): string | undefined {
   const cell = (target as Element | null)?.closest<HTMLElement>('.cg-cell:not(.cg-pad)')
   return cell?.dataset.contributionDate
 }
-
-// Scan-only source for `gt translate`. This export is never imported, so the
-// function and gt-react bindings are tree-shaken from the browser bundle.
-export function ContributionSummaryTranslationSource() {
-  return (
-    <T>
-      <span>
-        <Var>{0}</Var> Github contributions
-      </span>{' '}
-      <span>in the last year</span>
-    </T>
-  )
-}
-
-// Scan-only source for `gt translate`; the unused export is removed from the bundle.
-export const DailyContributionSummaryTranslationSource = msg(
-  '{count, plural, one {# contribution} other {# contributions}} · {date, date, ::MMMMd}',
-)
-export const ContributionScrollTranslationSource = msg('Scroll to see more months')
 
 /** Column-major weeks, padded so each column starts on Sunday. */
 function toWeeks(days: ContributionDay[]): (ContributionDay | null)[][] {
@@ -68,9 +49,9 @@ function toWeeks(days: ContributionDay[]): (ContributionDay | null)[][] {
 /** GitHub-style month labels: one at each column where a new month starts. */
 function toMonthLabels(
   weeks: (ContributionDay | null)[][],
-  monthLabels: string[],
-): { week: number; name: string }[] {
-  const labels: { week: number; name: string }[] = []
+  monthLabels: LocalizedText[],
+): { week: number; name: LocalizedText }[] {
+  const labels: { week: number; name: LocalizedText }[] = []
   let prevMonth = -1
   weeks.forEach((week, w) => {
     const first = week.find((day) => day !== null)
@@ -90,7 +71,7 @@ function toMonthLabels(
 interface ContributionGraphProps {
   /** Fetched in the route loader (SSR) — null when the API was unreachable. */
   data: ContributionsResponse | null
-  dailySummaries: Record<string, string>
+  dailySummaries: Record<string, LocalizedText>
 }
 
 /**
@@ -150,21 +131,7 @@ export const ContributionGraph = memo(function ContributionGraph({
       observer.disconnect()
     }
   }, [data, dismissScrollCue])
-  // Spelled out per month — gt() requires string literals for CLI extraction.
-  const monthLabels = [
-    gt('Jan'),
-    gt('Feb'),
-    gt('Mar'),
-    gt('Apr'),
-    gt('May'),
-    gt('Jun'),
-    gt('Jul'),
-    gt('Aug'),
-    gt('Sep'),
-    gt('Oct'),
-    gt('Nov'),
-    gt('Dec'),
-  ]
+  const monthLabels = ui.calendar.months.map(gt)
   const weeks = useMemo(() => (data ? toWeeks(data.contributions) : []), [data])
   const activeDate = focusedDate ?? hoveredDate ?? tappedDate
   const activeDay = useMemo(
@@ -172,7 +139,7 @@ export const ContributionGraph = memo(function ContributionGraph({
     [activeDate, data],
   )
   const longestDailySummary = useMemo(() => {
-    let longestDailySummary = ''
+    let longestDailySummary: LocalizedText | '' = ''
     for (const summary of Object.values(dailySummaries)) {
       if (summary.length > longestDailySummary.length) longestDailySummary = summary
     }
@@ -214,15 +181,13 @@ export const ContributionGraph = memo(function ContributionGraph({
   if (!data) return null
 
   return (
-    <section className="section cg" aria-label={gt('GitHub contribution calendar')}>
+    <section className="section cg" aria-label={gt(ui.calendar.label)}>
       <p
         id={keyboardHelpId}
         className="sr-only"
-        data-_gt-hash={translationHash(
-          'Use arrow keys to explore days; Home and End jump to the first and last day.',
-        )}
+        data-_gt-hash={translationHash(ui.calendar.keyboard)}
       >
-        {gt('Use arrow keys to explore days; Home and End jump to the first and last day.')}
+        {gt(ui.calendar.keyboard)}
       </p>
       <div className="cg-scroll-viewport">
         <div className="cg-scroller" ref={scrollerRef} onScroll={dismissScrollCue}>
@@ -316,7 +281,7 @@ export const ContributionGraph = memo(function ContributionGraph({
                         className={`cg-cell${tappedDate === day.date ? ' cg-touch-active' : ''}`}
                         style={{ background: contributionColor(day.count) }}
                         data-contribution-date={day.date}
-                        title={`${day.count} ${day.count === 1 ? gt('contribution') : gt('contributions')} · ${day.date}`}
+                        title={`${day.count} ${day.count === 1 ? gt(ui.calendar.one) : gt(ui.calendar.many)} · ${day.date as InvariantText}`}
                       />
                     ) : (
                       <span key={`pad-${d}`} className="cg-cell cg-pad" />
@@ -351,11 +316,8 @@ export const ContributionGraph = memo(function ContributionGraph({
               strokeLinejoin="round"
             />
           </svg>
-          <span
-            className="cg-scroll-hint-text"
-            data-_gt-hash={translationHash('Scroll to see more months')}
-          >
-            {gt('Scroll to see more months')}
+          <span className="cg-scroll-hint-text" data-_gt-hash={translationHash(ui.calendar.scroll)}>
+            {gt(ui.calendar.scroll)}
           </span>
         </button>
       </div>
@@ -369,36 +331,25 @@ export const ContributionGraph = memo(function ContributionGraph({
         >
           <span className="cg-summary-slot">
             {activeDay ? (
-              <IcuTranslation
-                source={DAILY_CONTRIBUTION_SUMMARY}
-                variables={{ count: activeDay.count, date: contributionDateValue(activeDay.date) }}
+              <DailyContribution
+                content={dailySummaries[activeDay.date]}
+                variables={{ count: activeDay.count, date: Date.parse(activeDay.date) }}
               />
             ) : showDefaultSummary ? (
-              <StructuredTranslation
-                hash={CONTRIBUTION_SUMMARY_HASH}
-                variables={{ _gt_value_2: data.total.lastYear }}
-              >
-                <span>{data.total.lastYear} Github contributions</span>{' '}
-                <span>in the last year</span>
-              </StructuredTranslation>
+              <ContributionSummary total={data.total.lastYear} />
             ) : (
               <span aria-hidden="true">&nbsp;</span>
             )}
           </span>
           <span className="cg-summary-slot cg-summary-reserve" aria-hidden="true">
-            <StructuredTranslation
-              hash={CONTRIBUTION_SUMMARY_HASH}
-              variables={{ _gt_value_2: data.total.lastYear }}
-            >
-              <span>{data.total.lastYear} Github contributions</span> <span>in the last year</span>
-            </StructuredTranslation>
+            <ContributionSummary total={data.total.lastYear} />
           </span>
           <span className="cg-summary-slot cg-summary-reserve" aria-hidden="true">
             {longestDailySummary}
           </span>
         </a>
         <span className="cg-legend" aria-hidden="true">
-          {gt('less')}
+          {gt(ui.calendar.less)}
           {[0, 1, 4, 16, CONTRIBUTION_COLOR_MAX].map((count) => (
             <span
               key={count}
@@ -406,7 +357,7 @@ export const ContributionGraph = memo(function ContributionGraph({
               style={{ background: contributionColor(count) }}
             />
           ))}
-          {gt('more')}
+          {gt(ui.calendar.more)}
         </span>
       </div>
     </section>

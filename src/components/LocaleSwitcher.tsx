@@ -1,8 +1,10 @@
+import ui from '../content/ui/labels'
 import { useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import loadTranslations from '../loadTranslations'
-import { useLocale } from '../lib/i18n'
+import { useLocale, useTranslate } from '../lib/i18n'
 import {
+  DEFAULT_LOCALE,
   LOCALE_NATIVE_NAMES,
   SUPPORTED_LOCALES,
   pathnameForLocale,
@@ -10,6 +12,7 @@ import {
 } from '../lib/localePath'
 
 export function LocaleSwitcher({ suppressInteraction = false }: { suppressInteraction?: boolean }) {
+  const gt = useTranslate()
   const router = useRouter()
   const locale = useLocale()
   const location = useRouterState({ select: (state) => state.location })
@@ -61,7 +64,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
 
   const prefetchAlternateLocales = () => {
     for (const alternate of SUPPORTED_LOCALES) {
-      if (alternate === locale) continue
+      if (alternate === locale || alternate === DEFAULT_LOCALE) continue
 
       void loadTranslations(alternate).catch(() => {})
     }
@@ -121,7 +124,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
     >
       <select
         className="locale-switcher-native"
-        aria-label="Language"
+        aria-label={gt(ui.navigation.language)}
         aria-disabled={suppressInteraction || undefined}
         tabIndex={suppressInteraction ? -1 : undefined}
         value={locale}
@@ -134,7 +137,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
       >
         {SUPPORTED_LOCALES.map((code) => (
           <option key={code} value={code}>
-            {LOCALE_NATIVE_NAMES[code] ?? code}
+            {LOCALE_NATIVE_NAMES[code]}
           </option>
         ))}
       </select>
@@ -142,7 +145,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
         ref={triggerRef}
         type="button"
         className="locale-switcher-trigger"
-        aria-label={`Language: ${LOCALE_NATIVE_NAMES[locale] ?? locale}`}
+        aria-label={`${gt(ui.navigation.language)}: ${LOCALE_NATIVE_NAMES[locale]}`}
         aria-expanded={expanded}
         aria-controls={optionsId}
         aria-disabled={suppressInteraction || undefined}
@@ -155,13 +158,13 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
           else openMenu()
         }}
       >
-        {LOCALE_NATIVE_NAMES[locale] ?? locale}
+        {LOCALE_NATIVE_NAMES[locale]}
       </button>
       <span
         id={optionsId}
         className="locale-switcher-options"
         role="navigation"
-        aria-label="Language"
+        aria-label={gt(ui.navigation.language)}
         hidden={!expanded}
       >
         {SUPPORTED_LOCALES.map((code) => (
@@ -191,7 +194,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
               changeLocale(code, event.currentTarget.href)
             }}
           >
-            {LOCALE_NATIVE_NAMES[code] ?? code}
+            {LOCALE_NATIVE_NAMES[code]}
           </a>
         ))}
       </span>

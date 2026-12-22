@@ -10,5 +10,5 @@
   #contact("linkedin")[#link("https://www.linkedin.com/in/ian-henriques/")]#separator#contact("github")[#link("https://github.com/logflash")]
 ])
 
-// Content is generated from src/content/Resume.mdx. Edit the MDX, not JSON.
+// Content is generated from src/content/mdx/Resume.mdx. Edit the MDX, not JSON.
 #render-resume(data)

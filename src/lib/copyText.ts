@@ -1,5 +1,6 @@
+import type { DisplayText } from './displayText'
 /** Copy within the button's user gesture, including HTTP LAN previews. */
-export async function copyText(text: string): Promise<void> {
+export async function copyText(text: DisplayText): Promise<void> {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(text)

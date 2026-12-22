@@ -4,10 +4,7 @@
     "es",
     "ja"
   ],
-  "src": [
-    "src/**/*.{js,jsx,ts,tsx}",
-    "!src/components/mdx/**"
-  ],
+  "src": ["src/generated/contentMessages.tsx", "src/content/ui/calendar.ts"],
   "files": {
     "gt": {
       "output": "src/_gt/[locale].json"

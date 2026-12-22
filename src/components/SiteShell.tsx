@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import ui from '../content/ui/labels'
+import { useLayoutEffect, useRef, type ReactElement } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import { useTheme } from '../hooks/useTheme'
@@ -15,7 +16,7 @@ export function SiteShell({
   mainClassName,
   page = 'home',
 }: {
-  children: ReactNode
+  children: ReactElement | ReactElement[]
   mainClassName?: string
   page?: string
 }) {
@@ -38,13 +39,13 @@ export function SiteShell({
       <div className="layout">
         <Link
           className="skip-link"
-          data-_gt-hash={translationHash('Skip to content')}
+          data-_gt-hash={translationHash(ui.navigation.skip)}
           to="."
           hash="main-content"
           activeOptions={{ includeHash: true }}
           onClick={() => document.getElementById('main-content')?.focus({ preventScroll: true })}
         >
-          {gt('Skip to content')}
+          {gt(ui.navigation.skip)}
         </Link>
         <Sidebar
           onToggleTheme={toggleTheme}

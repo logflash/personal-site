@@ -1,8 +1,8 @@
 import { memo } from 'react'
-import ContactContent from '../content/Contact.mdx'
-import HomeContent from '../content/Home.mdx'
-import HomeLinksContent from '../content/HomeLinks.mdx'
-import { sharedMdxComponents } from './mdx/MdxContent'
+import ContactContent from '../content/mdx/Contact.mdx'
+import HomeContent from '../content/mdx/Home.mdx'
+import HomeLinksContent from '../content/mdx/HomeLinks.mdx'
+import { sharedMdxComponents } from './MdxContent'
 
 const documents = {
   contact: ContactContent,

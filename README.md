@@ -19,7 +19,7 @@ pnpm start      # serve the production build locally
 
 ## Resume
 
-Edit wording in `src/content/Resume.mdx` and PDF layout in `resume/*.typ`.
+Edit wording in `src/content/mdx/Resume.mdx` and PDF layout in `resume/*.typ`.
 The website and PDF share the MDX source; `ResumePdfOnly` and `pdfDetail` keep
 PDF-only content off the website.
 
@@ -119,16 +119,26 @@ English (default), Spanish, and Japanese, routed by path prefix (`/en`, `/es`,
 `/ja`). On direct visits an explicit prefix wins. For unprefixed page paths, the root route
 uses the last language saved in the `generaltranslation.locale` cookie and
 defaults to English. Its loader supplies the locale and catalog to
-`TranslationProvider`. The MDX sync script registers page copy from
-`src/content/*.mdx` with GT. Shared components use `useTranslate()` for
-rendering and `msg()` to mark strings for extraction.
+`TranslationProvider`. All translatable source text belongs in `src/content/`. Edit page and résumé
+copy in `mdx/`. The `ui/` directory holds UI labels and metadata in
+`labels.ts`, daily plurals and date formatting in
+`calendar.ts` (GT v12 tagged templates), and the structured calendar message in
+`contributionSummary.ts`. Components render these values
+with `useTranslate()`. Use `invariants.ts` for fixed names, handles and notation.
 
-```sh
-pnpm exec gt auth        # writes GT_PROJECT_ID / GT_API_KEY to .env.local
-pnpm exec gt translate   # emits translations to src/_gt/<locale>.json (commit these)
-```
+The display-text checker follows TypeScript types through components, accessibility
+attributes, metadata and DOM writes. A `SourceText` must pass through translation
+before rendering. Use `LocalizedText` or `InvariantText` for rendered string props.
+Numbers and punctuation can render directly. Keep assertions at the data boundary.
+Run `pnpm test:i18n` to exercise the checker against valid and invalid components.
 
-`.env.example` documents the expected variables.
+1. Run `pnpm sync:mdx` to regenerate the English catalog and hash index.
+2. Review `git diff HEAD src/_gt/en.json`. Update only the corresponding keys in
+   `src/_gt/es.json` and `src/_gt/ja.json` by hand, preserving variables.
+3. Run `pnpm i18n:check`. Lint and production builds also check for inline copy,
+   missing translations, stale entries and mismatched variables.
+
+No GT credentials are needed for manual edits.
 
 ## SEO
 
@@ -149,7 +159,7 @@ serves the same build locally via `scripts/serve.mjs`.
 - `repos/` — Glyphflux, gt-rrweb and slideshows Git submodules
 - `src/routes/` — `__root.tsx` (document shell, locale redirects and translations),
   `$locale.tsx` (homepage and SEO head)
-- `src/content/` — authored MDX for the page sections
+- `src/content/` — page MDX and shared translation messages
 - `src/data/site.ts` — shared identity and navigation data
 - `src/components/` — page chrome plus the parameterized MDX section renderer
 - `src/hooks/` — `useTheme` (light/dark, persisted to localStorage), `useHashRoute`

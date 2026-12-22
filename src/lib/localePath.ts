@@ -2,11 +2,7 @@ import gtConfig from '../../gt.config.json'
 
 export const DEFAULT_LOCALE: string = gtConfig.defaultLocale
 export const SUPPORTED_LOCALES: string[] = [gtConfig.defaultLocale, ...gtConfig.locales]
-export const LOCALE_NATIVE_NAMES: Record<string, string> = {
-  en: 'English',
-  es: 'Español',
-  ja: '日本語',
-}
+export { languageNames as LOCALE_NATIVE_NAMES } from '../content/ui/invariants'
 
 /** '/es' or '/es#about' → 'es'; null when the path has no locale prefix. */
 export function localeFromPath(pathname: string): string | null {

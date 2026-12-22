@@ -1,3 +1,5 @@
+import ui from '../content/ui/labels'
+import { useTranslate } from '../lib/i18n'
 import { Copyright } from './Copyright'
 import { Identity } from './Identity'
 import { LocaleSwitcher } from './LocaleSwitcher'
@@ -14,12 +16,13 @@ interface SidebarProps {
  * only — never scroll position); no hash means Home.
  */
 export function Sidebar({ onToggleTheme, suppressLocaleInteraction }: SidebarProps) {
+  const gt = useTranslate()
   return (
     <aside className="sidebar">
       <div className="identity">
         <Identity />
       </div>
-      <nav className="side-nav" aria-label="Primary">
+      <nav className="side-nav" aria-label={gt(ui.navigation.primary)}>
         <NavLinks />
       </nav>
       <div className="side-spacer" />

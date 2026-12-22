@@ -1,3 +1,4 @@
+import ui from '../content/ui/labels'
 import type { GTReplayerBundle } from 'gt-rrweb/replay'
 import type { DragEvent } from 'react'
 import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
@@ -49,7 +50,7 @@ export function LazyReplayOverlay({
     <dialog
       ref={dialogRef}
       className="replay-overlay"
-      aria-label={gt('Recording replay')}
+      aria-label={gt(ui.recording.replay)}
       onDragOver={(event) => event.preventDefault()}
       onDropCapture={validateDrop}
       onCancel={(event) => {
@@ -63,7 +64,7 @@ export function LazyReplayOverlay({
       <button
         className="replay-close"
         type="button"
-        aria-label={gt('Close replay')}
+        aria-label={gt(ui.recording.close)}
         onClick={onClose}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -78,7 +79,7 @@ export function LazyReplayOverlay({
       <Suspense
         fallback={
           <div role="status" aria-busy="true">
-            {gt('Loading replay')}
+            {gt(ui.recording.loading)}
           </div>
         }
       >

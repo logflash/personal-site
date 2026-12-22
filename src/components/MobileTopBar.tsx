@@ -1,3 +1,7 @@
+import { invariant } from '../content/ui/invariants'
+import type { InvariantText } from '../lib/displayText'
+import ui from '../content/ui/labels'
+import { useTranslate } from '../lib/i18n'
 import { Link, getRouteApi } from '@tanstack/react-router'
 import { useContext } from 'react'
 import { SitePageContext } from './SitePageContext'
@@ -22,6 +26,7 @@ const rootRoute = getRouteApi('__root__')
  * pill is selected while the page is at the top (no hash).
  */
 export function MobileTopBar({ onToggleTheme, suppressLocaleInteraction }: MobileTopBarProps) {
+  const gt = useTranslate()
   const { locale } = rootRoute.useLoaderData()
   const activeMorphHandlers = useActiveFontMorphNavigation()
   const page = useContext(SitePageContext)
@@ -51,15 +56,15 @@ export function MobileTopBar({ onToggleTheme, suppressLocaleInteraction }: Mobil
         <div className="spacer" />
         {page === 'resume' && (
           <div className="print-contact">
-            <span>ian [at] ianlh [dot] com</span>
-            <a href={SITE_URL}>{new URL(SITE_URL).hostname}</a>
+            <span>{invariant.email}</span>
+            <a href={SITE_URL}>{new URL(SITE_URL).hostname as InvariantText}</a>
           </div>
         )}
         <LocaleSwitcher suppressInteraction={suppressLocaleInteraction} />
         <ThemeToggle onToggle={onToggleTheme} />
       </header>
       {items.length > 0 && (
-        <nav className="pill-nav" aria-label="Primary">
+        <nav className="pill-nav" aria-label={gt(ui.navigation.primary)}>
           <NavLinks items={items} surface="topbar" />
         </nav>
       )}

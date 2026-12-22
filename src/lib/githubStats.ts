@@ -1,5 +1,5 @@
+import { dailyHash } from '../generated/translationHashes'
 import { createServerFn } from '@tanstack/react-start'
-import { formatMessage } from '@generaltranslation/format'
 import { getCookie, getRequest, setCookie } from '@tanstack/react-start/server'
 import { decodeContributionSession, encodeContributionSession } from './contributionSession'
 import { CONTRIBUTION_SESSION_COOKIE } from './contributions'
@@ -11,9 +11,8 @@ import {
 } from './projectStarSession'
 import { PROJECT_STARS_SESSION_COOKIE } from './projectStars'
 import loadTranslations from '../loadTranslations'
-import { contributionDateValue, DAILY_CONTRIBUTION_SUMMARY } from './contributionLabels'
+import { calendarFormatter } from './contributionLabels'
 import { SUPPORTED_LOCALES } from './localePath'
-import { translationHash } from './translationHash'
 
 const SESSION_COOKIE = 'github-stats-v1'
 
@@ -63,15 +62,11 @@ export const fetchHomeGitHubStats = createServerFn({ method: 'GET' })
   })
   .handler(async ({ data: locale }) => {
     const [stats, translations] = await Promise.all([fetchGitHubStats(), loadTranslations(locale)])
-    const translated = translations[translationHash(DAILY_CONTRIBUTION_SUMMARY)]
-    const template = typeof translated === 'string' ? translated : DAILY_CONTRIBUTION_SUMMARY
+    const format = calendarFormatter(translations[dailyHash], locale)
     const dailySummaries = Object.fromEntries(
       (stats.contributions?.contributions ?? []).map((day) => [
         day.date,
-        formatMessage(template, {
-          locales: locale,
-          variables: { count: day.count, date: contributionDateValue(day.date) },
-        }),
+        format({ count: day.count, date: Date.parse(day.date) }),
       ]),
     )
     return { ...stats, dailySummaries }

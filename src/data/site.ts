@@ -1,55 +1,62 @@
+import { invariant } from '../content/ui/invariants'
+import type { SourceText } from '../lib/displayText'
+import ui from '../content/ui/labels'
 // Identity and navigation stay in TypeScript because they are shared by page
 // chrome, route metadata, and server loaders. Long-form page copy lives in
-// src/content/*.mdx.
+// src/content/mdx/*.mdx.
 export interface NavItem {
   id: string
-  label: string
+  label: SourceText
   to?: '/$locale/resume' | '/$locale/publications' | '/$locale/projects'
   transition?: string
 }
 
 export const profile = {
-  name: 'Ian Henriques',
-  pronunciation: '/ˈiːən hɛnˈriːkɛs/',
-  handle: '@logflash',
+  name: invariant.name,
+  handle: invariant.handle,
   githubUser: 'logflash',
   copyrightYear: 2026,
   avatar: '/avatar.png', // 256px — social preview image
 }
 
 const pageLinks: NavItem[] = [
-  { id: 'resume', label: 'Resume', to: '/$locale/resume', transition: 'resume-title' },
+  { id: 'resume', label: ui.navigation.resume, to: '/$locale/resume', transition: 'resume-title' },
   {
     id: 'publications',
-    label: 'Publications',
+    label: ui.navigation.publications,
     to: '/$locale/publications',
     transition: 'publications-title',
   },
-  { id: 'projects', label: 'Projects', to: '/$locale/projects', transition: 'projects-title' },
+  {
+    id: 'projects',
+    label: ui.navigation.projects,
+    to: '/$locale/projects',
+    transition: 'projects-title',
+  },
 ]
 
 export const navItems: NavItem[] = [
-  { id: 'home', label: 'Home' },
+  { id: 'home', label: ui.navigation.home },
   ...pageLinks,
-  { id: 'contact', label: 'Contact' },
+  { id: 'contact', label: ui.navigation.contact },
 ]
 
 const resumeNavItems: NavItem[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'education', label: 'Education' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'home', label: ui.navigation.home },
+  { id: 'education', label: ui.navigation.education },
+  { id: 'experience', label: ui.navigation.experience },
+  { id: 'skills', label: ui.navigation.skills },
 ]
 
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
-  const current = [...pageLinks, { id: 'not-found', label: 'Not Found' }].find(
+  const current = [...pageLinks, { id: 'not-found', label: ui.navigation.notFound }].find(
     (item) => item.id === page,
   )
   if (current)
     return [
-      { id: 'home', label: 'Home' },
+      { id: 'home', label: ui.navigation.home },
       { id: current.id, label: current.label },
     ]
 }

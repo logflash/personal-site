@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises'
 
 const root = new URL('../', import.meta.url)
 const inputs = [
-  'src/content/Resume.mdx',
+  'src/content/mdx/Resume.mdx',
+  'src/content/ui/labels.ts',
   'resume/main.typ',
   'resume/render.typ',
   'resume/template.typ',

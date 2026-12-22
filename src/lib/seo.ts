@@ -1,14 +1,27 @@
+import type { SourceText, LocalizedText } from './displayText'
+import ui from '../content/ui/labels'
+import { pageTranslation, type PageCatalog as Catalog } from '../loadTranslations'
+import { translationHash } from './translationHash'
 import { profile } from '../data/site'
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from './localePath'
 
 export const SITE_URL = 'https://ianhenriques.com'
 
-// Meta copy is deliberately maintained by hand: route head() runs outside
-// React, so it can't use the gt-react hooks the page content uses.
-const DESCRIPTIONS: Record<string, string> = {
-  en: 'Ian Henriques — Ph.D. student at MIT working on signal-based foundation models for medical applications.',
-  es: 'Ian Henriques — estudiante de doctorado en el MIT, trabajando en foundation models basados en señales para aplicaciones médicas.',
-  ja: 'Ian Henriques — MITの博士課程学生。医療応用に向けた信号ベースのfoundation modelに取り組んでいます。',
+// TanStack types each child head's matches with the child loader's data.
+export function rootCatalog(matches: readonly { loaderData?: unknown }[]): Catalog {
+  const root = matches[0]?.loaderData
+  if (root && typeof root === 'object' && 'translations' in root)
+    return root.translations as Catalog
+  return []
+}
+
+function localized(catalog: Catalog, source: SourceText) {
+  const value = pageTranslation(catalog, translationHash(source))
+  return (typeof value === 'string' ? value : source) as LocalizedText
+}
+
+export function pageTitle(catalog: Catalog, page: 'resume' | 'projects' | 'publications') {
+  return (localized(catalog, ui.navigation[page]) + ' — ' + profile.name) as LocalizedText
 }
 
 const OG_LOCALES: Record<string, string> = {
@@ -17,7 +30,7 @@ const OG_LOCALES: Record<string, string> = {
   ja: 'ja_JP',
 }
 
-export function personStructuredData(locale: string) {
+export function personStructuredData(locale: string, catalog: Catalog) {
   const url = `${SITE_URL}/${locale}`
   const image = `${SITE_URL}${profile.avatar}`
 
@@ -27,7 +40,7 @@ export function personStructuredData(locale: string) {
     name: profile.name,
     url,
     image,
-    jobTitle: 'Ph.D. student',
+    jobTitle: localized(catalog, ui.metadata.jobTitle),
     affiliation: { '@type': 'Organization', name: 'MIT' },
     sameAs: [
       'https://github.com/logflash',
@@ -39,14 +52,14 @@ export function personStructuredData(locale: string) {
 }
 
 /** Route head() payload for a locale page: meta, canonical, and hreflang. */
-export function localeHead(locale: string, page?: 'publications' | 'projects') {
-  const description = DESCRIPTIONS[locale] ?? DESCRIPTIONS[DEFAULT_LOCALE]
+export function localeHead(
+  locale: string,
+  catalog: Catalog = [],
+  page?: 'publications' | 'projects',
+) {
+  const description = localized(catalog, ui.metadata.description)
   const suffix = page ? `/${page}` : ''
-  const titles: Record<string, Record<string, string>> = {
-    publications: { en: 'Publications', es: 'Publicaciones', ja: '発表論文' },
-    projects: { en: 'Projects', es: 'Proyectos', ja: 'プロジェクト' },
-  }
-  const title = page ? `${titles[page][locale] ?? titles[page].en} — ${profile.name}` : profile.name
+  const title = page ? pageTitle(catalog, page) : profile.name
   const url = `${SITE_URL}/${locale}${suffix}`
   const image = `${SITE_URL}${profile.avatar}`
 

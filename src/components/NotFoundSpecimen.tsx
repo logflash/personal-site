@@ -1,3 +1,4 @@
+import ui from '../content/ui/labels'
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createFontMorphProgressController, type FontMorphProgressController } from 'glyphflux'
@@ -115,7 +116,7 @@ export function NotFoundSpecimen() {
       data-ready={ready || undefined}
       data-typeface={serif ? 'serif' : 'sans'}
       onClick={change}
-      aria-label={gt('Change typeface')}
+      aria-label={gt(ui.actions.typeface)}
     >
       <span ref={stageRef} className="not-found-specimen-stage" aria-hidden="true">
         <span ref={sansRef} className="not-found-sans">

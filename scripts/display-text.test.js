@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import ts from 'typescript'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { checkDisplayText } from './display-text.js'
+
+const root = fileURLToPath(new URL('../', import.meta.url))
+test('site text can only reach rendering through approved sources', (t) => {
+  const dir = mkdtempSync(join(root, '.text-check-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = join(dir, 'component.tsx')
+  const valid = [
+    "import ui from '../src/content/ui/labels'",
+    "import { invariant } from '../src/content/ui/invariants'",
+    "import { useTranslate } from '../src/lib/i18n'",
+    "import { createElement,createElement as h } from 'react'",
+    'const approved=[ui.navigation.home,ui.navigation.resume] as const',
+    'const t=useTranslate()',
+    'const rendered=t(ui.navigation.home)',
+    "const raw=['Hello','world'].join(' ')",
+    "const section=document.createElement('section')",
+    'const Good=()=> <p title={rendered}>{invariant.name} — {rendered} {12}</p>',
+    'section.textContent=rendered',
+    "section.setAttribute('title',invariant.name)",
+    "import React from 'react'",
+    "import type { DisplayText, InvariantText } from '../src/lib/displayText'",
+    'const GoodInline=()=> <span>{rendered} · {invariant.name}</span>',
+    'const okProps=<input {...{value:rendered}}/>',
+    'const safeSelect=<option value={raw}>{rendered}</option>',
+    'const validSpread=<p {...{title:rendered}} />',
+    'const validTemplate=<span>{[invariant.name,rendered]}</span>',
+    'const validNumber=<p>{2 + 3}</p>',
+    'const slot = <GoodInline/>',
+    "const el=React.createElement('b',null,rendered)",
+    "const nativeInput=document.createElement('input')",
+    'const elProps={title: rendered}',
+    'const create=React.createElement',
+    "const attrKey='aria-label'",
+    "const validBracket=section['setAttribute']('title',rendered)",
+    "section.append(document.createElement('div'))",
+    "const rawFromApi=JSON.parse('null')",
+    'const Thunk=()=> <div>{!!raw && rendered}</div>',
+  ]
+  const invalid = [
+    'const asElement=raw as unknown as React.ReactElement; const forgedElement=<p>{asElement}</p>',
+    "const asDots=raw as '...'; const forgedDots=<p>{asDots}</p>",
+    "const badEntity=<p title='&#65;'/>",
+    'const labelMap: Record<string, InvariantText>=rawFromApi',
+    'const assignedLabel=rawFromApi as unknown as Record<string,InvariantText>',
+    'const copy=<Good aria-label={rawFromApi}/>',
+    'const style={content:raw}; const fromStyle=<span style={style}/>',
+    'section.style.content=raw',
+    "section.style.setProperty('content',raw)",
+    "const customMeta=<meta name='twitter:description' {...{content:raw}}/>",
+    "const rawButton=React.createElement('button',{children:raw})",
+    "const html=React.createElement('span',{dangerouslySetInnerHTML:{__html:raw}})",
+    'const flow=React.forwardRef(()=>raw)',
+    "const call=section.setAttribute.call(section,'title',raw)",
+    'const cmpProps=<Good aria-description={raw}/>',
+    'const nestedChild=<div>{[raw].map(word=>word)}</div>',
+    'const rawCss=<style>{raw}</style>',
+    'const shortcut=()=>raw; const Dynamic=React.memo(shortcut)',
+    'const invalidNode = <b>{raw && raw}</b>',
+    "section.setAttribute('aria-valuetext',raw)",
+    'section.outerText=raw',
+    'document.title=raw',
+    'const textNode=new Text(rendered);textNode.data=raw',
+    'const rawHint = <button aria-description={raw}/> ',
+    'const rawAttribute=<img ALT={raw} />',
+    'const notAllowed=<div dangerouslySetInnerHTML={rawFromApi}/>',
+    'const rawRecord=<Good labels={{rec:raw}}/>',
+    'const heading=()=>raw; const Comp=heading; const skipped=React.createElement(Comp)',
+    "const badAttr=React.createElement('input',{placeholder:raw})",
+    'const injectedScript=<script>{raw}</script>',
+
+    'const spreadInput=<input {...{value:raw}}/>',
+    'const spreadLabels=<Good {...{labels:{stop:raw}}}/>',
+    'const spreadText=<Good {...{text:raw}}/>',
+    'const embedded=<iframe srcDoc={raw}/>',
+    'const bareReturn=React.memo(()=>raw)',
+    "const fromAlias=create('span',null,raw)",
+    "const propAlias=create('span',{'aria-label':raw})",
+    "const createdInput=React.createElement('input',{value:raw})",
+    'const escaped=<p>{raw as unknown as React.ReactElement}</p>',
+    'const coerced=<p>{raw as never}</p>',
+    'const nested=(raw as unknown as {v:InvariantText}).v',
+    'const forged=[raw] as InvariantText[]',
+    'const untrusted:DisplayText=rawFromApi',
+    'const valueFromApi=<Good labels={{stop:rawFromApi}}/>',
+    "const spoof=<b>{raw as '...'}</b>",
+    'const escapedWord=<span>&#72;&#105;</span>',
+    "const htmlTag=<meta property='og:title' content={raw}/>",
+    'const hiddenStyle=<style>{raw}</style>',
+    'const assigned=Object.assign(section,{textContent:raw})',
+    "section['setAttribute']('title',raw)",
+    "section.setAttribute('TITLE', raw)",
+    "nativeInput.setAttribute('value',raw)",
+    'section.setAttribute(attrKey,raw)',
+    'section.textContent ??= raw',
+    'section.innerText ||= raw',
+    "section.insertAdjacentText('beforeend',raw)",
+    'section.append(new Text(raw))',
+    "const setter=section.setAttribute.bind(section);setter('aria-label',raw)",
+    "const dynamicName='title';section[dynamicName]=raw",
+    'const anonymous=()=>raw; const BadAlias=anonymous; const badRender=<BadAlias/>',
+    'const BadMap={Label:()=>raw}; const badMap=<BadMap.Label/>',
+    'const Empty=()=> <><template>{raw}</template></>',
+    'const injected=<div style={{content:raw}}/>',
+    'const wrong=<p>{(raw as any) as DisplayText}</p>',
+    'const localizedLabel=<div>{ui.navigation.home + raw}</div>',
+    "const alias=h('span',null,raw)",
+    "const cast=raw as import('../src/lib/displayText').DisplayText",
+    "const meta=<meta name='description' content={raw}/>",
+    'const templated=<span>{\`Hi \${rendered}\`}</span>',
+    'const greeting=<span>{raw}</span>',
+    'const direct=<div>Untranslated</div>',
+    'const source=<p>{ui.navigation.home}</p>',
+    'const BadReturn=()=>raw',
+    'const Helper=()=> <div>{String(raw)}</div>',
+    'const props=<a {...{title:raw}}/>',
+    'const label=<input aria-label={raw}/>',
+    'const child=<Good>{raw}</Good>',
+    'const items=<div>{[raw]}</div>',
+    'const alt=<img alt={rendered || raw}/>',
+    'section.innerText=raw',
+    "section['textContent']=raw",
+    "section.setAttribute('title',raw)",
+    'section.append(raw)',
+    "const metadata={name:'description',content:raw}",
+    'const unsafe=<div dangerouslySetInnerHTML={{__html:raw}}/>',
+    "const node=createElement('span',null,raw)",
+    'const escape=<p>{raw as any}</p>',
+    "const fake=raw as import('../src/lib/displayText').InvariantText",
+    'const out=t(raw)',
+    'const extra=<Good labels={{stop:raw}}/>',
+  ]
+  // Each case occupies its own line. An unrelated diagnostic cannot
+  // make a missed example pass, and parser recovery cannot hide mistakes.
+  const fixture = [...valid, ...invalid].join('\n')
+  const parsed = ts.createSourceFile(file, fixture, ts.ScriptTarget.Latest)
+  assert.deepEqual(
+    parsed.parseDiagnostics.map((d) => d.messageText),
+    [],
+  )
+  writeFileSync(file, fixture)
+  const errors = checkDisplayText(root, [file])
+  const prefix = relative(root, file) + ':'
+  const lines = new Set(
+    errors
+      .filter((e) => e.startsWith(prefix))
+      .map((e) => Number(e.slice(prefix.length).split(' ')[0])),
+  )
+  const missed = invalid.filter((_, i) => !lines.has(valid.length + i + 1))
+  assert.deepEqual(missed, [])
+  assert.ok(
+    [...lines].every((line) => line > valid.length),
+    errors.join('\n'),
+  )
+  assert.ok(
+    errors.every((e) => e.startsWith(prefix)),
+    errors.join('\n'),
+  )
+})

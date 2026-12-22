@@ -1,11 +1,9 @@
+import { invariant } from '../content/ui/invariants'
+import ui from '../content/ui/labels'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { msg } from 'gt-react'
-import { profile } from '../data/site'
 import { useLocale, useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 import { alignNamePronunciation } from '../lib/namePronunciation'
-
-export const pronunciationMessage = msg('/ˈiːən hɛnˈriːkɛs/')
 
 export function NamePronunciation() {
   const gt = useTranslate()
@@ -116,7 +114,7 @@ export function NamePronunciation() {
           setOpen(true)
         }}
       >
-        Ian
+        {invariant.firstName}
       </button>
       <span
         ref={hint}
@@ -126,9 +124,9 @@ export function NamePronunciation() {
         data-open={open || undefined}
         aria-hidden={!open}
         lang={locale === 'ja' ? 'ja' : 'en'}
-        data-_gt-hash={translationHash(profile.pronunciation)}
+        data-_gt-hash={translationHash(ui.identity.pronunciation)}
       >
-        {gt(profile.pronunciation)}
+        {gt(ui.identity.pronunciation)}
       </span>
     </span>
   )

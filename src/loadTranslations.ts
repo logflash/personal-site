@@ -1,8 +1,11 @@
-import type { Translation } from 'gt-i18n/types'
+import type { Content as Translation } from '@generaltranslation/format'
+
+import { contributionSummaryHash, translationHashes } from './generated/translationHashes'
+import { DEFAULT_LOCALE } from './lib/localePath'
 
 const translationLoaders = import.meta.glob('./_gt/*.json', { import: 'default' })
 
-/** Loads the locale JSON emitted by `npx gt translate` into src/_gt/. */
+/** Load just the requested locale from the checked-in GT catalogs. */
 export default async function loadTranslations(locale: string) {
   const loader = translationLoaders[`./_gt/${locale}.json`]
   if (!loader) {
@@ -14,9 +17,27 @@ export default async function loadTranslations(locale: string) {
     return (await loader()) as Record<string, Translation>
   } catch (error) {
     console.warn(`No translations found for ${locale}`, error)
-    // Let GT's resource cache observe the rejection. Returning an empty object
-    // here would cache a transient Vite/HMR import failure for the life of the
-    // process and silently render that locale in English.
+    // Propagate import failures instead of caching an empty locale.
     throw error
   }
+}
+
+// The server and client share the generated index. Hydrate just the values,
+// without repeating every hash. The English sources are already in the app.
+// Full dictionaries (including ICU trees) are still used by SSR formatting
+// and recording/replay, which look up messages by their original GT hashes.
+const pageHashes = [...Object.values(translationHashes), contributionSummaryHash]
+const position = new Map(pageHashes.map((hash, index) => [hash, index]))
+export type PageCatalog = Translation[]
+
+export async function loadPageTranslations(locale: string): Promise<PageCatalog> {
+  if (locale === DEFAULT_LOCALE) return []
+  const catalog = await loadTranslations(locale)
+  return pageHashes.map((hash) => catalog[hash])
+}
+
+export function pageTranslation(catalog: PageCatalog, hash: string) {
+  if (!catalog.length) return undefined
+  const index = position.get(hash)
+  return index === undefined ? undefined : catalog[index]
 }

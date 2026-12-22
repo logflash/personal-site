@@ -1,0 +1,23 @@
+import type { InvariantText } from '../../lib/displayText'
+
+// Proper names, identifiers and fixed notation shared by every locale.
+const labels = {
+  name: 'Ian Henriques',
+  firstName: 'Ian',
+  handle: '@logflash',
+  email: 'ian [at] ianlh [dot] com',
+  glyphflux: 'Glyphflux',
+  replay: 'gt-rrweb',
+  github: 'GitHub',
+  pdf: 'PDF',
+  bibtex: 'BibTeX',
+  portrait: 'REC · 3:4',
+  landscape: 'REC · 16:9',
+}
+export const invariant = labels as Record<keyof typeof labels, InvariantText>
+
+export const languageNames = {
+  en: 'English',
+  es: 'Español',
+  ja: '日本語',
+} as unknown as Record<string, InvariantText>

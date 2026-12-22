@@ -1,5 +1,6 @@
+import ui from '../content/ui/labels'
 import type { GTReplayerBundle } from 'gt-rrweb/replay'
-import type { DragEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
+import type { DragEvent, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { openShortcut, useTripleTap } from '../hooks/useTripleTap'
@@ -28,7 +29,7 @@ const PREPARE_DELAY_MS = 150
  * replay overlay (debug mode — another drop on the box swaps the replay);
  * drop a file that isn't a recording and the page refreshes.
  */
-export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactNode } = {}) {
+export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => ReactElement } = {}) {
   const currentLocale = useLocale()
   const gt = useTranslate()
   const fileRef = useRef<HTMLInputElement>(null)
@@ -147,10 +148,10 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactN
       </span>
       <div className="identity-tools">
         <button type="button" disabled={status !== 'idle'} onClick={startRecording}>
-          <span data-_gt-hash={translationHash('Start recording')}>{gt('Start recording')}</span>
+          <span data-_gt-hash={translationHash(ui.recording.start)}>{gt(ui.recording.start)}</span>
         </button>
         <button type="button" disabled={status !== 'idle'} onClick={() => fileRef.current?.click()}>
-          <span data-_gt-hash={translationHash('Open recording')}>{gt('Open recording')}</span>
+          <span data-_gt-hash={translationHash(ui.recording.open)}>{gt(ui.recording.open)}</span>
         </button>
         <input
           ref={fileRef}
@@ -170,7 +171,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactN
             }
           }}
         />
-        <span role="status">{importError ? gt('Invalid recording file') : ''}</span>
+        <span role="status">{importError ? gt(ui.recording.invalid) : ''}</span>
       </div>
       {renderWho ? renderWho(who) : who}
       {replay

@@ -1,3 +1,4 @@
+import ui from '../content/ui/labels'
 import { GTReplayer } from 'gt-rrweb/replay'
 import type { GTReplayerBundle, GTReplayerFrame } from 'gt-rrweb/replay'
 import { harvestLocales } from 'gt-rrweb/harvest'
@@ -6,7 +7,7 @@ import {
   prepareFontMorphReplay,
   reserveFontMorphSettledTextHolds,
 } from 'gt-rrweb/glyphflux'
-import { hashMessage } from 'gt-i18n/internal'
+import { harvestMessages } from '../lib/harvest'
 import { useEffect, useMemo, useState } from 'react'
 import { alignReplaySection } from '../lib/sectionReplay'
 import { alignReplayPronunciation } from '../lib/namePronunciation'
@@ -124,7 +125,7 @@ export function ReplayOverlay({
         const repaired = await harvestLocales(events, locales, {
           sourceLocale: locales[0],
           loadTranslations: async (locale) => translations[locale] ?? {},
-          hashMessage: (message) => hashMessage(message, { $format: 'ICU' }),
+          ...harvestMessages,
         })
         const overlay = { ...bundle.overlay }
         for (const [locale, entries] of Object.entries(repaired)) {
@@ -171,7 +172,7 @@ export function ReplayOverlay({
     <div className="replay-overlay-box" aria-busy={!directorReady}>
       {directorReady && replayBundle?.source === bundle ? (
         <GTReplayer
-          frameTitle={gt('Recording replay')}
+          frameTitle={gt(ui.recording.replay)}
           bundle={replayBundle.prepared}
           initialLocale={initialLocale}
           onFrame={renderReplayFrame}

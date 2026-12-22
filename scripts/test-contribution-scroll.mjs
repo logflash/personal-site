@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { formatMessage } from '@generaltranslation/format'
+import { formatMessageTree } from '@generaltranslation/icu'
+import { tsImport } from 'tsx/esm/api'
 import ts from 'typescript'
 import { chromium, firefox, webkit } from 'playwright-core'
+const { daily } = await tsImport('../src/content/ui/calendar.ts', import.meta.url)
 const baseUrl = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5173'
 const sessionSource = await readFile(
   new URL('../src/lib/contributionSession.ts', import.meta.url),
@@ -19,8 +21,6 @@ const fixture = Array.from({ length: 365 }, (_, i) => ({
   count: i % 20,
   level: i % 5,
 }))
-const source =
-  '{count, plural, one {# contribution} other {# contributions}} · {date, date, ::MMMMd}'
 const catalogs = Object.fromEntries(
   await Promise.all(
     ['en', 'es', 'ja'].map(async (locale) => [
@@ -29,7 +29,7 @@ const catalogs = Object.fromEntries(
     ]),
   ),
 )
-const summaryHash = Object.entries(catalogs.en).find(([, value]) => value === source)[0]
+const summaryHash = daily.$_hash
 
 async function checkLabels(page, locale) {
   const cells = await page.locator('.cg-cell[data-contribution-date]').evaluateAll((nodes) =>
@@ -41,10 +41,12 @@ async function checkLabels(page, locale) {
   )
   const expected = cells.map(({ date, count }) => {
     const [year, month, day] = date.split('-').map(Number)
-    return formatMessage(catalogs[locale][summaryHash], {
-      locales: locale,
-      variables: { count, date: new Date(year, month - 1, day).getTime() },
-    })
+    return formatMessageTree(
+      catalogs[locale][summaryHash],
+      locale,
+      { count, date: Date.UTC(year, month - 1, day) },
+      { formats: {}, timeZone: 'UTC' },
+    )
   })
   assert.deepEqual(
     cells.map(({ label }) => label),

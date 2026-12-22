@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import type { LocalizedText } from '../lib/displayText'
+import { useState, type ReactElement } from 'react'
 import { useDestinationMorphKey, useFontMorphNavigation } from '../hooks/useFontMorphNavigation'
 
 type HeaderTransitionHandlers = ReturnType<typeof useFontMorphNavigation>
@@ -27,9 +28,9 @@ export function TransitionPageHeading({
   renderAction,
 }: {
   transitionKey: string
-  title: string
+  title: LocalizedText
   translationHash?: string
-  renderAction: (handlers: HeaderTransitionHandlers) => ReactNode
+  renderAction: (handlers: HeaderTransitionHandlers) => ReactElement
 }) {
   const endpointKey = useDestinationMorphKey(transitionKey)
   const handlers = useFontMorphNavigation(endpointKey)

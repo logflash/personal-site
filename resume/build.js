@@ -9,7 +9,7 @@ import { resumeInputHash } from './inputs.js'
 import { loadResumeTranslator, resumeLocales, resumePaths, translateResume } from './i18n.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const sourcePath = join(root, 'src/content/Resume.mdx')
+const sourcePath = join(root, 'src/content/mdx/Resume.mdx')
 const fontNames = [
   'AvenirNextLTPro-Light.ttf',
   'AvenirNextLTPro-LightItalic.ttf',
@@ -28,7 +28,7 @@ async function writeChanged(path, content) {
 async function build() {
   const source = await readFile(sourcePath, 'utf8')
   const data = {
-    source: 'src/content/Resume.mdx',
+    source: 'src/content/mdx/Resume.mdx',
     sha256: createHash('sha256').update(source).digest('hex'),
     ...parseResume(source),
   }

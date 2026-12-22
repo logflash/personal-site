@@ -1,18 +1,11 @@
+import { invariant } from '../content/ui/invariants'
+import type { InvariantText, SourceText } from '../lib/displayText'
+import ui from '../content/ui/labels'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { msg } from 'gt-react'
 import { publications } from '../data/publications'
 import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 import { copyText } from '../lib/copyText'
-
-export const citationMessages = [
-  msg('Copy citation'),
-  msg('Copy BibTeX'),
-  msg('Copy link'),
-  msg('Copied!'),
-  msg('Select and copy the text below'),
-  msg('Citation'),
-]
 
 export function PublicationTools({
   publicationId,
@@ -23,18 +16,18 @@ export function PublicationTools({
 }) {
   const gt = useTranslate()
   const [format, setFormat] = useState<'citation' | 'bibtex' | 'link'>('citation')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState<SourceText | ''>('')
   const [link, setLink] = useState('')
   const output = useRef<HTMLTextAreaElement>(null)
   const pendingCopy = useRef(0)
   const metadata = publications[publicationId]
   const publication = { citation: metadata.citation(authors), bibtex: metadata.bibtex(authors) }
-  const value = format === 'link' ? link : publication[format]
+  const value = (format === 'link' ? link : publication[format]) as InvariantText
 
   // Run after React mounts the fallback. A queued animation frame can precede
   // that commit after a touch click in Firefox, leaving the text unfocused.
   useLayoutEffect(() => {
-    if (status !== 'Select and copy the text below') return
+    if (status !== ui.publication.manual) return
     output.current?.focus({ preventScroll: true })
     output.current?.select()
   })
@@ -43,16 +36,16 @@ export function PublicationTools({
     const request = ++pendingCopy.current
     const url = new URL(window.location.href)
     url.hash = publicationId
-    const text = next === 'link' ? url.href : publication[next]
+    const text = (next === 'link' ? url.href : publication[next]) as InvariantText
     setFormat(next)
     setLink(url.href)
     setStatus('')
     try {
       await copyText(text)
-      if (request === pendingCopy.current) setStatus('Copied!')
+      if (request === pendingCopy.current) setStatus(ui.publication.copied)
     } catch {
       if (request !== pendingCopy.current) return
-      setStatus('Select and copy the text below')
+      setStatus(ui.publication.manual)
       // The text remains available if clipboard permissions are denied.
     }
   }
@@ -62,9 +55,9 @@ export function PublicationTools({
       <div className="publication-actions">
         {(
           [
-            ['citation', 'Copy citation'],
-            ['bibtex', 'Copy BibTeX'],
-            ['link', 'Copy link'],
+            ['citation', ui.publication.copyCitation],
+            ['bibtex', ui.publication.copyBibtex],
+            ['link', ui.publication.copyLink],
           ] as const
         ).map(([key, label]) => (
           <button type="button" key={key} onClick={() => void copy(key)}>
@@ -72,12 +65,14 @@ export function PublicationTools({
           </button>
         ))}
       </div>
-      {status === 'Select and copy the text below' && (
+      {status === ui.publication.manual && (
         <textarea
           ref={output}
           className="citation-text"
           aria-label={
-            format === 'bibtex' ? 'BibTeX' : gt(format === 'link' ? 'Copy link' : 'Citation')
+            format === 'bibtex'
+              ? invariant.bibtex
+              : gt(format === 'link' ? ui.publication.copyLink : ui.publication.citation)
           }
           readOnly
           value={value}

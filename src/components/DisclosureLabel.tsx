@@ -1,8 +1,6 @@
-import { msg } from 'gt-react'
+import ui from '../content/ui/labels'
 import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
-
-export const disclosureMessages = [msg('Hide details')]
 
 export function DisclosureLabel() {
   return (
@@ -39,8 +37,11 @@ export function CollapseLabel() {
       >
         <path d="M3 8h10" />
       </svg>
-      <span className="disclosure-accessible-label" data-_gt-hash={translationHash('Hide details')}>
-        {gt('Hide details')}
+      <span
+        className="disclosure-accessible-label"
+        data-_gt-hash={translationHash(ui.actions.hide)}
+      >
+        {gt(ui.actions.hide)}
       </span>
     </>
   )

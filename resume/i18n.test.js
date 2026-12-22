@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { hashMessage } from 'gt-i18n/internal'
+import { hashContent } from 'gt-i18n/internal'
 import { expectedContent, parseResume } from './content.js'
 import {
   createResumeTranslator,
@@ -12,11 +12,11 @@ import {
 } from './i18n.js'
 
 const source = parseResume(
-  await readFile(new URL('../src/content/Resume.mdx', import.meta.url), 'utf8'),
+  await readFile(new URL('../src/content/mdx/Resume.mdx', import.meta.url), 'utf8'),
 )
 
 test('GT catalog lookup preserves boundaries and rejects missing translations', () => {
-  const key = hashMessage('Summary', { $format: 'ICU' })
+  const key = hashContent('Summary', { $format: 'MESSAGE_TREE' })
   const translate = createResumeTranslator('es', { [key]: 'Summary' }, { [key]: 'Perfil' })
   assert.equal(translate(' Summary '), ' Perfil ')
   assert.equal(translate('  '), '  ')

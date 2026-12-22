@@ -1,7 +1,8 @@
+import { invariant } from '../content/ui/invariants'
+import ui from '../content/ui/labels'
 import { stopSectionScroll } from '../lib/sectionScroll'
-import { formatMessage } from '@generaltranslation/format'
 import { record } from '@rrweb/record'
-import { hashMessage } from 'gt-i18n/internal'
+import { harvestMessages } from '../lib/harvest'
 import { GT_EVENT, GTRecorder, useRecorder } from 'gt-rrweb'
 import type { HarvestOptions, RecorderBundle } from 'gt-rrweb'
 import { useEffect, useRef, useState } from 'react'
@@ -11,17 +12,7 @@ import { FONT_MORPH_EVENT_TAG, FONT_MORPH_RECORD_EVENT } from '../lib/fontMorph'
 import { SKILL_CARD_RECORD_EVENT } from '../lib/skillCardAnimation'
 import { useTranslate } from '../lib/i18n'
 
-// gt-rrweb harvest: maps the recorded hashes onto each locale's published
-// translations via the app's own loader; hashMessage extends coverage to
-// gt()/useGT()/msg() strings, which render as bare text with no DOM hash.
-const harvest: HarvestOptions = {
-  loadTranslations,
-  // RecordingRuntime is lazy-loaded after the avatar hold starts, so GT's
-  // general-purpose ICU hasher stays out of the initial page bundle.
-  hashMessage: (message) => hashMessage(message, { $format: 'ICU' }),
-  formatMessage: (message, locale, variables) =>
-    formatMessage(message, { locales: locale, variables }),
-}
+const harvest: HarvestOptions = { loadTranslations, ...harvestMessages }
 
 const MOBILE_VIEWPORT = '(max-width: 880px)'
 const DESKTOP_ASPECT = 16 / 9
@@ -80,7 +71,10 @@ function ResponsiveRecorder({ onComplete }: { onComplete: (bundle: RecorderBundl
         frame={mobile ? MOBILE_FRAME : '16:9'}
         expose="gtRecorder"
         harvest={harvest}
-        labels={{ rec: mobile ? 'REC · 3:4' : 'REC · 16:9', stop: gt('Stop recording') }}
+        labels={{
+          rec: mobile ? invariant.portrait : invariant.landscape,
+          stop: gt(ui.recording.stop),
+        }}
         onComplete={onComplete}
       />
       <CaptureScale aspect={aspect} />

@@ -1,9 +1,10 @@
-export const DAILY_CONTRIBUTION_SUMMARY =
-  '{count, plural, one {# contribution} other {# contributions}} · {date, date, ::MMMMd}'
+import type { LocalizedText } from './displayText'
+import { formatMessageTree, isMessageTree } from '@generaltranslation/icu'
 
-// Calendar dates have no time zone. Construct local midnight so ICU displays
-// the same calendar day on the server and when formatting an active tooltip.
-export function contributionDateValue(date: string): number {
-  const [year, month, day] = date.split('-').map(Number)
-  return new Date(year, month - 1, day).getTime()
+// GitHub calendar dates are ISO days. Format in UTC so they stay on the
+// same day when replayed in a different time zone.
+export function calendarFormatter(tree: unknown, locale: string) {
+  if (!isMessageTree(tree)) throw new Error('Missing calendar translation for ' + locale)
+  return (variables: Record<string, string | number | boolean | null>) =>
+    formatMessageTree(tree, locale, variables, { formats: {}, timeZone: 'UTC' }) as LocalizedText
 }

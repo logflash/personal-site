@@ -1,6 +1,8 @@
+import { tsImport } from 'tsx/esm/api'
 import { readFile } from 'node:fs/promises'
-import { hashMessage } from 'gt-i18n/internal'
+import { hashContent } from 'gt-i18n/internal'
 
+const { default: ui } = await tsImport('../src/content/ui/labels.ts', import.meta.url)
 const root = new URL('../', import.meta.url)
 const config = JSON.parse(await readFile(new URL('gt.config.json', root), 'utf8'))
 export const resumeLocales = [config.defaultLocale, ...config.locales]
@@ -31,7 +33,7 @@ export function createResumeTranslator(locale, source, translated) {
     const match = value.match(/^(\s*)([\s\S]*?\S)(\s*)$/)
     if (!match) return value
     const [, leading, message, trailing] = match
-    const key = hashMessage(message, { $format: 'ICU' })
+    const key = hashContent(message, { $format: 'MESSAGE_TREE' })
     if (source[key] !== message || typeof translated[key] !== 'string' || !translated[key].trim()) {
       throw new Error(`Missing GT résumé translation (${locale}, ${key}): ${message}`)
     }
@@ -57,7 +59,7 @@ export function translateResume(data, translate) {
   }
   return {
     ...data,
-    documentTitle: translate('Resume'),
+    documentTitle: translate(ui.navigation.resume),
     sections: data.sections.map((section) => ({
       ...section,
       title: translate(section.title),

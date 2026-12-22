@@ -1,3 +1,6 @@
+import { invariant } from '../content/ui/invariants'
+import type { SourceText, LocalizedText, InvariantText } from '../lib/displayText'
+import ui from '../content/ui/labels'
 import { Link, getRouteApi } from '@tanstack/react-router'
 import {
   Children,
@@ -15,25 +18,24 @@ import {
   type ReactNode,
 } from 'react'
 import { flushSync } from 'react-dom'
-import { externalProps } from '../../lib/links'
-import { useCoupledDisclosureActions } from '../../hooks/useCoupledDisclosureActions'
-import { useFontMorphNavigation } from '../../hooks/useFontMorphNavigation'
-import { useMdxGT } from '../../lib/mdxTranslation'
-import { useLocale } from '../../lib/i18n'
-import { emitSkillCardAnimation, SKILL_CARD_ANIMATION_MS } from '../../lib/skillCardAnimation'
-import { translationHash } from '../../lib/translationHash'
-import { githubRepositoryKey } from '../../lib/projectRepositories'
-import { SectionHeading } from '../SectionHeading'
-import { ProjectStarsContext } from '../ProjectStarsContext'
-import { CollapseLabel, DisclosureCloseButton, DisclosureLabel } from '../DisclosureLabel'
-import { TransitionPageHeading, UndoIcon } from '../TransitionPageHeading'
-import { ProjectExplorer, ProjectGroup } from '../ProjectExplorer'
-import { PublicationTools } from '../PublicationTools'
-import { PublicationAuthors } from '../PublicationAuthors'
-import { NamePronunciation } from '../NamePronunciation'
-import { readValue } from '../../lib/pageMemory'
-import { useRememberedDisclosure, useRememberedState } from '../../hooks/usePageMemory'
-import type { publications } from '../../data/publications'
+import { externalProps } from '../lib/links'
+import { useCoupledDisclosureActions } from '../hooks/useCoupledDisclosureActions'
+import { useFontMorphNavigation } from '../hooks/useFontMorphNavigation'
+import { useLocale, useTranslate } from '../lib/i18n'
+import { emitSkillCardAnimation, SKILL_CARD_ANIMATION_MS } from '../lib/skillCardAnimation'
+import { translationHash } from '../lib/translationHash'
+import { githubRepositoryKey } from '../lib/projectRepositories'
+import { SectionHeading } from './SectionHeading'
+import { ProjectStarsContext } from './ProjectStarsContext'
+import { CollapseLabel, DisclosureCloseButton, DisclosureLabel } from './DisclosureLabel'
+import { TransitionPageHeading, UndoIcon } from './TransitionPageHeading'
+import { ProjectExplorer, ProjectGroup } from './ProjectExplorer'
+import { PublicationTools } from './PublicationTools'
+import { PublicationAuthors } from './PublicationAuthors'
+import { NamePronunciation } from './NamePronunciation'
+import { readValue } from '../lib/pageMemory'
+import { useRememberedDisclosure, useRememberedState } from '../hooks/usePageMemory'
+import type { publications } from '../data/publications'
 
 interface SectionContextValue {
   id: string
@@ -44,10 +46,10 @@ const SectionContext = createContext<SectionContextValue | null>(null)
 const rootRoute = getRouteApi('__root__')
 const RESUME_SKILL_MIGRATION_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
-function text(children: ReactNode, component: string): string {
-  if (typeof children === 'string') return children.trim()
+function text(children: ReactNode, component: string): SourceText {
+  if (typeof children === 'string') return children.trim() as SourceText
   if (Array.isArray(children) && children.every((child) => typeof child === 'string')) {
-    return children.join('').trim()
+    return children.join('').trim() as SourceText
   }
   throw new Error(`${component} only accepts plain text so translation node boundaries stay stable`)
 }
@@ -68,12 +70,20 @@ const TRANSLATABLE_INLINE_ELEMENTS = new Set([
   'strong',
 ])
 
-function translatedInline(children: ReactNode, gt: (source: string) => string): ReactNode {
+function translatedInline(
+  children: ReactNode,
+  gt: (source: SourceText) => LocalizedText,
+): (ReactElement | InvariantText)[] | null | undefined {
   return Children.map(children, (child) => {
     if (typeof child === 'string') {
       const parts = child.match(/^(\s*)([\s\S]*?\S)(\s*)$/)
-      if (!parts) return child
-      const [, leading, source, trailing] = parts
+      if (!parts) return child as InvariantText
+      const [, leading, source, trailing] = parts as unknown as [
+        string,
+        InvariantText,
+        SourceText,
+        InvariantText,
+      ]
       return (
         <Fragment>
           {leading}
@@ -94,7 +104,7 @@ function translatedInline(children: ReactNode, gt: (source: string) => string): 
       return cloneElement(element, undefined, translatedInline(element.props.children, gt))
     }
 
-    return child
+    return isValidElement(child) ? child : null
   })
 }
 
@@ -109,7 +119,7 @@ function MdxSection({
   tight?: boolean
   className?: string
   coupleDisclosureActions?: 'auto' | 'wrapped'
-  children: ReactNode
+  children: ReactElement | ReactElement[]
 }) {
   const sectionRef = useRef<HTMLElement>(null)
   useCoupledDisclosureActions(sectionRef, Boolean(coupleDisclosureActions))
@@ -131,7 +141,7 @@ function MdxSection({
 
 function MdxHeading({ children }: ComponentPropsWithoutRef<'h2'>) {
   const section = useContext(SectionContext)
-  const gt = useMdxGT()
+  const gt = useTranslate()
   if (!section) throw new Error('MDX headings must be inside MdxSection')
   const source = text(children, 'MDX headings')
 
@@ -147,7 +157,7 @@ function MdxHeading({ children }: ComponentPropsWithoutRef<'h2'>) {
 
 function MdxParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
   const section = useContext(SectionContext)
-  const gt = useMdxGT()
+  const gt = useTranslate()
   if (!section) throw new Error('MDX paragraphs must be inside MdxSection')
   const source = text(children, 'MDX paragraphs')
 
@@ -165,10 +175,10 @@ function NameIntroduction({
   translatedName,
   translatedLabel,
 }: {
-  translatedName: string
-  translatedLabel: string
+  translatedName: SourceText
+  translatedLabel: SourceText
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   return (
     <p className="intro">
       <span data-_gt-hash={translationHash(translatedName)}>{gt(translatedName)}</span>{' '}
@@ -178,8 +188,8 @@ function NameIntroduction({
   )
 }
 
-function NotFoundHomeLink({ translatedLabel }: { translatedLabel: string }) {
-  const gt = useMdxGT()
+function NotFoundHomeLink({ translatedLabel }: { translatedLabel: SourceText }) {
+  const gt = useTranslate()
   const { locale } = rootRoute.useLoaderData()
 
   return (
@@ -198,10 +208,10 @@ function TransitionHeading({
 }: {
   transition: string
   returnTo: string
-  returnLabel: string
-  translatedLabel: string
+  returnLabel: SourceText
+  translatedLabel: SourceText
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const { locale } = rootRoute.useLoaderData()
 
   return (
@@ -225,7 +235,7 @@ function TransitionHeading({
   )
 }
 
-function ResumeCopy({ children }: { children: ReactNode }) {
+function ResumeCopy({ children }: { children: ReactElement | ReactElement[] }) {
   return <div className="resume-copy">{children}</div>
 }
 
@@ -237,7 +247,7 @@ function ResumePdfOnly() {
 
 function ResumeSectionHeading({ children }: ComponentPropsWithoutRef<'h3'>) {
   const section = useContext(SectionContext)
-  const gt = useMdxGT()
+  const gt = useTranslate()
   if (!section) throw new Error('Resume headings must be inside MdxSection')
   const source = text(children, 'Resume headings')
 
@@ -253,16 +263,16 @@ function ResumeSectionHeading({ children }: ComponentPropsWithoutRef<'h3'>) {
 }
 
 function ResumeParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   return <p className="resume-copy-paragraph">{translatedInline(children, gt)}</p>
 }
 
 function ResumeListItem({ children }: ComponentPropsWithoutRef<'li'>) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   return <li>{translatedInline(children, gt)}</li>
 }
 
-function QuickLinks({ children }: { children: ReactNode }) {
+function QuickLinks({ children }: { children: ReactElement | ReactElement[] }) {
   return <div className="quick-links">{elements(children)}</div>
 }
 
@@ -273,15 +283,15 @@ function QuickLink({
   external,
   description,
 }: {
-  label?: string
-  translatedLabel?: string
+  label?: InvariantText
+  translatedLabel?: SourceText
   href?: string
   external?: boolean
-  description?: string
+  description?: SourceText
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const source = translatedLabel ?? label ?? ''
-  const translatedContent = translatedLabel ? gt(translatedLabel) : source
+  const translatedContent = translatedLabel ? gt(translatedLabel) : label
   const translationProps = translatedLabel ? { 'data-_gt-hash': translationHash(source) } : {}
 
   return (
@@ -306,10 +316,10 @@ function TransitionLink({
 }: {
   transition: string
   to: string
-  translatedLabel: string
-  description?: string
+  translatedLabel: SourceText
+  description?: SourceText
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const { locale } = rootRoute.useLoaderData()
   const handlers = useFontMorphNavigation(transition, 'card')
 
@@ -357,11 +367,17 @@ function PaperIcon() {
   )
 }
 
-function Stack({ children }: { children: ReactNode }) {
+function Stack({ children }: { children: ReactElement | ReactElement[] }) {
   return <div className="stack">{elements(children)}</div>
 }
 
-function PublicationGroup({ year, children }: { year: string; children: ReactNode }) {
+function PublicationGroup({
+  year,
+  children,
+}: {
+  year: InvariantText
+  children: ReactElement | ReactElement[]
+}) {
   return (
     <div className="publication-group">
       <h3>{year}</h3>
@@ -380,14 +396,14 @@ function PublicationEntry({
   translatedLabel,
 }: {
   publicationId?: keyof typeof publications
-  authors: readonly string[]
-  name: string
-  venue: string
-  description: string
+  authors: readonly InvariantText[]
+  name: InvariantText
+  venue: SourceText
+  description: SourceText
   url: string
-  translatedLabel: string
+  translatedLabel: SourceText
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const entry = useRememberedDisclosure(`publication:${publicationId ?? name}`)
   const preprint = url.startsWith('/preprints/')
   useLayoutEffect(() => {
@@ -441,14 +457,14 @@ function Paper({
   url,
   localizedResume = false,
 }: {
-  name?: string
-  translatedName?: string
-  venue?: string
-  description: string
+  name?: InvariantText
+  translatedName?: SourceText
+  venue?: InvariantText
+  description: SourceText
   url: string
   localizedResume?: boolean
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const locale = useLocale()
   const href = localizedResume && locale !== 'en' ? url.replace(/\.pdf$/, `_${locale}.pdf`) : url
   const displayName = translatedName ?? name
@@ -462,9 +478,9 @@ function Paper({
             className="item-name"
             {...(translatedName ? { 'data-_gt-hash': translationHash(translatedName) } : {})}
           >
-            {translatedName ? gt(translatedName) : displayName}
+            {translatedName ? gt(translatedName) : name}
           </span>
-          <span className="pdf-chip">PDF</span>
+          <span className="pdf-chip">{invariant.pdf}</span>
           {venue && <span className="venue">{venue}</span>}
         </span>
         <span className="item-desc" data-_gt-hash={translationHash(description)}>
@@ -511,18 +527,18 @@ function ResumeEntry({
   children,
 }: {
   logo: string
-  title: string
-  date: string
-  fact: string
-  gpa?: string
+  title: SourceText
+  date: SourceText
+  fact: SourceText
+  gpa?: SourceText
   languages?: string
-  children: ReactNode
+  children: ReactElement | ReactElement[]
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const memoryKey = `resume:${title}:${date}`
   const entry = useRememberedDisclosure(memoryKey)
   const languageChips = languages?.split(' · ').map((language) => ({
-    language,
+    language: language as InvariantText,
     color: LANGUAGE_COLORS[language] ?? 'var(--mut)',
   }))
 
@@ -577,16 +593,17 @@ function ResumeEntry({
   )
 }
 
-interface ResumeSkillProps {
-  label: string
-  language?: boolean
+type ResumeSkillProps = (
+  | { label: InvariantText; language: true }
+  | { label: SourceText; language?: false }
+) & {
   // Consumed by the PDF parser; deliberately omitted from the website DOM.
   pdfDetail?: string
 }
 
-function ResumeSkill({ label, language = false }: ResumeSkillProps) {
-  const gt = useMdxGT()
-  const color = resumeSkillColor(label, language)
+function ResumeSkill({ label, language }: ResumeSkillProps) {
+  const gt = useTranslate()
+  const color = resumeSkillColor(label, !!language)
   return (
     <li className="resume-skill-item">
       <span className="lang-dot" style={{ background: color }} aria-hidden="true" />
@@ -684,8 +701,14 @@ function createSkillDotMigration(
   return { animations, layer }
 }
 
-function ResumeSkillCard({ title, children }: { title: string; children: ReactNode }) {
-  const gt = useMdxGT()
+function ResumeSkillCard({
+  title,
+  children,
+}: {
+  title: SourceText
+  children: ReactElement | ReactElement[]
+}) {
+  const gt = useTranslate()
   const contentId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
   const summaryDotsRef = useRef<HTMLSpanElement>(null)
@@ -818,21 +841,22 @@ function Project({
   languages,
   color,
 }: {
-  translatedName: string
-  description: string
+  translatedName: SourceText
+  description: SourceText
   url: string
   languages: string
   color: string
   topics?: string
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const projectStars = useContext(ProjectStarsContext)
   const repositoryHost = new URL(url).hostname
-  const repositoryLabel = repositoryHost === 'github.com' ? 'GitHub' : repositoryHost
+  const repositoryLabel =
+    repositoryHost === 'github.com' ? invariant.github : (repositoryHost as InvariantText)
   const repositoryKey = githubRepositoryKey(url)
   const starCount = repositoryKey === null ? undefined : projectStars[repositoryKey]
   const languageChips = languages.split(' · ').map((language) => ({
-    language,
+    language: language as InvariantText,
     color: LANGUAGE_COLORS[language] ?? color,
   }))
 
@@ -869,8 +893,10 @@ function Project({
             </svg>
             <span aria-hidden="true">{starCount}</span>
             <span className="project-stars-label">
-              <span data-_gt-hash={translationHash('GitHub stars')}>{gt('GitHub stars')}</span>:{' '}
-              {starCount}
+              <span data-_gt-hash={translationHash(ui.projects.stars)}>
+                {gt(ui.projects.stars)}
+              </span>
+              : {starCount}
             </span>
           </span>
         )}
@@ -879,7 +905,7 @@ function Project({
   )
 }
 
-function ContactRows({ children }: { children: ReactNode }) {
+function ContactRows({ children }: { children: ReactElement | ReactElement[] }) {
   return <div className="contact-rows">{elements(children)}</div>
 }
 
@@ -890,13 +916,13 @@ function ContactRow({
   href,
   external,
 }: {
-  label?: string
-  translatedLabel?: string
-  value: string
+  label?: InvariantText
+  translatedLabel?: SourceText
+  value: InvariantText
   href?: string
   external?: boolean
 }) {
-  const gt = useMdxGT()
+  const gt = useTranslate()
   const labelSource = translatedLabel ?? label ?? ''
   return (
     <div className="contact-row">
@@ -904,7 +930,7 @@ function ContactRow({
         className="label"
         {...(translatedLabel ? { 'data-_gt-hash': translationHash(labelSource) } : {})}
       >
-        {translatedLabel ? gt(translatedLabel) : labelSource}
+        {translatedLabel ? gt(translatedLabel) : label}
       </span>
       {href ? (
         <a href={href} {...externalProps(external)}>

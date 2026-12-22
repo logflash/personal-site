@@ -1,21 +1,15 @@
-import {
-  Children,
-  createContext,
-  isValidElement,
-  useContext,
-  type ReactElement,
-  type ReactNode,
-} from 'react'
+import type { InvariantText } from '../lib/displayText'
+import ui from '../content/ui/labels'
+import { Children, createContext, isValidElement, useContext, type ReactElement } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { msg } from 'gt-react'
 import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 
 const topics = [
-  { id: 'all', label: msg('All projects') },
-  { id: 'learning', label: msg('Machine learning') },
-  { id: 'robotics', label: msg('Robotics') },
-  { id: 'systems', label: msg('Tools & systems') },
+  { id: 'all', label: ui.projects.all },
+  { id: 'learning', label: ui.projects.learning },
+  { id: 'robotics', label: ui.projects.robotics },
+  { id: 'systems', label: ui.projects.systems },
 ] as const
 type Topic = (typeof topics)[number]['id']
 
@@ -30,7 +24,7 @@ type ProjectElement = ReactElement<{ topics: string }>
 const matches = (project: ProjectElement, topic: string) =>
   topic === 'all' || project.props.topics.split(' ').includes(topic)
 
-export function ProjectExplorer({ children }: { children: ReactNode }) {
+export function ProjectExplorer({ children }: { children: ReactElement | ReactElement[] }) {
   const gt = useTranslate()
   const { topic = 'all' } = projectsRoute.useSearch()
   const navigate = projectsRoute.useNavigate()
@@ -46,7 +40,7 @@ export function ProjectExplorer({ children }: { children: ReactNode }) {
     })
   }
   const groups = Children.toArray(children).filter(isValidElement) as ReactElement<{
-    children: ReactNode
+    children: ReactElement | ReactElement[]
   }>[]
   const projects = groups.flatMap(
     (group) => Children.toArray(group.props.children).filter(isValidElement) as ProjectElement[],
@@ -55,7 +49,7 @@ export function ProjectExplorer({ children }: { children: ReactNode }) {
   return (
     <TopicContext.Provider value={topic}>
       <div className="project-explorer">
-        <div className="project-filters" role="group" aria-label={gt('Filter projects')}>
+        <div className="project-filters" role="group" aria-label={gt(ui.projects.filter)}>
           {topics.map(({ id, label }) => (
             <button key={id} type="button" aria-pressed={topic === id} onClick={() => setTopic(id)}>
               <span data-_gt-hash={translationHash(label)}>{gt(label)}</span>
@@ -63,8 +57,10 @@ export function ProjectExplorer({ children }: { children: ReactNode }) {
           ))}
         </div>
         <p className="project-count" role="status" aria-live="polite" aria-atomic="true">
-          <span data-_gt-hash={translationHash('Projects')}>{gt('Projects')}</span> · {count} /{' '}
-          {projects.length}
+          <span data-_gt-hash={translationHash(ui.navigation.projects)}>
+            {gt(ui.navigation.projects)}
+          </span>{' '}
+          · {count} / {projects.length}
         </p>
         {children}
       </div>
@@ -72,7 +68,13 @@ export function ProjectExplorer({ children }: { children: ReactNode }) {
   )
 }
 
-export function ProjectGroup({ year, children }: { year: string; children: ReactNode }) {
+export function ProjectGroup({
+  year,
+  children,
+}: {
+  year: InvariantText
+  children: ReactElement | ReactElement[]
+}) {
   const topic = useContext(TopicContext)
   const projects = Children.toArray(children).filter(isValidElement) as ProjectElement[]
   // DOM visibility is deliberately explicit: rrweb can reproduce filtering
@@ -90,7 +92,3 @@ export function ProjectGroup({ year, children }: { year: string; children: React
     </div>
   )
 }
-
-// GT skips the MDX components directory where the star count is rendered.
-export const ProjectStarsTranslationSource = msg('GitHub stars')
-export const ProjectFilterTranslation = msg('Filter projects')

@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useLayoutEffect } from 'react'
 import { SiteShell } from '../components/SiteShell'
-import { pageMdxComponents } from '../components/mdx/MdxContent'
-import PublicationsContent from '../content/Publications.mdx'
+import { pageMdxComponents } from '../components/MdxContent'
+import PublicationsContent from '../content/mdx/Publications.mdx'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { localeHead } from '../lib/seo'
+import { localeHead, rootCatalog } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale_/publications')({
-  head: ({ params }) => localeHead(params.locale, 'publications'),
+  head: ({ params, matches }) => localeHead(params.locale, rootCatalog(matches), 'publications'),
   component: PublicationsPage,
 })
 
