@@ -1,3 +1,12 @@
+/* Phones requesting the desktop layout can inflate paragraphs independently
+   of inline controls. Keep their scale consistent without limiting zoom. */
+@media screen and (width > 880px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
 /* ---- Mobile: sidebar collapses to top bar + pill nav ---- */
 
 @media (max-width: 880px) {
