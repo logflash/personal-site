@@ -11,7 +11,9 @@ import { pageScroller, syncScrollControls } from '../lib/pageScroll'
 import { readingAssetsReady } from '../lib/readingAssets'
 import { fitPublicationAuthors } from '../lib/publicationAuthors'
 import {
+  capturePosition,
   captureSnapshot,
+  storeSnapshot,
   initialSnapshot,
   pageMemory,
   persistPageMemory,
@@ -95,19 +97,18 @@ export function usePageMemory() {
       Boolean(document.documentElement.style.getPropertyValue('--gt-capture-scale'))
     const save = () => {
       if (restoring || document.querySelector('.replay-overlay')) return
-      const snapshot = captureSnapshot()
       const destination = sectionDestination()
-      if (destination) snapshot.position = destination
+      const snapshot = captureSnapshot(destination)
       // Manual scrolling reaches zero before the fragment is cleared. Back
       // should land at the old section, not at a second copy of the top.
-      else if (currentHash && snapshot.position.y <= 0) snapshot.position.section = currentHash
+      if (!destination && currentHash && snapshot.position.y <= 0)
+        snapshot.position.section = currentHash
       if (recording()) {
-        recorded.set(currentEntry, snapshot)
+        storeSnapshot(recorded, currentEntry, snapshot)
         return snapshot
       }
       recorded.clear()
-      memory.entries[currentEntry] = snapshot
-      persistPageMemory()
+      storeSnapshot(memory, currentEntry, snapshot)
       return snapshot
     }
 
@@ -177,7 +178,7 @@ export function usePageMemory() {
         cancelAnimationFrame(frame)
         delete document.documentElement.dataset.initialHashTarget
         const key = toLocation.state.__TSR_key ?? ''
-        const saved = recording() ? recorded.get(key) : memory.entries[key]
+        const saved = (recording() ? recorded : memory).get(key)
         // Updating filters in place should not interrupt manual scrolling.
         sameEntry =
           !pathChanged && !hashChanged && fromLocation?.searchStr !== toLocation.searchStr && !saved
@@ -185,7 +186,7 @@ export function usePageMemory() {
         const locale = localeFromPath(toLocation.pathname)
         const switching =
           pathChanged && locale && pathnameForLocale(currentPath, locale) === toLocation.pathname
-        resumeFrom = switching && moving ? captureSnapshot().position : undefined
+        resumeFrom = switching && moving ? capturePosition() : undefined
         animate = Boolean(
           resumeFrom || (!pathChanged && hashChanged && toLocation.hash !== 'main-content'),
         )
@@ -221,23 +222,26 @@ export function usePageMemory() {
       }
       restore(pending, toLocation.hash)
     })
-    const onScroll = () => {
-      if (!restoring && !sectionDestination()) save()
+    // Same-document navigation reads the live map. Serialize only when the
+    // document may go away, including backgrounding on mobile.
+    let flushed = false
+    const flush = () => {
+      if (flushed) return
+      save()
+      persistPageMemory()
+      flushed = true
     }
-    const onHidden = () => {
-      if (document.visibilityState === 'hidden') save()
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush()
+      else flushed = false
     }
     const onLayoutReady = () => {
       if (document.documentElement.hasAttribute('data-initial-reading'))
         restore(pending, location.hash.slice(1))
     }
-    document.addEventListener('scrollend', onScroll, true)
-    window.addEventListener('pagehide', save)
-    document.addEventListener('visibilitychange', onHidden)
+    window.addEventListener('pagehide', flush)
+    document.addEventListener('visibilitychange', onVisibility)
     document.addEventListener(READING_LAYOUT_READY_EVENT, onLayoutReady)
-    // Capture before native links or the router change the active history entry.
-    document.addEventListener('click', save, true)
-    persistPageMemory()
     restore(pending, location.hash.slice(1))
     return () => {
       save()
@@ -246,11 +250,9 @@ export function usePageMemory() {
       cancelAnimationFrame(frame)
       before()
       rendered()
-      document.removeEventListener('scrollend', onScroll, true)
-      window.removeEventListener('pagehide', save)
-      document.removeEventListener('visibilitychange', onHidden)
+      window.removeEventListener('pagehide', flush)
+      document.removeEventListener('visibilitychange', onVisibility)
       document.removeEventListener(READING_LAYOUT_READY_EVENT, onLayoutReady)
-      document.removeEventListener('click', save, true)
       history.scrollRestoration = previousRestoration
     }
   }, [router])

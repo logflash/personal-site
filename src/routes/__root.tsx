@@ -65,7 +65,7 @@ const FIT_PUBLICATION_AUTHORS_SCRIPT = `(${publicationAuthorsSource.replace(/^ex
 const INITIAL_LAYOUT_SCRIPT = `(()=>{
   let graphX;
   try {
-    if(performance.getEntriesByType('navigation')[0]?.type==='reload') {
+    if(document.querySelector('.cg-scroller')&&performance.getEntriesByType('navigation')[0]?.type==='reload') {
       const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');
       graphX=memory?.entries?.[history.state?.__TSR_key??location.pathname]?.position?.graphX;
     }
