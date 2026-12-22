@@ -37,6 +37,26 @@
   --cg-full: #b3a0ff;
 }
 
+@media not (forced-colors: active) {
+  :root {
+    --tap-highlight: color-mix(in srgb, var(--acc) 20%, transparent);
+    -webkit-tap-highlight-color: var(--tap-highlight);
+  }
+
+  @supports not (-webkit-tap-highlight-color: transparent) {
+    @media (any-pointer: coarse) {
+      :is(a, button, summary, [role='button']):active:not(.not-found-specimen) {
+        background-color: var(--tap-highlight);
+      }
+    }
+  }
+
+  ::selection {
+    color: var(--fg);
+    background-color: color-mix(in srgb, var(--acc) 25%, transparent);
+  }
+}
+
 * {
   box-sizing: border-box;
 }
