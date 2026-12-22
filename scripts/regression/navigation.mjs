@@ -1,6 +1,51 @@
 import assert from 'node:assert/strict'
 import { analyticsContext, baseUrl } from './browser.mjs'
 
+export async function assertStatsNavigation(browser) {
+  const context = await analyticsContext(browser, { viewport: { width: 1365, height: 915 } })
+  try {
+    const page = await context.newPage()
+    const responses = []
+    page.on('response', (response) => {
+      if (response.url().includes('/_serverFn/')) responses.push(response)
+    })
+    await page.goto(baseUrl + '/en', { waitUntil: 'networkidle' })
+    const start = Date.now()
+    const visit = async (seconds, path, expected) => {
+      await page.clock.setFixedTime(new Date(start + seconds * 1000))
+      // Do not hover first. Intent preloading would mask the navigation cache.
+      await page
+        .locator(`.side-nav a[href="${path}"]`)
+        .first()
+        .evaluate((link) => link.click())
+      await page.waitForURL(baseUrl + path, { waitUntil: 'networkidle' })
+      await page.waitForFunction(
+        () => !document.documentElement.hasAttribute('data-font-morph-active'),
+      )
+      assert.equal(responses.length, expected, `GitHub requests at ${seconds}s on ${path}`)
+    }
+    await visit(1, '/en/projects', 1)
+    await visit(30, '/en', 1)
+    await visit(61, '/en#contact', 1)
+    await visit(62, '/en/projects', 1)
+    await visit(63, '/en', 2)
+    await visit(303, '/en/projects', 3)
+    for (const response of responses) assert.equal(response.status(), 200)
+
+    const url = responses[0].url()
+    for (const headers of [
+      {},
+      { origin: 'https://other.invalid' },
+      { 'sec-fetch-site': 'cross-site' },
+    ]) {
+      const rejected = await fetch(url, { headers })
+      assert.equal(rejected.status, 403, 'server functions require a same-origin request')
+    }
+  } finally {
+    await context.close()
+  }
+}
+
 export async function assertCollectionNavigation(browser) {
   const labels = {
     en: ['Publications', 'Projects'],

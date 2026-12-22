@@ -1,4 +1,5 @@
 import { getCache } from '@vercel/functions'
+import { contributionsFreshness, starsFreshness } from './githubFreshness'
 import { createVisitCache } from './visitCache'
 import { decodeContributionSession } from './contributionSession'
 import { loadContributions } from './contributions'
@@ -12,7 +13,7 @@ const store = getCache({ namespace: `ianhenriques.com:github:${profile.githubUse
 
 export const readSharedContributions = createVisitCache({
   key: 'contributions',
-  intervalMs: 60_000,
+  intervalMs: contributionsFreshness,
   store,
   valid: (value) => decodeContributionSession(value) !== null,
   refresh: async (previous) => {
@@ -23,7 +24,7 @@ export const readSharedContributions = createVisitCache({
 
 export const readSharedProjectStars = createVisitCache({
   key: 'project-stars',
-  intervalMs: 300_000,
+  intervalMs: starsFreshness,
   store,
   valid: (value) => decodeProjectStarSnapshot(value) !== null,
   refresh: async (previous) => {

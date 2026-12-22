@@ -29,7 +29,5 @@ export function getRouter() {
     routeTree,
     ssr: { nonce: getCspNonce() },
     defaultPreload: 'intent',
-    // Reuse route data across hash changes. The root refreshes its catalog on locale changes.
-    defaultStaleTime: Infinity,
   })
 }

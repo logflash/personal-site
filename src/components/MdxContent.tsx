@@ -1,4 +1,5 @@
 import { invariant } from '../content/ui/invariants'
+import type { PageDestination } from '../data/site'
 import type { SourceText, LocalizedText, InvariantText } from '../lib/displayText'
 import ui from '../content/ui/labels'
 import { Link, getRouteApi } from '@tanstack/react-router'
@@ -207,7 +208,7 @@ function TransitionHeading({
   translatedLabel,
 }: {
   transition: string
-  returnTo: string
+  returnTo: '/$locale'
   returnLabel: SourceText
   translatedLabel: SourceText
 }) {
@@ -222,7 +223,7 @@ function TransitionHeading({
       renderAction={(handlers) => (
         <Link
           className="heading-control transition-page-heading-action-control"
-          to={returnTo as '/$locale'}
+          to={returnTo}
           params={{ locale }}
           title={gt(returnLabel)}
           aria-label={gt(returnLabel)}
@@ -315,7 +316,7 @@ function TransitionLink({
   description,
 }: {
   transition: string
-  to: string
+  to: PageDestination
   translatedLabel: SourceText
   description?: SourceText
 }) {
@@ -324,7 +325,7 @@ function TransitionLink({
   const handlers = useFontMorphNavigation(transition, 'card')
 
   return (
-    <Link to={to as '/$locale'} params={{ locale }} {...handlers} className="transition-link">
+    <Link to={to} params={{ locale }} {...handlers} className="transition-link">
       <span className="quick-link-copy">
         <span data-font-morph={transition} data-_gt-hash={translationHash(translatedLabel)}>
           {gt(translatedLabel)}

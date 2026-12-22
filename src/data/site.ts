@@ -1,13 +1,17 @@
 import { invariant } from '../content/ui/invariants'
 import type { SourceText } from '../lib/displayText'
 import ui from '../content/ui/labels'
+import type { FileRoutesByTo } from '../routeTree.gen'
+
+export type PageDestination = Extract<keyof FileRoutesByTo, `/$locale/${string}`>
+
 // Identity and navigation stay in TypeScript because they are shared by page
 // chrome, route metadata, and server loaders. Long-form page copy lives in
 // src/content/mdx/*.mdx.
 export interface NavItem {
   id: string
   label: SourceText
-  to?: '/$locale/resume' | '/$locale/publications' | '/$locale/projects'
+  to?: PageDestination
   transition?: string
 }
 

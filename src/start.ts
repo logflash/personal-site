@@ -1,4 +1,4 @@
-import { createMiddleware, createStart } from '@tanstack/react-start'
+import { createCsrfMiddleware, createMiddleware, createStart } from '@tanstack/react-start'
 import { setResponseHeaders } from '@tanstack/react-start/server'
 import { emeraldHtml } from './lib/emerald'
 import {
@@ -81,6 +81,9 @@ const securityMiddleware = createMiddleware().server(async ({ request, next }) =
   return next({ context: { cspNonce: nonce } })
 })
 
+// A custom Start entry replaces the default server-function origin check.
+const serverFnCsrf = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === 'serverFn' })
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [securityMiddleware],
+  requestMiddleware: [securityMiddleware, serverFnCsrf],
 }))

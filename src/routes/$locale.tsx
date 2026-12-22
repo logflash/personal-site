@@ -5,9 +5,12 @@ import { ContentSection } from '../components/ContentSection'
 import { SiteShell } from '../components/SiteShell'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import { fetchHomeGitHubStats } from '../lib/githubStats'
+import { contributionsFreshness } from '../lib/githubFreshness'
 import { localeHead, rootCatalog } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale')({
+  staleTime: contributionsFreshness,
+  preloadStaleTime: contributionsFreshness,
   loader: ({ params }) => fetchHomeGitHubStats({ data: params.locale }),
   head: ({ params, matches }) => localeHead(params.locale, rootCatalog(matches)),
   component: LocalePage,

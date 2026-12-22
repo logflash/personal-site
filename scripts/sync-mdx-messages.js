@@ -12,6 +12,7 @@ import { parseResume } from '../resume/content.js'
 import { resumeMessages } from '../resume/i18n.js'
 
 const { daily } = await tsImport('../src/content/ui/calendar.ts', import.meta.url)
+const { navItems } = await tsImport('../src/data/site.ts', import.meta.url)
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const CONTENT_DIR = join(ROOT, 'src', 'content')
 const MDX_DIR = join(CONTENT_DIR, 'mdx')
@@ -52,9 +53,17 @@ function collectTransition(node, transitions, sourcePath) {
   record[role].push({ label, sourcePath })
   transitions.set(transition, record)
 
-  if (node.name === 'TransitionLink') staticAttribute(node, 'to', sourcePath)
+  // MDX attributes don't pass through the TypeScript checker.
+  if (node.name === 'TransitionLink') {
+    const to = staticAttribute(node, 'to', sourcePath)
+    if (!navItems.some((item) => item.to === to && item.transition === transition)) {
+      throw new Error(`${sourcePath}: invalid destination ${to} for ${transition}`)
+    }
+  }
   if (node.name === 'TransitionHeading') {
-    staticAttribute(node, 'returnTo', sourcePath)
+    if (staticAttribute(node, 'returnTo', sourcePath) !== '/$locale') {
+      throw new Error(`${sourcePath}: transition headings must return to /$locale`)
+    }
     staticAttribute(node, 'returnLabel', sourcePath)
   }
 }

@@ -10,7 +10,11 @@ import {
   assertStableSidebarGeometry,
   assertStableContributionSummaryGeometry,
 } from './regression/layout.mjs'
-import { assertCollectionNavigation, assertMorphCauses } from './regression/navigation.mjs'
+import {
+  assertCollectionNavigation,
+  assertMorphCauses,
+  assertStatsNavigation,
+} from './regression/navigation.mjs'
 import { assertRecordingReplay } from './regression/replay.mjs'
 
 const accessibilityScans = process.argv.includes('--accessibility')
@@ -64,6 +68,8 @@ try {
   if (!accessibilityScans && !replayOnly && !preferencesOnly) {
     await assertBrowserPolicy(browser)
     console.log('Browser policy passed.')
+    await assertStatsNavigation(browser)
+    console.log('GitHub navigation freshness and server function origin checks passed.')
     await assertStableSidebarGeometry(browser)
     await assertStableContributionSummaryGeometry(browser)
     await assertInlineStylesheetBlocked(browser)

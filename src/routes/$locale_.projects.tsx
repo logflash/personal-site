@@ -7,10 +7,13 @@ import { pageMdxComponents } from '../components/MdxContent'
 import ProjectsContent from '../content/mdx/Projects.mdx'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import { fetchGitHubStats } from '../lib/githubStats'
+import { starsFreshness } from '../lib/githubFreshness'
 import { localeHead, rootCatalog } from '../lib/seo'
 
 export const Route = createFileRoute('/$locale_/projects')({
   validateSearch: validateProjectSearch,
+  staleTime: starsFreshness,
+  preloadStaleTime: starsFreshness,
   loader: () => fetchGitHubStats(),
   head: ({ params, matches }) => localeHead(params.locale, rootCatalog(matches), 'projects'),
   component: ProjectsPage,
