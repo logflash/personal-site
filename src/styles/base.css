@@ -6,7 +6,9 @@
   --bg: #fcfbf8;
   --fg: #1e1e1c;
   --mut: #55534c;
-  --acc: #6d45d8;
+  --acc-light: #6d45d8;
+  --acc-dark: #a08cff;
+  --acc: var(--acc-light);
   --line: #e7e3f0;
   --hov: #f2effa;
   --side: #f4f1fb;
@@ -27,7 +29,7 @@
   --bg: #111318;
   --fg: #e4e5e9;
   --mut: #a6a9b4;
-  --acc: #a08cff;
+  --acc: var(--acc-dark);
   --line: #272338;
   --hov: #1a1728;
   --side: #161423;

@@ -119,3 +119,21 @@ dialog.replay-overlay:not([open]) {
   overflow: hidden;
   box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
 }
+
+/* Replay has its own theme toggle, independent of the surrounding page. */
+@media not (forced-colors: active) {
+  .replay-overlay .gt-replayer .gt-ring {
+    --ring-accent: var(--acc-dark);
+    border-color: color-mix(in srgb, var(--ring-accent) 90%, transparent);
+  }
+
+  .replay-overlay .gt-replayer.chrome-light .gt-ring {
+    --ring-accent: var(--acc-light);
+  }
+
+  /* Touch replays hide the cursor and set a fill and halo inline. */
+  .replay-overlay #cursor:not(.on) ~ .gt-ring {
+    background-color: color-mix(in srgb, var(--ring-accent) 20%, transparent) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring-accent) 12%, transparent) !important;
+  }
+}
