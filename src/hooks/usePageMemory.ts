@@ -235,11 +235,36 @@ export function usePageMemory() {
       if (document.visibilityState === 'hidden') flush()
       else flushed = false
     }
+    // A cross-origin navigation can swap processes before writes made in
+    // pagehide reach the returning document. Save while the link is active.
+    const onExternalLink = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null
+      if (
+        link instanceof HTMLAnchorElement &&
+        (!link.target || link.target === '_self') &&
+        !link.hasAttribute('download') &&
+        link.origin !== location.origin &&
+        /^https?:$/.test(link.protocol) &&
+        !recording() &&
+        save()
+      )
+        persistPageMemory()
+    }
     const onLayoutReady = () => {
       if (document.documentElement.hasAttribute('data-initial-reading'))
         restore(pending, location.hash.slice(1))
     }
     window.addEventListener('pagehide', flush)
+    window.addEventListener('click', onExternalLink)
     document.addEventListener('visibilitychange', onVisibility)
     document.addEventListener(READING_LAYOUT_READY_EVENT, onLayoutReady)
     restore(pending, location.hash.slice(1))
@@ -251,6 +276,7 @@ export function usePageMemory() {
       before()
       rendered()
       window.removeEventListener('pagehide', flush)
+      window.removeEventListener('click', onExternalLink)
       document.removeEventListener('visibilitychange', onVisibility)
       document.removeEventListener(READING_LAYOUT_READY_EVENT, onLayoutReady)
       history.scrollRestoration = previousRestoration

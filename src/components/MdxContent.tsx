@@ -838,21 +838,26 @@ function Project({
   translatedName,
   description,
   url,
+  website,
   languages,
   color,
 }: {
   translatedName: SourceText
   description: SourceText
   url: string
+  website?: string
   languages: string
   color: string
   topics?: string
 }) {
   const gt = useTranslate()
   const projectStars = useContext(ProjectStarsContext)
-  const repositoryHost = new URL(url).hostname
-  const repositoryLabel =
-    repositoryHost === 'github.com' ? invariant.github : (repositoryHost as InvariantText)
+  const locale = useLocale()
+  const host = new URL(website ?? url).hostname
+  const isGlyphflux = host === 'glyphflux.com'
+  const destination = isGlyphflux ? `${website}/${locale}` : (website ?? url)
+  const destinationLabel = host === 'github.com' ? invariant.github : (host as InvariantText)
+  const opensNewTab = !website
   const repositoryKey = githubRepositoryKey(url)
   const starCount = repositoryKey === null ? undefined : projectStars[repositoryKey]
   const languageChips = languages.split(' · ').map((language) => ({
@@ -864,15 +869,25 @@ function Project({
     <a
       className="row-link project"
       data-reading-anchor={`project:${url}`}
-      href={url}
-      target="_blank"
+      href={destination}
+      onClick={
+        isGlyphflux
+          ? (event) => {
+              event.currentTarget.hash = `theme=${document.documentElement.dataset.theme}`
+            }
+          : undefined
+      }
+      target={opensNewTab ? '_blank' : undefined}
       rel="noreferrer"
     >
       <span className="title-row">
         <span className="item-name" data-_gt-hash={translationHash(translatedName)}>
           {gt(translatedName)}
         </span>
-        <span className="repo-path">{repositoryLabel} ↗</span>
+        <span className="repo-path">
+          {destinationLabel}
+          {opensNewTab && ' ↗'}
+        </span>
       </span>
       <span className="item-desc" data-_gt-hash={translationHash(description)}>
         {gt(description)}

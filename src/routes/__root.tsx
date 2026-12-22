@@ -86,6 +86,21 @@ const INITIAL_LAYOUT_SCRIPT = `(()=>{
     ${FIT_PUBLICATION_AUTHORS_SCRIPT};
     root.removeAttribute('data-initial-assets');
   });
+  // Projects filters are rendered from the URL. The server layout is already
+  // usable on Back, so position it before paint without waiting for hydration.
+  // Page memory still refines the anchor once the final font metrics are ready.
+  if(root.hasAttribute('data-initial-reading')&&document.querySelector('.project-explorer')) {
+    try {
+      const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');
+      const position=memory?.entries?.[history.state?.__TSR_key]?.position;
+      if(Number.isFinite(position?.y)&&!position.section) {
+        scrollTo({top:position.atBottom?root.scrollHeight:position.y,behavior:'instant'});
+        dispatchEvent(new Event('site:scroll-positioned'));
+        root.removeAttribute('data-initial-reading');
+        root.removeAttribute('data-initial-hash');
+      }
+    } catch {}
+  }
   if(!root.hasAttribute('data-initial-hash')) return;
   const hash=location.hash;
   const reveal=()=>root.removeAttribute('data-initial-hash');
