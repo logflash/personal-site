@@ -2,7 +2,7 @@ import { Link, getRouteApi } from '@tanstack/react-router'
 import { useContext, type MouseEvent } from 'react'
 import { SitePageContext } from './SitePageContext'
 import { navItems, pageNavItems, type NavItem } from '../data/site'
-import { useBackToTop } from '../hooks/useHashRoute'
+import { revisitSection, useBackToTop } from '../hooks/useHashRoute'
 import {
   useActiveFontMorphNavigation,
   useFontMorphNavigation,
@@ -111,10 +111,11 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
           <Link
             key={id}
             to="."
+            hashScrollIntoView={false}
             hash={id}
             activeOptions={{ includeHash: true }}
             aria-current={id === page ? 'page' : undefined}
-            onClick={id === page ? goHome : undefined}
+            onClick={id === page ? goHome : revisitSection}
             {...sharedProps}
           >
             {content}
@@ -123,9 +124,10 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
           <Link
             key={id}
             to="."
+            hashScrollIntoView={false}
             hash={id === 'home' ? undefined : id}
             activeOptions={{ includeHash: true }}
-            onClick={id === 'home' ? goHome : undefined}
+            onClick={id === 'home' ? goHome : revisitSection}
             {...sharedProps}
           >
             {content}

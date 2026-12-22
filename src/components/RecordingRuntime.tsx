@@ -1,3 +1,4 @@
+import { stopSectionScroll } from '../lib/sectionScroll'
 import { formatMessage } from '@generaltranslation/format'
 import { record } from '@rrweb/record'
 import { hashMessage } from 'gt-i18n/internal'
@@ -43,6 +44,7 @@ function CaptureScale({ aspect }: { aspect: number }) {
     update()
     window.addEventListener('resize', update)
     return () => {
+      stopSectionScroll()
       window.removeEventListener('resize', update)
       document.documentElement.style.removeProperty('--gt-capture-scale')
       document.documentElement.style.removeProperty('--gt-capture-height-ratio')

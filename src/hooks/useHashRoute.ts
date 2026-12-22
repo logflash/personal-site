@@ -1,5 +1,21 @@
-import { useCallback, useEffect, useLayoutEffect } from 'react'
+import { useCallback, useEffect, useLayoutEffect, type MouseEvent } from 'react'
+import { scrollToSection, sectionDestination } from '../lib/sectionScroll'
 import { pageScroller } from '../lib/pageScroll'
+
+// A repeated link has no router transition, but the reader may have moved.
+export function revisitSection(event: MouseEvent<HTMLAnchorElement>) {
+  if (
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    event.currentTarget.href !== location.href
+  )
+    return
+  event.preventDefault()
+  scrollToSection({ y: 0, section: location.hash.slice(1) })
+}
 
 function replaceHash(target: string) {
   if (window.location.hash === target) return
@@ -28,7 +44,8 @@ export function useClearHashAtTop() {
         document.documentElement.hasAttribute('data-initial-hash')
       )
         return
-      if (pageScroller().scrollTop > 0 || window.location.hash === '') return
+      if (sectionDestination() || pageScroller().scrollTop > 0 || window.location.hash === '')
+        return
       replaceHash('')
     }
     const onScroll = () => {
@@ -68,7 +85,7 @@ export function useDeepLinkScroll() {
 /** Returns a callback that scrolls to the top and clears any #section hash. */
 export function useBackToTop() {
   return useCallback(() => {
-    pageScroller().scrollTo({ top: 0 })
+    scrollToSection({ y: 0 })
     replaceHash('')
   }, [])
 }

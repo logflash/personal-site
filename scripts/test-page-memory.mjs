@@ -13,6 +13,7 @@ async function settled(page) {
   await page.evaluate(() => document.fonts.ready)
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-font-morph-active'))
   await page.waitForTimeout(100)
+  await page.waitForFunction(() => !document.body.hasAttribute('data-section-scrolling'))
 }
 async function navigate(page, path) {
   // Exercise the site's actual links without Playwright scrolling a mobile

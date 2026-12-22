@@ -1,3 +1,5 @@
+import { pageScroller, scrollGeometry } from './pageScroll'
+
 export const PAGE_MEMORY_KEY = 'ian-site-page-memory-v1'
 
 // Runs in <head>, before SSR content can paint. Hydration restores disclosures
@@ -6,8 +8,9 @@ export const PAGE_MEMORY_KEY = 'ian-site-page-memory-v1'
 // client bundle fails to load, the watchdog still makes the document readable.
 export const READING_RESTORE_BOOT_SCRIPT = `(()=>{try{const memory=JSON.parse(sessionStorage.getItem('${PAGE_MEMORY_KEY}')||'null');const navigation=performance.getEntriesByType('navigation')[0];if(navigation?.type==='back_forward'&&memory?.entries?.[history.state?.__TSR_key]){document.documentElement.dataset.initialReading='';history.scrollRestoration='manual';setTimeout(()=>document.documentElement.removeAttribute('data-initial-reading'),5000)}}catch{}})()`
 
-interface ReadingPosition {
+export interface ReadingPosition {
   y: number
+  section?: string
   atBottom?: boolean
   anchor?: string
   offset?: number
@@ -87,20 +90,24 @@ export function captureSnapshot(): ReadingSnapshot {
   return { position: capturePosition(), values }
 }
 
-function capturePosition(): ReadingPosition {
+export function capturePosition(): ReadingPosition {
+  const scroller = pageScroller()
+  const offset = scrollGeometry(scroller)
   const anchors = [...document.querySelectorAll<HTMLElement>('main [data-reading-anchor]')].filter(
-    (element) => element.getClientRects().length && element.getBoundingClientRect().bottom > 0,
+    (element) =>
+      element.getClientRects().length && offset(element.getBoundingClientRect().bottom) > 0,
   )
   // Prefer the entry crossing the reading line, including a long open entry.
   const anchor =
-    anchors.filter((element) => element.getBoundingClientRect().top <= 100).at(-1) ?? anchors[0]
+    anchors.filter((element) => offset(element.getBoundingClientRect().top) <= 100).at(-1) ??
+    anchors[0]
   return {
-    y: window.scrollY,
+    y: scroller.scrollTop,
     atBottom:
-      window.scrollY > 0 &&
-      document.documentElement.scrollHeight - window.innerHeight - window.scrollY <= 2,
+      scroller.scrollTop > 0 &&
+      scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 2,
     anchor: anchor?.dataset.readingAnchor,
-    offset: anchor?.getBoundingClientRect().top,
+    offset: anchor && offset(anchor.getBoundingClientRect().top),
     graphX: document.querySelector<HTMLElement>('.cg-scroller')?.scrollLeft,
   }
 }

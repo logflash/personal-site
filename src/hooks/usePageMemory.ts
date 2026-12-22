@@ -1,7 +1,13 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { localeFromPath, pathnameForLocale } from '../lib/localePath'
-import { syncScrollControls } from '../lib/pageScroll'
+import {
+  readingTop,
+  scrollToSection,
+  sectionDestination,
+  stopSectionScroll,
+} from '../lib/sectionScroll'
+import { pageScroller, syncScrollControls } from '../lib/pageScroll'
 import { readingAssetsReady } from '../lib/readingAssets'
 import { fitPublicationAuthors } from '../lib/publicationAuthors'
 import {
@@ -15,6 +21,7 @@ import {
   RESTORE_VALUES_EVENT,
   READING_LAYOUT_READY_EVENT,
   type ReadingSnapshot,
+  type ReadingPosition,
 } from '../lib/pageMemory'
 
 /** Restore after hydration, so the server and client's first render agree. */
@@ -75,15 +82,25 @@ export function usePageMemory() {
     let generation = 0
     let pending = initialSnapshot()
     let sameEntry = false
+    let animate = false
+    let resumeFrom: ReadingPosition | undefined
     const previousRestoration = history.scrollRestoration
     history.scrollRestoration = 'manual'
 
+    // A recording has its own viewport and history. Never persist its offsets
+    // over the positions from the reader's normal browser viewport.
+    const recorded = new Map<string, ReadingSnapshot>()
+    const recording = () =>
+      Boolean(document.documentElement.style.getPropertyValue('--gt-capture-scale'))
     const save = () => {
       if (restoring || document.querySelector('.replay-overlay')) return
-      // The recorder uses a scaled, separately scrolling content frame.
-      // Do not replace a normal reading position with its temporary geometry.
-      if (document.documentElement.style.getPropertyValue('--gt-capture-scale')) return
       const snapshot = captureSnapshot()
+      snapshot.position = sectionDestination() ?? snapshot.position
+      if (recording()) {
+        recorded.set(currentEntry, snapshot)
+        return snapshot
+      }
+      recorded.clear()
       memory.entries[currentEntry] = snapshot
       persistPageMemory()
       return snapshot
@@ -103,17 +120,7 @@ export function usePageMemory() {
         if (disposed || run !== generation) return
         const graph = document.querySelector<HTMLElement>('.cg-scroller')
         if (graph && position?.graphX !== undefined) graph.scrollLeft = position.graphX
-        let y = position?.y ?? 0
-        if (position?.atBottom) {
-          y = document.documentElement.scrollHeight - window.innerHeight
-        } else if (position?.anchor && position.offset !== undefined && position.y > 0) {
-          const anchor = [
-            ...document.querySelectorAll<HTMLElement>('main [data-reading-anchor]'),
-          ].find((element) => element.dataset.readingAnchor === position.anchor)
-          if (anchor?.getClientRects().length) {
-            y = window.scrollY + anchor.getBoundingClientRect().top - position.offset
-          }
-        }
+        const y = position ? readingTop(position) : 0
         if (!position && hash) {
           let target: HTMLElement | null = null
           try {
@@ -122,9 +129,9 @@ export function usePageMemory() {
             /* Invalid hash. */
           }
           if (hash !== 'home' && target) target.scrollIntoView({ behavior: 'instant' })
-          else if (hash === 'home') window.scrollTo({ top: 0, behavior: 'instant' })
+          else if (hash === 'home') pageScroller().scrollTo({ top: 0, behavior: 'instant' })
         } else {
-          window.scrollTo({ top: y, behavior: 'instant' })
+          pageScroller().scrollTo({ top: y, behavior: 'instant' })
         }
         // Scroll and reveal in the same frame: the translated top/closed-card
         // layout must never be painted before the saved reading position.
@@ -160,10 +167,12 @@ export function usePageMemory() {
       'onBeforeNavigate',
       ({ fromLocation, toLocation, pathChanged, hashChanged }) => {
         const outgoing = save()
+        const moving = sectionDestination()
         ++generation
         cancelAnimationFrame(frame)
         delete document.documentElement.dataset.initialHashTarget
-        const saved = memory.entries[toLocation.state.__TSR_key ?? '']
+        const key = toLocation.state.__TSR_key ?? ''
+        const saved = recording() ? recorded.get(key) : memory.entries[key]
         // Filter changes and clearing a hash update the current view in place.
         // Restoring a scroll position here would interrupt the user's scroll.
         sameEntry =
@@ -171,9 +180,14 @@ export function usePageMemory() {
           (hashChanged
             ? !toLocation.hash && toLocation.state.__TSR_key === currentEntry
             : fromLocation?.searchStr !== toLocation.searchStr && !saved)
+        if (!sameEntry) stopSectionScroll()
         const locale = localeFromPath(toLocation.pathname)
         const switching =
           pathChanged && locale && pathnameForLocale(currentPath, locale) === toLocation.pathname
+        resumeFrom = switching && moving ? captureSnapshot().position : undefined
+        animate = Boolean(
+          resumeFrom || (!pathChanged && hashChanged && toLocation.hash !== 'main-content'),
+        )
         pending = switching ? (outgoing ?? captureSnapshot()) : saved
         // Explicit hash links preserve the current page's disclosures.
         // A newly pushed page starts fresh; history entries restore their own state.
@@ -191,10 +205,22 @@ export function usePageMemory() {
         restoring = false
         return
       }
+      if (animate) {
+        animate = false
+        const destination = pending?.position ?? { y: 0, section: toLocation.hash }
+        const graph = document.querySelector<HTMLElement>('.cg-scroller')
+        if (graph && destination.graphX !== undefined) graph.scrollLeft = destination.graphX
+        if (resumeFrom)
+          pageScroller().scrollTo({ top: readingTop(resumeFrom), behavior: 'instant' })
+        resumeFrom = undefined
+        restoring = false
+        scrollToSection(destination)
+        return
+      }
       restore(pending, toLocation.hash)
     })
     const onScroll = () => {
-      if (!restoring) save()
+      if (!restoring && !sectionDestination()) save()
     }
     const onHidden = () => {
       if (document.visibilityState === 'hidden') save()
@@ -213,6 +239,7 @@ export function usePageMemory() {
     restore(pending, location.hash.slice(1))
     return () => {
       save()
+      stopSectionScroll()
       disposed = true
       cancelAnimationFrame(frame)
       before()

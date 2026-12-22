@@ -8,6 +8,7 @@ import {
 } from 'gt-rrweb/glyphflux'
 import { hashMessage } from 'gt-i18n/internal'
 import { useEffect, useMemo, useState } from 'react'
+import { alignReplaySection } from '../lib/sectionReplay'
 import { alignReplayPronunciation } from '../lib/namePronunciation'
 import { SUPPORTED_LOCALES } from '../lib/localePath'
 import { prepareFontMorph } from '../lib/fontMorph'
@@ -74,7 +75,10 @@ export function ReplayOverlay({
     () => (frame: GTReplayerFrame) => {
       const directive = renderFontMorph(frame)
       renderSkillCards(frame)
-      if (frame.document) alignReplayPronunciation(frame.document, frame.locale)
+      if (frame.document) {
+        alignReplayPronunciation(frame.document, frame.locale)
+        alignReplaySection(frame.document)
+      }
       return directive
     },
     [renderFontMorph, renderSkillCards],

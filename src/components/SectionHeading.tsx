@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useBackToTop } from '../hooks/useHashRoute'
+import { revisitSection, useBackToTop } from '../hooks/useHashRoute'
 import { useTranslate } from '../lib/i18n'
 
 interface SectionHeadingProps {
@@ -34,6 +34,8 @@ export function SectionHeading({
       <Link
         className="hash"
         to="."
+        hashScrollIntoView={false}
+        onClick={revisitSection}
         hash={id}
         activeOptions={{ includeHash: true }}
         aria-label={title}
@@ -41,7 +43,14 @@ export function SectionHeading({
         #
       </Link>
       <Heading {...(translationHash ? { 'data-_gt-hash': translationHash } : {})}>
-        <Link className="h-link" to="." hash={id} activeOptions={{ includeHash: true }}>
+        <Link
+          className="h-link"
+          to="."
+          hashScrollIntoView={false}
+          onClick={revisitSection}
+          hash={id}
+          activeOptions={{ includeHash: true }}
+        >
           {title}
         </Link>
       </Heading>
