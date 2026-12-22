@@ -75,6 +75,7 @@ export function usePageMemory() {
   useLayoutEffect(() => {
     const memory = pageMemory()
     let currentPath = location.pathname
+    let currentHash = router.state.location.hash
     let currentEntry = router.state.location.state.__TSR_key ?? currentPath
     let frame = 0
     let restoring = false
@@ -95,7 +96,11 @@ export function usePageMemory() {
     const save = () => {
       if (restoring || document.querySelector('.replay-overlay')) return
       const snapshot = captureSnapshot()
-      snapshot.position = sectionDestination() ?? snapshot.position
+      const destination = sectionDestination()
+      if (destination) snapshot.position = destination
+      // Manual scrolling reaches zero before the fragment is cleared. Back
+      // should land at the old section, not at a second copy of the top.
+      else if (currentHash && snapshot.position.y <= 0) snapshot.position.section = currentHash
       if (recording()) {
         recorded.set(currentEntry, snapshot)
         return snapshot
@@ -173,13 +178,9 @@ export function usePageMemory() {
         delete document.documentElement.dataset.initialHashTarget
         const key = toLocation.state.__TSR_key ?? ''
         const saved = recording() ? recorded.get(key) : memory.entries[key]
-        // Filter changes and clearing a hash update the current view in place.
-        // Restoring a scroll position here would interrupt the user's scroll.
+        // Updating filters in place should not interrupt manual scrolling.
         sameEntry =
-          !pathChanged &&
-          (hashChanged
-            ? !toLocation.hash && toLocation.state.__TSR_key === currentEntry
-            : fromLocation?.searchStr !== toLocation.searchStr && !saved)
+          !pathChanged && !hashChanged && fromLocation?.searchStr !== toLocation.searchStr && !saved
         if (!sameEntry) stopSectionScroll()
         const locale = localeFromPath(toLocation.pathname)
         const switching =
@@ -197,6 +198,7 @@ export function usePageMemory() {
     )
     const rendered = router.subscribe('onRendered', ({ toLocation, hashChanged }) => {
       currentPath = toLocation.pathname
+      currentHash = toLocation.hash
       currentEntry = toLocation.state.__TSR_key ?? currentPath
       // Router links use pushState, which does not emit hashchange. Keep the
       // existing section highlight and hash-driven disclosures synchronized.

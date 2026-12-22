@@ -29,6 +29,7 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object
       const arrow = mobile.locator('.resume-page .back-to-top').first()
       await arrow.waitFor({ state: 'hidden' })
       const before = await positions()
+      const initialLength = await mobile.evaluate(() => history.length)
       assert.ok(before.length)
       await mobile.evaluate(() => scrollTo({ top: 80, behavior: 'instant' }))
       await arrow.waitFor({ state: 'visible' })
@@ -37,6 +38,49 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object
       await mobile.waitForFunction(() => scrollY === 0)
       await arrow.waitFor({ state: 'hidden' })
       assert.deepEqual(await positions(), before, 'hiding the arrow must not move headings')
+      assert.equal(await mobile.evaluate(() => history.length), initialLength)
+      await mobile.locator('nav a[href$="#experience"]:visible').first().tap()
+      await mobile.waitForFunction(
+        () =>
+          location.hash === '#experience' &&
+          scrollY > 0 &&
+          !document.body.hasAttribute('data-section-scrolling'),
+      )
+      const sectionKey = await mobile.evaluate(() => history.state.__TSR_key)
+      await mobile.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+      await mobile.waitForFunction(() => !location.hash)
+      assert.equal(await mobile.evaluate(() => history.length), initialLength + 2)
+      const topKey = await mobile.evaluate(() => history.state.__TSR_key)
+      for (let turn = 0; turn < 3; turn++) {
+        await mobile.goBack()
+        await mobile.waitForFunction(
+          (key) => history.state.__TSR_key === key && location.hash === '#experience',
+          sectionKey,
+        )
+        await mobile.goForward()
+        await mobile.waitForFunction(
+          (key) => history.state.__TSR_key === key && !location.hash,
+          topKey,
+        )
+      }
+      await mobile.goBack()
+      await mobile.waitForFunction(
+        () =>
+          location.hash === '#experience' &&
+          !document.body.hasAttribute('data-section-scrolling') &&
+          scrollY > 0,
+      )
+      assert.equal(await mobile.evaluate(() => history.state.__TSR_key), sectionKey)
+      const offset = await mobile
+        .locator('#experience')
+        .evaluate(
+          (el) => el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop),
+        )
+      assert.ok(Math.abs(offset) < 2, 'manual scroll Back returns to the section margin')
+      await mobile.goForward()
+      await mobile.waitForFunction(() => !location.hash && scrollY === 0)
+      assert.equal(await mobile.evaluate(() => history.state.__TSR_key), topKey)
+      assert.equal(await mobile.evaluate(() => history.length), initialLength + 2)
     }
     await mobile.close()
     const page = await browser.newPage({ viewport: { width: 390, height: 500 }, hasTouch: false })
@@ -45,14 +89,22 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object
     for (const locale of ['en', 'es', 'ja']) {
       await page.goto(`${base}/${locale}#contact`, { waitUntil: 'networkidle' })
       await page.locator('#contact').scrollIntoViewIfNeeded()
+      const previousY = await page.evaluate(() => scrollY)
       const historyLength = await page.evaluate(() => history.length)
       await page.locator('#contact .back-to-top').click()
       await page.waitForFunction(() => scrollY === 0 && location.hash === '')
       // Catch a delayed reading-position restoration undoing the click.
       await page.waitForTimeout(400)
       assert.equal(await page.evaluate(() => scrollY), 0)
-      assert.equal(await page.evaluate(() => history.length), historyLength)
+      assert.equal(await page.evaluate(() => history.length), historyLength + 1)
       assert.equal(await page.locator('.back-to-top:visible').count(), 0)
+      await page.goBack()
+      await page.waitForFunction(
+        (y) => location.hash === '#contact' && Math.abs(scrollY - y) < 2,
+        previousY,
+      )
+      await page.goForward()
+      await page.waitForFunction(() => !location.hash && scrollY === 0)
 
       await page.goto(`${base}/${locale}/missing-page`, { waitUntil: 'networkidle' })
       await page.locator('.not-found-specimen[data-ready]').waitFor()

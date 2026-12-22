@@ -1,3 +1,4 @@
+import { useRouter } from '@tanstack/react-router'
 import { useCallback, useEffect, useLayoutEffect, type MouseEvent } from 'react'
 import { scrollToSection, sectionDestination } from '../lib/sectionScroll'
 import { pageScroller } from '../lib/pageScroll'
@@ -17,17 +18,6 @@ export function revisitSection(event: MouseEvent<HTMLAnchorElement>) {
   scrollToSection({ y: 0, section: location.hash.slice(1) })
 }
 
-function replaceHash(target: string) {
-  if (window.location.hash === target) return
-  history.replaceState(
-    history.state,
-    '',
-    window.location.pathname + window.location.search + target,
-  )
-  // replaceState doesn't emit hashchange; broadcast so useHash stays in sync.
-  window.dispatchEvent(new HashChangeEvent('hashchange'))
-}
-
 /**
  * Clears the #section hash when the viewport reaches the very top of the
  * page (restoring Home as the highlighted nav item). This is the sole
@@ -35,30 +25,54 @@ function replaceHash(target: string) {
  * explicit navigation (sidebar/pill/heading clicks, back-to-top).
  */
 export function useClearHashAtTop() {
+  const router = useRouter()
+  const backToTop = useBackToTop()
   useEffect(() => {
-    let ticking = false
-    const update = () => {
-      ticking = false
+    let frame = 0
+    // A restored top position isn't a scroll up. Only arm the auto-clear
+    // after this entry has actually been viewed below the top.
+    let belowTop = pageScroller().scrollTop > 0
+    const reset = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      belowTop = false
+    }
+    const before = router.subscribe('onBeforeNavigate', reset)
+    const positioned = () => {
+      belowTop = pageScroller().scrollTop > 0
+    }
+    const onScroll = (event: Event) => {
+      const scroller = pageScroller()
+      if (event.target !== (scroller === document.scrollingElement ? document : scroller)) return
       if (
         document.documentElement.hasAttribute('data-initial-reading') ||
         document.documentElement.hasAttribute('data-initial-hash')
       )
         return
-      if (sectionDestination() || pageScroller().scrollTop > 0 || window.location.hash === '')
+      if (sectionDestination() || router.state.status === 'pending') return
+      if (scroller.scrollTop > 0) {
+        belowTop = true
         return
-      replaceHash('')
-    }
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true
-        requestAnimationFrame(update)
       }
+      if (!belowTop || frame || !location.hash) return
+      // A Back, Forward or another link can win before the next paint.
+      // Never remove a fragment belonging to a different history entry.
+      const entry = history.state?.__TSR_key
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (history.state?.__TSR_key !== entry || !location.hash || sectionDestination()) return
+        if (scroller === pageScroller() && scroller.scrollTop <= 0) backToTop()
+      })
     }
+    window.addEventListener('site:scroll-positioned', positioned)
     window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     return () => {
+      before()
+      reset()
+      window.removeEventListener('site:scroll-positioned', positioned)
       window.removeEventListener('scroll', onScroll, true)
     }
-  }, [])
+  }, [backToTop, router])
 }
 
 /**
@@ -82,10 +96,21 @@ export function useDeepLinkScroll() {
   }, [])
 }
 
-/** Returns a callback that scrolls to the top and clears any #section hash. */
+/** Only leaving a fragment creates a new history entry. Page memory owns
+ * the scroll on navigation, including interruptions and Back/Forward. */
 export function useBackToTop() {
+  const router = useRouter()
   return useCallback(() => {
-    scrollToSection({ y: 0 })
-    replaceHash('')
-  }, [])
+    if (!location.hash) {
+      scrollToSection({ y: 0 })
+      return
+    }
+    void router.navigate({
+      to: '.',
+      search: true,
+      hash: '',
+      resetScroll: false,
+      hashScrollIntoView: false,
+    })
+  }, [router])
 }
