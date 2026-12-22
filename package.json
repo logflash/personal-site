@@ -57,7 +57,7 @@
     "@tanstack/react-start": "1.170.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "3.10.5",
-    "glyphflux": "workspace:*",
+    "glyphflux": "workspace:^0.2.1",
     "gt-i18n": "1.0.16",
     "gt-react": "^11.1.12",
     "gt-rrweb": "workspace:*",

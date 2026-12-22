@@ -291,7 +291,7 @@ function inkMass(bytes) {
   const { data } = PNG.sync.read(bytes)
   let mass = 0
   for (let i = 0; i < data.length; i += 4)
-    for (let c = 0; c < 3; c++) mass += Math.max(0, data[c] - data[i + c])
+    for (let c = 0; c < 3; c++) mass += Math.abs(data[c] - data[i + c])
   return mass
 }
 try {
@@ -330,7 +330,17 @@ try {
         }
         requestAnimationFrame(sample)
       })
-      for (const direction of ['serif', 'sans']) {
+      for (const [theme, direction] of [
+        ['light', 'serif'],
+        ['light', 'sans'],
+        ['dark', 'serif'],
+        ['dark', 'sans'],
+      ]) {
+        await page.emulateMedia({ colorScheme: theme })
+        await page.waitForFunction(
+          (value) => document.documentElement.dataset.theme === value,
+          theme,
+        )
         await page.locator('.type-specimen').click()
         await page.waitForFunction(
           () =>
@@ -383,6 +393,7 @@ try {
         await page.evaluate(() => window.__renderAt(100 + window.__morphs.at(-1).duration))
         assert.equal(await page.locator('.font-morph-director-layer').count(), 0)
         const native = inkMass(await page.screenshot({ clip }))
+        assert.ok(native > 0, `Expected visible ${theme} endpoint text`)
         const ratio = generated / native
         assert.ok(
           Math.abs(ratio - 1) < 0.06,
@@ -390,7 +401,7 @@ try {
         )
         await page.evaluate(() => window.__renderAt(10000))
         console.log(
-          `${locale} ${width}px ${direction}: live handoff and gt-rrweb endpoint weight passed (${ratio.toFixed(3)}).`,
+          `${locale} ${width}px ${theme} ${direction}: live handoff and gt-rrweb endpoint weight passed (${ratio.toFixed(3)}).`,
         )
       }
       await page.close()

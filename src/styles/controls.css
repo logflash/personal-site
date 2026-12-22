@@ -191,14 +191,12 @@
 }
 
 .type-specimen-stage {
-  /* Keep text on a composited layer like Glyphflux's overlay. Give the
-     heading an even line box to avoid rounding its baseline differently. */
+  /* Give both fonts the same composited origin as the overlay. */
+  display: flex;
+  height: 24px;
+  align-items: center;
   transform: translateZ(0);
   line-height: 24px;
-}
-
-.type-specimen-stage > span {
-  display: block;
 }
 
 .specimen-sans {
@@ -210,6 +208,7 @@
 
 @media (max-width: 880px) {
   .specimen-sans {
+    line-height: inherit;
     font-size: 13.5px;
   }
 }
