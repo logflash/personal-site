@@ -42,6 +42,8 @@
   "b623585e2aebf033": "2019",
   "00ae4090e06f0803": "A-Star rápido para enjambres simulados",
   "3632b5818f52c979": "Implementé un modelo realista del consumo energético de un cuadricóptero en vuelo y lo utilicé para probar una variante de A* con heurísticas cuidadosamente diseñadas y simulaciones de horizonte limitado para evitar colisiones y ahorrar energía.",
+  "8427b43358bc524a": "Generación de imágenes en Mac",
+  "23dec8702509c376": "Adapté un modelo de texto a imagen de CUDA a Apple Silicon con MPS y MLX. Optimicé la memoria y podé tokens para generar cada imagen en menos de 10 s en un Mac mini M4.",
   "f4459239a19ced40": "Glyphflux",
   "aec3d15b35741105": "Diseñé y publiqué como código abierto una biblioteca ligera que transforma suavemente el mismo texto entre distintas fuentes, permitiendo transiciones de vista más flexibles. Uso glyphflux para animar las transiciones de este sitio web.",
   "69130b0b7f5bf765": "No encontrado",

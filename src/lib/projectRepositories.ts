@@ -1,4 +1,5 @@
 export const PROJECT_REPOSITORIES = [
+  'logflash/hart-mac',
   'logflash/glyphflux',
   'logflash/behavior-cloning-mechinterp',
   'logflash/neu-scene-decoding',

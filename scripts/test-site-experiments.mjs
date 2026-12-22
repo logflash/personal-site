@@ -33,10 +33,10 @@ async function accessible(page, label) {
 async function checkProjectLinks(locale) {
   const page = await browser.newPage({ javaScriptEnabled: false })
   for (const [topic, index, count] of [
-    ['learning', 1, 4],
+    ['learning', 1, 5],
     ['robotics', 2, 5],
-    ['systems', 3, 3],
-    ['unknown', 0, 8],
+    ['systems', 3, 4],
+    ['unknown', 0, 9],
   ]) {
     const response = await page.goto(`${baseUrl}/${locale}/projects?topic=${topic}`)
     assert.equal(response.status(), 200)
@@ -45,6 +45,10 @@ async function checkProjectLinks(locale) {
       'true',
     )
     assert.equal(await page.locator('.project:visible').count(), count)
+    assert.equal(
+      await page.locator('a[href="https://github.com/logflash/hart-mac"]:visible').count(),
+      topic === 'robotics' ? 0 : 1,
+    )
     assert.equal(
       await page.locator('link[rel="canonical"]').getAttribute('href'),
       `https://ianhenriques.com/${locale}/projects`,
@@ -78,7 +82,7 @@ try {
       await page.goto(`${baseUrl}/${locale}/projects`, { waitUntil: 'networkidle' })
       const initialLength = await page.evaluate(() => history.length)
       const filters = page.locator('.project-filters button')
-      for (const [index, count] of [8, 4, 5, 3].entries()) {
+      for (const [index, count] of [9, 5, 5, 4].entries()) {
         await filters.nth(index).click()
         const topic = ['', 'learning', 'robotics', 'systems'][index]
         await page.waitForURL(`${baseUrl}/${locale}/projects${topic ? '?topic=' + topic : ''}`)
@@ -90,12 +94,12 @@ try {
         )
         assert.equal(await page.locator('.project:visible').count(), count)
         assert.equal(await filters.nth(index).getAttribute('aria-pressed'), 'true')
-        assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 8`))
+        assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 9`))
         for (const group of await page.locator('.project-group:visible').all())
           assert.ok(await group.locator('.project:visible').count())
       }
       await page.reload({ waitUntil: 'networkidle' })
-      assert.equal(await page.locator('.project:visible').count(), 3)
+      assert.equal(await page.locator('.project:visible').count(), 4)
       await filters.first().focus()
       await page.keyboard.press('Enter')
       await page.waitForURL(`${baseUrl}/${locale}/projects`)
@@ -104,7 +108,7 @@ try {
           document.querySelector('.project-filters button').getAttribute('aria-pressed') === 'true',
       )
       assert.equal(await page.evaluate(() => history.length), initialLength)
-      assert.equal(await page.locator('.project:visible').count(), 8)
+      assert.equal(await page.locator('.project:visible').count(), 9)
       await accessible(page, `${locale} ${width} projects`)
       if (locale === 'en' && width === 1440)
         await page.screenshot({ path: '.gt-experiment-projects.png', fullPage: true })
@@ -263,7 +267,7 @@ try {
     )
     await page.locator('#playBtn').click()
     await scrub(1)
-    assert.equal(await frame.locator('.project:visible').count(), 3)
+    assert.equal(await frame.locator('.project:visible').count(), 4)
     assert.equal(
       await frame.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
       'true',
