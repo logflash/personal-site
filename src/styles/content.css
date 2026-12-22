@@ -212,6 +212,11 @@
   }
 }
 
+.copyright {
+  display: inline-block;
+  touch-action: manipulation;
+}
+
 .copyright-mobile {
   display: none;
   margin-top: 44px;

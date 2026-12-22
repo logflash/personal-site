@@ -2,6 +2,7 @@ import type { GTReplayerBundle } from 'gt-rrweb/replay'
 import type { DragEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { openShortcut, useTripleTap } from '../hooks/useTripleTap'
 import { profile } from '../data/site'
 import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, localeFromPath } from '../lib/localePath'
@@ -14,20 +15,6 @@ import { LazyReplayOverlay } from './LazyReplayOverlay'
 const HOLD_MS = 1000
 /** Ignore ordinary taps before loading the comparatively heavy recorder runtime. */
 const PREPARE_DELAY_MS = 150
-/** Three quick clicks or taps open the full-resolution portrait. */
-const TAP_INTERVAL_MS = 450
-const TAP_DURATION_MS = 300
-
-function openHeadshot() {
-  // noopener/noreferrer make window.open return null, preventing a focus
-  // request. Detach the blank tab's opener before navigating instead.
-  const tab = window.open('about:blank', '_blank')
-  if (!tab) return
-  tab.opener = null
-  tab.focus()
-  tab.location.replace('/headshot.png')
-}
-
 /**
  * Avatar + name + handle, laid out by the parent container.
  *
@@ -52,8 +39,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactN
   const [replay, setReplay] = useState<GTReplayerBundle | null>(null)
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const prepareTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const pressStartedAt = useRef<number | null>(null)
-  const taps = useRef({ count: 0, lastAt: 0 })
+  const taps = useTripleTap('/headshot.png')
   useEffect(
     () => () => {
       clearTimeout(holdTimer.current)
@@ -71,48 +57,26 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactN
     clearTimeout(holdTimer.current)
     clearTimeout(prepareTimer.current)
     setCharging(false)
-    pressStartedAt.current = null
+    taps.leave()
   }
 
   const beginHold = (event: PointerEvent) => {
-    // Modified clicks open the original portrait without preparing a recording.
-    if (event.button !== 0 || event.ctrlKey || event.metaKey) {
+    if (status !== 'idle' || !taps.begin(event)) {
       cancelHold()
-      taps.current.count = 0
       return
     }
-    if (status !== 'idle') return
-    if (!event.isPrimary) {
-      cancelHold()
-      taps.current.count = 0
-      return
-    }
-    pressStartedAt.current = event.timeStamp
     setCharging(true)
     prepareTimer.current = setTimeout(prepare, PREPARE_DELAY_MS)
     holdTimer.current = setTimeout(() => {
       setCharging(false)
-      pressStartedAt.current = null
-      taps.current.count = 0
+      taps.reset()
       startRecording()
     }, HOLD_MS)
   }
 
   const finishPress = (event: PointerEvent) => {
-    const startedAt = pressStartedAt.current
+    taps.finish(event)
     cancelHold()
-    if (startedAt === null) return
-    if (event.ctrlKey || event.metaKey || event.timeStamp - startedAt > TAP_DURATION_MS) {
-      taps.current.count = 0
-      return
-    }
-    const count =
-      event.timeStamp - taps.current.lastAt <= TAP_INTERVAL_MS ? taps.current.count + 1 : 1
-    taps.current = { count, lastAt: event.timeStamp }
-    if (count === 3) {
-      taps.current.count = 0
-      openHeadshot()
-    }
   }
 
   // Keep avatar gestures separate from the identity's back-to-top behavior.
@@ -125,7 +89,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactN
     suppressAvatarActivation(event)
     cancelHold()
     if (event.button === 0 && (event.ctrlKey || event.metaKey)) {
-      openHeadshot()
+      openShortcut('/headshot.png')
     }
   }
 
@@ -164,7 +128,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactNode) => ReactN
         onPointerLeave={cancelHold}
         onPointerCancel={() => {
           cancelHold()
-          taps.current.count = 0
+          taps.reset()
         }}
         onContextMenu={suppressAvatarActivation}
         onClickCapture={onAvatarClick}

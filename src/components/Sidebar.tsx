@@ -1,4 +1,4 @@
-import { profile } from '../data/site'
+import { Copyright } from './Copyright'
 import { Identity } from './Identity'
 import { LocaleSwitcher } from './LocaleSwitcher'
 import { NavLinks } from './NavLinks'
@@ -24,9 +24,7 @@ export function Sidebar({ onToggleTheme, suppressLocaleInteraction }: SidebarPro
       </nav>
       <div className="side-spacer" />
       <div className="side-footer">
-        <span>
-          © {profile.copyrightYear} {profile.name}
-        </span>
+        <Copyright />
         <span className="footer-controls">
           <LocaleSwitcher suppressInteraction={suppressLocaleInteraction} />
           <ThemeToggle onToggle={onToggleTheme} />

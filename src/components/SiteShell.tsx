@@ -4,7 +4,7 @@ import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import { useTheme } from '../hooks/useTheme'
 import { MobileTopBar } from './MobileTopBar'
 import { Sidebar } from './Sidebar'
-import { profile } from '../data/site'
+import { Copyright } from './Copyright'
 import { SitePageContext } from './SitePageContext'
 import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
@@ -58,7 +58,7 @@ export function SiteShell({
           <main ref={mainRef} id="main-content" tabIndex={-1} className={mainClassName}>
             {children}
             <footer className="copyright-mobile">
-              © {profile.copyrightYear} {profile.name}
+              <Copyright />
             </footer>
           </main>
         </div>

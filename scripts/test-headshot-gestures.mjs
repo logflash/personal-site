@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
-import { chromium, webkit } from 'playwright-core'
+import { chromium, firefox, webkit } from 'playwright-core'
 
 const base = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:4178'
 for (const [name, engine, options] of [
   ['Edge', chromium, { channel: 'msedge' }],
   ['Chrome', chromium, { channel: 'chrome' }],
+  ['Firefox', firefox, {}],
   ['WebKit', webkit, {}],
 ].filter(([name]) => !process.env.TEST_BROWSER || process.env.TEST_BROWSER === name)) {
   const browser = await engine.launch({ ...options, headless: true })
@@ -23,16 +24,19 @@ for (const [name, engine, options] of [
           body: 'Headshot destination',
         }),
       )
+      await context.route('**/repo', (route) =>
+        route.fulfill({ contentType: 'text/plain', body: 'Repository destination' }),
+      )
       const page = await context.newPage()
       await page.addInitScript(() => {
-        window.headshotFocusRequests = 0
+        window.shortcutFocusRequests = 0
         const open = window.open.bind(window)
         window.open = (...args) => {
           const tab = open(...args)
           if (tab) {
             const focus = tab.focus.bind(tab)
             tab.focus = () => {
-              window.headshotFocusRequests++
+              window.shortcutFocusRequests++
               focus()
             }
           }
@@ -46,22 +50,24 @@ for (const [name, engine, options] of [
         if (/\/RecordingRuntime[.-]/.test(request.url())) recorderRequests.push(request.url())
       })
       const avatar = () => page.locator('.avatar-hold:visible')
-      const open = async (action) => {
-        const focusRequests = await page.evaluate(() => window.headshotFocusRequests)
+      const open = async (action, path = '/headshot.png') => {
+        const focusRequests = await page.evaluate(() => window.shortcutFocusRequests)
         const popupPromise = context.waitForEvent('page')
         await action()
         const popup = await popupPromise
-        await popup.waitForURL(`${base}/headshot.png`)
+        await popup.waitForURL(base + path)
         await popup.waitForLoadState('domcontentloaded')
         assert.equal(await popup.evaluate(() => window.opener), null)
         assert.equal(
-          await page.evaluate(() => window.headshotFocusRequests),
+          await page.evaluate(() => window.shortcutFocusRequests),
           focusRequests + 1,
-          'each photo gesture must request foreground focus',
+          'each shortcut must request foreground focus',
         )
         await popup.close()
         assert.equal(context.pages().length, 1)
       }
+      const copyright = page.locator('.copyright:visible')
+      const press = () => (touch ? copyright.tap() : copyright.click())
       for (const locale of ['en', 'es', 'ja']) {
         await page.goto(`${base}/${locale}`, { waitUntil: 'networkidle' })
         if (touch) {
@@ -89,6 +95,14 @@ for (const [name, engine, options] of [
             await open(() => avatar().click({ modifiers: [modifier] }))
           }
         }
+        await press()
+        await press()
+        assert.equal(context.pages().length, 1, 'two copyright presses do nothing')
+        await page.waitForTimeout(500)
+        await press()
+        await press()
+        assert.equal(context.pages().length, 1, 'a pause resets copyright presses')
+        await open(press, '/repo')
         assert.equal(page.url(), `${base}/${locale}`, 'original tab stays on the site')
       }
       assert.deepEqual(recorderRequests, [], 'photo gestures must not load the recorder')
@@ -100,7 +114,7 @@ for (const [name, engine, options] of [
       }
 
       // A real held gesture still starts gt-rrweb. Synthetic pointer events
-      // let the same hold test run in all three browser engines.
+      // let the same hold test run in all browser engines.
       await page.goto(`${base}/en`, { waitUntil: 'networkidle' })
       const pointer = {
         pointerId: 1,
@@ -116,11 +130,22 @@ for (const [name, engine, options] of [
         .getByRole('button', { name: 'Stop recording', exact: true })
         .waitFor({ state: 'visible', timeout: 30_000 })
       assert.equal(context.pages().length, 1, 'holding must not open the photo')
+      await press()
+      await press()
+      await press()
+      assert.equal(context.pages().length, 1, 'recording suppresses the repository shortcut')
+      await page.getByRole('button', { name: 'Stop recording', exact: true }).click()
+      await page.locator('.replay-overlay').waitFor()
+      for (let i = 0; i < 3; i++) {
+        await copyright.dispatchEvent('pointerdown', pointer)
+        await copyright.dispatchEvent('pointerup', { ...pointer, buttons: 0 })
+      }
+      assert.equal(context.pages().length, 1, 'replay suppresses the repository shortcut')
       assert.deepEqual(errors, [])
       console.log(
         name,
         touch ? 'touch' : 'desktop + compact desktop',
-        'photo gestures and recording hold passed',
+        'photo and repository shortcuts and recording hold passed',
       )
       await context.close()
     }
