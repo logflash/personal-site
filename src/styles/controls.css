@@ -191,22 +191,27 @@
 }
 
 .type-specimen-stage {
-  --font-morph-sans-weight: 400;
-  --font-morph-serif-weight: 600;
-  --font-morph-serif-optical-size: 23;
+  /* Keep text on a composited layer like Glyphflux's overlay. Give the
+     heading an even line box to avoid rounding its baseline differently. */
+  transform: translateZ(0);
+  line-height: 24px;
+}
+
+.type-specimen-stage > span {
   display: block;
-  font-size: 18px;
-  line-height: 1;
 }
 
 .specimen-sans {
+  line-height: 1.4;
   font-family: var(--font-sans);
-  font-weight: 400;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.specimen-serif {
-  font-family: var(--font-serif);
-  font-weight: 600;
+@media (max-width: 880px) {
+  .specimen-sans {
+    font-size: 13.5px;
+  }
 }
 
 .type-specimen-caption {

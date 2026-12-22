@@ -51,7 +51,7 @@ export function useHistoryFontMorph() {
 
 function useResolvedFontMorphNavigation(resolveKey: KeyResolver, remember?: () => void) {
   const onClick = useCallback(
-    (event: MouseEvent<HTMLAnchorElement>) => {
+    (event: MouseEvent<HTMLElement & { target?: string }>) => {
       if (
         event.defaultPrevented ||
         event.button !== 0 ||

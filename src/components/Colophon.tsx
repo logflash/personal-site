@@ -1,7 +1,6 @@
-import { useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useEffect, useState } from 'react'
 import { msg } from 'gt-react'
-import { beginFontMorph, prepareFontMorph } from '../lib/fontMorph'
+import { useFontMorphNavigation } from '../hooks/useFontMorphNavigation'
 import { useLocale, useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 import { SUPPORTED_LOCALES } from '../lib/localePath'
@@ -26,39 +25,31 @@ function Copy({ text }: { text: string }) {
 function TypeSpecimen() {
   const gt = useTranslate()
   const [serif, setSerif] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const change = async () => {
-    if (busy) return
-    // Reduced motion needs only the native endpoint, so it must not wait for
-    // an unused animation pair to be fetched or decoded on the first tap.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setSerif((value) => !value)
-      return
-    }
-    setBusy(true)
-    try {
-      await prepareFontMorph('colophon-specimen')
-    } catch {
-      // Exact DOM text remains usable when preparation is unavailable.
-    }
-    beginFontMorph('colophon-specimen')
-    flushSync(() => setSerif((value) => !value))
-    setBusy(false)
-  }
+  const [fontsReady, setFontsReady] = useState(false)
+  useEffect(() => {
+    // The page already requests both faces. Avoid measuring a fallback on a cold first tap.
+    void document.fonts.ready.then(() => setFontsReady(true))
+  }, [])
+  const { onClick, onPointerDown, onPointerEnter } = useFontMorphNavigation('colophon-specimen')
   return (
     <button
       type="button"
       className="type-specimen"
+      disabled={!fontsReady}
       title={gt('Change typeface')}
-      onClick={() => void change()}
-      disabled={busy}
+      onPointerDown={onPointerDown}
+      onPointerEnter={onPointerEnter}
+      onClick={(event) => {
+        onClick(event)
+        setSerif((value) => !value)
+      }}
     >
       <span className="type-specimen-stage">
         <span
           key={String(serif)}
           data-font-morph="colophon-specimen"
           data-_gt-hash={translationHash('Projects')}
-          className={serif ? 'specimen-serif' : 'specimen-sans'}
+          className={serif ? 'specimen-serif transition-page-title' : 'specimen-sans'}
         >
           {gt('Projects')}
         </span>

@@ -302,7 +302,21 @@ try {
         hasTouch: width < 600,
       })
       await assertNotFoundMorph(page, locale, width)
+      const measure = async (selector) =>
+        page.locator(selector).evaluate(async (element) => {
+          await document.fonts.ready
+          const style = getComputedStyle(element)
+          return {
+            family: style.fontFamily,
+            size: style.fontSize,
+            weight: style.fontWeight,
+            width: element.getBoundingClientRect().width,
+          }
+        })
+      await page.goto(`${baseUrl}/${locale}/projects`, { waitUntil: 'networkidle' })
+      const serif = await measure('h1.transition-page-title')
       await page.goto(`${baseUrl}/${locale}`, { waitUntil: 'networkidle' })
+      const sans = await measure('.quick-links [data-font-morph="projects-title"]')
       await page.locator('.colophon > summary').click()
       await page.locator('.type-specimen').scrollIntoViewIfNeeded()
       await page.evaluate(() => {
@@ -325,12 +339,15 @@ try {
         )
         const payload = await page.evaluate(() => window.__morphs.at(-1))
         assert.equal(payload.target.style.fontRole, direction)
-        assert.equal(payload.target.style.fontWeight, direction === 'sans' ? '400' : '600')
+        assert.equal(payload.target.style.fontWeight, direction === 'sans' ? '500' : '600')
         assert.equal(
           await page.evaluate(() => window.__cloneFlash),
           false,
           'live endpoint flashes a transformed clone',
         )
+        const expected = direction === 'sans' ? sans : serif
+        assert.deepEqual(await measure('.type-specimen-stage > span'), expected)
+        assert.ok(Math.abs(payload.target.rect.width * width - expected.width) < 0.1)
         const box = await page.locator('.type-specimen-stage').boundingBox()
         const clip = {
           x: Math.floor(box.x),
@@ -368,7 +385,7 @@ try {
         const native = inkMass(await page.screenshot({ clip }))
         const ratio = generated / native
         assert.ok(
-          Math.abs(ratio - 1) < 0.15,
+          Math.abs(ratio - 1) < 0.06,
           `${locale} ${width} ${direction}: endpoint ink weight ratio ${ratio}`,
         )
         await page.evaluate(() => window.__renderAt(10000))
