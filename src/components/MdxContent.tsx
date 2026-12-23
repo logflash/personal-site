@@ -871,8 +871,7 @@ function Project({
   const projectStars = useContext(ProjectStarsContext)
   const locale = useLocale()
   const host = new URL(website ?? url).hostname
-  const isGlyphflux = host === 'glyphflux.com'
-  const destination = isGlyphflux ? `${website}/${locale}` : (website ?? url)
+  const destination = host === 'glyphflux.com' ? `${website}/${locale}` : (website ?? url)
   const destinationLabel = host === 'github.com' ? invariant.github : (host as InvariantText)
   const opensNewTab = !website
   const repositoryKey = githubRepositoryKey(url)
@@ -889,7 +888,7 @@ function Project({
       data-reading-anchor={`project:${url}`}
       href={destination}
       onClick={
-        isGlyphflux
+        website
           ? (event) => {
               event.currentTarget.hash = `theme=${document.documentElement.dataset.theme}`
             }
