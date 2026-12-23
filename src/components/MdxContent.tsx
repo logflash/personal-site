@@ -156,10 +156,25 @@ function MdxHeading({ children }: ComponentPropsWithoutRef<'h2'>) {
   )
 }
 
+function ContextText({ text, context }: { text: string; context: string }) {
+  const gt = useTranslate()
+  const source = { text, context } as SourceText
+  return <span data-_gt-hash={translationHash(source)}>{gt(source)}</span>
+}
+
 function MdxParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
   const section = useContext(SectionContext)
   const gt = useTranslate()
   if (!section) throw new Error('MDX paragraphs must be inside MdxSection')
+  if (
+    Children.toArray(children).some((child) => isValidElement(child) && child.type === ContextText)
+  ) {
+    return (
+      <p className={section.id === 'home' ? 'intro' : 'body-text'}>
+        {translatedInline(children, gt)}
+      </p>
+    )
+  }
   const source = text(children, 'MDX paragraphs')
 
   return (
@@ -596,7 +611,7 @@ function ResumeEntry({
 
 type ResumeSkillProps = (
   | { label: InvariantText; language: true }
-  | { label: SourceText; language?: false }
+  | { label: SourceText & string; language?: false }
 ) & {
   // Consumed by the PDF parser; deliberately omitted from the website DOM.
   pdfDetail?: string
@@ -960,6 +975,7 @@ function ContactRow({
 }
 
 export const sharedMdxComponents = {
+  ContextText,
   NameIntroduction,
   h2: MdxHeading,
   p: MdxParagraph,

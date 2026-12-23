@@ -17,7 +17,9 @@ export function rootCatalog(matches: readonly { loaderData?: unknown }[]): Catal
 
 function localized(catalog: Catalog, source: SourceText) {
   const value = pageTranslation(catalog, translationHash(source))
-  return (typeof value === 'string' ? value : source) as LocalizedText
+  return (
+    typeof value === 'string' ? value : typeof source === 'string' ? source : source.text
+  ) as LocalizedText
 }
 
 export function pageTitle(catalog: Catalog, page: 'resume' | 'projects' | 'publications') {

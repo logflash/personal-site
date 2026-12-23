@@ -33,7 +33,7 @@ test('diff snapshots preserve source identities and original locations', () => {
   assert.ok(contexts[home].some((c) => c.file.endsWith('labels.ts')))
   assert.ok(contexts[home].some((c) => c.attribute === 'returnLabel'))
 })
-test('a translation patch updates a copy of the site and leaves unrelated messages intact', (t) => {
+function translationFixture(t) {
   const dir = mkdtempSync(join(root, '.text-check-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   for (const file of [
@@ -46,6 +46,11 @@ test('a translation patch updates a copy of the site and leaves unrelated messag
     'resume/i18n.js',
     'src/content',
     'src/data/site.ts',
+    'src/lib/messageKey.ts',
+    'src/lib/i18n.tsx',
+    'src/lib/translationHash.ts',
+    'src/lib/localePath.ts',
+    'src/loadTranslations.ts',
     'src/_gt',
   ])
     cpSync(join(root, file), join(dir, file), { recursive: true })
@@ -73,6 +78,75 @@ test('a translation patch updates a copy of the site and leaves unrelated messag
   const labels = join(dir, 'src/content/ui/labels.ts')
   const read = (file) => readFileSync(join(dir, file), 'utf8')
   const catalogs = () => ['en', 'es', 'ja'].map((l) => read('src/_gt/' + l + '.json'))
+  return { dir, labels, read, sync, diff, catalogs }
+}
+
+test('different meanings of one label survive extraction, patching and rendering', async (t) => {
+  const { dir, labels, read, sync, diff } = translationFixture(t)
+  const { msg } = await import('gt-i18n')
+  const original = readFileSync(labels, 'utf8')
+  writeFileSync(
+    labels,
+    original.replace('recording: {', "recording: { action: 'Record', entry: 'Record',"),
+  )
+  const shared = JSON.parse(diff('--ambiguities', '--json')).find((c) => c.source === 'Record')
+  assert.deepEqual(shared.roles.sort(), ['recording.action', 'recording.entry'])
+  writeFileSync(
+    labels,
+    original.replace(
+      'recording: {',
+      "recording: { action: {text:'Record',context:'verb'}, entry:{text:'Record',context:'noun'},",
+    ),
+  )
+  writeFileSync(
+    join(dir, 'src/content/mdx/Example.mdx'),
+    '<ContextText text="Record" context="noun" />',
+  )
+  const verb = msg({ context: 'verb' })`Record`.$_hash
+  const noun = msg({ context: 'noun' })`Record`.$_hash
+  const snapshot = JSON.parse(sync('--snapshot'))
+  assert.ok(snapshot.contexts[noun].some((c) => c.file.endsWith('Example.mdx')))
+  diff('--patch', 'edit.json')
+  const patch = JSON.parse(read('edit.json'))
+  assert.deepEqual(Object.keys(patch.translations).sort(), [verb, noun].sort())
+  patch.translations[verb] = { es: 'Grabar', ja: '記録する' }
+  patch.translations[noun] = { es: 'Registro', ja: '記録' }
+  writeFileSync(join(dir, 'edit.json'), JSON.stringify(patch))
+  sync('--apply', 'edit.json')
+  sync('--check')
+  const { createServer } = await import('vite')
+  const { createElement: h } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const server = await createServer({
+    root: dir,
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    appType: 'custom',
+  })
+  t.after(() => server.close())
+  const { TranslationProvider, useTranslate } = await server.ssrLoadModule('/src/lib/i18n.tsx')
+  const { loadPageTranslations } = await server.ssrLoadModule('/src/loadTranslations.ts')
+  const { default: ui } = await server.ssrLoadModule('/src/content/ui/labels.ts')
+  function Labels() {
+    const gt = useTranslate()
+    return [gt(ui.recording.action), gt(ui.recording.entry)].join('/')
+  }
+  for (const [locale, expected] of Object.entries({
+    en: 'Record/Record',
+    es: 'Grabar/Registro',
+    ja: '記録する/記録',
+  })) {
+    const translations = await loadPageTranslations(locale)
+    assert.equal(
+      renderToStaticMarkup(h(TranslationProvider, { locale, translations }, h(Labels))),
+      expected,
+    )
+  }
+})
+
+test('a translation patch updates a copy of the site and leaves unrelated messages intact', (t) => {
+  const { dir, labels, read, sync, diff, catalogs } = translationFixture(t)
   const before = catalogs()
   writeFileSync(
     labels,
@@ -81,7 +155,10 @@ test('a translation patch updates a copy of the site and leaves unrelated messag
       "start: 'Start recording this page'",
     ),
   )
-  diff('--patch', 'edit.json')
+  const review = diff('--patch', 'edit.json')
+  assert.match(review, /^modified /m)
+  assert.match(review, /term "recording"/)
+  assert.doesNotMatch(review, /^removed /m)
   const patch = JSON.parse(read('edit.json'))
   const keys = Object.keys(patch.translations)
   assert.equal(keys.length, 1)

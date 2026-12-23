@@ -1,8 +1,10 @@
 import { readdirSync } from 'node:fs'
 import { defineConfig } from './repos/mojilint/src/index'
 import gt from './repos/mojilint/plugins/gt/src/index'
+import glossary from './src/content/ui/glossary'
 
 export default defineConfig({
+  review: { memory: true, glossary },
   attributes: ['frameTitle'],
   plugins: [
     gt({ content: ['src/content'], restrictImports: true, allowedImports: ['gt-i18n/internal'] }),

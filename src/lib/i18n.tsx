@@ -37,7 +37,13 @@ export function useTranslate() {
   return useCallback(
     (source: SourceText) => {
       const translated = pageTranslation(translations, translationHash(source))
-      return (typeof translated === 'string' ? translated : source) as LocalizedText
+      return (
+        typeof translated === 'string'
+          ? translated
+          : typeof source === 'string'
+            ? source
+            : source.text
+      ) as LocalizedText
     },
     [translations],
   )

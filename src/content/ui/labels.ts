@@ -1,4 +1,4 @@
-import type { SourceText } from '../../lib/displayText'
+import type { ContextualMessage, SourceText } from '../../lib/displayText'
 
 const messages = {
   navigation: {
@@ -76,5 +76,8 @@ const messages = {
 }
 
 // The sync script registers every leaf in the translation catalog.
-type Sources<T> = T extends string ? SourceText : { readonly [K in keyof T]: Sources<T[K]> }
+// Use { text: 'Record', context: 'verb' } only when a separate GT identity is needed.
+type Sources<T> = T extends string | ContextualMessage
+  ? SourceText
+  : { readonly [K in keyof T]: Sources<T[K]> }
 export default messages as unknown as Sources<typeof messages>

@@ -39,7 +39,7 @@ export function mdxUsages(tree, path, source, translatedAttribute) {
       .map((key) => attrs.find((a) => a.name === key)?.value)
       .find(Boolean)
     if (node.name) entries = group()
-    function add(message, where, attribute) {
+    function add(message, where, attribute, identity) {
       if (!message?.trim()) return
       const label = title && title !== message ? title : heading
       entries.push({
@@ -48,8 +48,14 @@ export function mdxUsages(tree, path, source, translatedAttribute) {
         line: where.position?.start.line,
         component,
         attribute,
+        role: [component, attribute ?? node.type].filter(Boolean).join('.'),
+        identity,
         heading: label !== message ? label : undefined,
       })
+    }
+    if (node.name === 'ContextText') {
+      const text = attrs.find((a) => a.name === 'text')
+      add(text.value, text, 'text', attrs.find((a) => a.name === 'context').value)
     }
     for (const attr of attrs)
       if (translatedAttribute(component, attr.name)) add(attr.value, attr, attr.name)
@@ -81,7 +87,7 @@ async function uiSource(name) {
   return { file, ast, line, lines: source.split(/\r?\n/) }
 }
 
-async function labelUsages() {
+async function labelUsages(ui) {
   const { file, ast, line, lines } = await uiSource('labels')
   const entries = []
   function visit(node) {
@@ -92,14 +98,20 @@ async function labelUsages() {
         const value = prop.initializer
         const values = ts.isArrayLiteralExpression(value) ? value.elements : [value]
         for (const [index, item] of values.entries()) {
-          if (!ts.isStringLiteralLike(item)) continue
+          const component = node.name.getText(ast)
+          const name = prop.name.text ?? prop.name.getText(ast)
+          const raw = ui[component]?.[name]
+          const message = Array.isArray(raw) ? raw[index] : raw
+          if (!message) continue
           const note = ts.getJSDocTags(prop).find((tag) => tag.tagName.text === 'context')?.comment
           group.push({
-            message: item.text,
+            message: typeof message === 'string' ? message : message.text,
+            identity: message.context,
+            role: component + '.' + name,
             file,
             line: line(item),
-            component: node.name.getText(ast),
-            attribute: prop.name.getText(ast) + (values.length > 1 ? '[' + index + ']' : ''),
+            component,
+            attribute: name + (values.length > 1 ? '[' + index + ']' : ''),
             meaning: typeof note === 'string' ? note : undefined,
           })
         }
@@ -146,7 +158,7 @@ function labelReferences(ui) {
         checker.getSymbolAtLocation(node.expression.expression) === symbol
       ) {
         const message = ui[node.expression.name.text]?.[node.name.text]
-        if (typeof message !== 'string') return
+        if (typeof message !== 'string' && !message?.context) return
         if (
           ts.isCallExpression(node.parent) &&
           node.parent.expression.getText(ast) === 'translationHash'
@@ -164,7 +176,8 @@ function labelReferences(ui) {
         entries.push({
           file,
           line,
-          message,
+          message: typeof message === 'string' ? message : message.text,
+          identity: message.context,
           component: tags.reverse().join(' > ') || undefined,
           attribute: attr?.name.getText(ast),
           snippet: lines[line - 1].trim().slice(0, 180),
@@ -177,14 +190,16 @@ function labelReferences(ui) {
   return entries
 }
 
-export async function indexContexts(usages, hashes, daily, summary, ui) {
+export async function indexContexts(usages, hashes, daily, summary, ui, messageKey) {
   const result = Object.create(null)
   for (const { message, ...usage } of [
     ...usages,
-    ...(await labelUsages()),
+    ...(await labelUsages(ui)),
     ...labelReferences(ui),
   ]) {
-    const hash = hashes[message] ?? hashes[message.replace(/\s+/g, ' ')]
+    const hash = usage.identity
+      ? hashes[messageKey({ text: message, context: usage.identity })]
+      : (hashes[message] ?? hashes[message.replace(/\s+/g, ' ')])
     if (typeof hash === 'string') (result[hash] ??= []).push(usage)
   }
   for (const [name, hash] of [

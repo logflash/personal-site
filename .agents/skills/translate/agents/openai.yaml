@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Translate personal site'
+  short_description: 'Review and translate changed Spanish and Japanese copy'
+  default_prompt: "Use $translate to update this site's Spanish and Japanese translations."
