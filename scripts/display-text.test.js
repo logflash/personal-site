@@ -2,7 +2,15 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
-import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+  readFileSync,
+} from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import config from '../mojilint.config.ts'
@@ -25,6 +33,84 @@ test('diff snapshots preserve source identities and original locations', () => {
   assert.ok(contexts[home].some((c) => c.file.endsWith('labels.ts')))
   assert.ok(contexts[home].some((c) => c.attribute === 'returnLabel'))
 })
+test('a translation patch updates a copy of the site and leaves unrelated messages intact', (t) => {
+  const dir = mkdtempSync(join(root, '.text-check-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  for (const file of [
+    'package.json',
+    'mojilint.config.ts',
+    'gt.config.json',
+    'scripts/sync-mdx-messages.js',
+    'scripts/translation-context.js',
+    'resume/content.js',
+    'resume/i18n.js',
+    'src/content',
+    'src/data/site.ts',
+    'src/_gt',
+  ])
+    cpSync(join(root, file), join(dir, file), { recursive: true })
+  mkdirSync(join(dir, 'repos'))
+  symlinkSync(join(root, 'repos/mojilint'), join(dir, 'repos/mojilint'), 'junction')
+  const node = (args, input) =>
+    execFileSync(process.execPath, args, { cwd: dir, input, encoding: 'utf8' })
+  const sync = (...args) => node(['scripts/sync-mdx-messages.js', ...args])
+  const diff = (...args) =>
+    node(
+      [
+        '--import',
+        'tsx',
+        'repos/mojilint/src/cli.ts',
+        'diff',
+        'mojilint.config.ts',
+        '--snapshot',
+        '-',
+        '--base',
+        'src/_gt/en.json',
+        ...args,
+      ],
+      sync('--snapshot'),
+    )
+  const labels = join(dir, 'src/content/ui/labels.ts')
+  const read = (file) => readFileSync(join(dir, file), 'utf8')
+  const catalogs = () => ['en', 'es', 'ja'].map((l) => read('src/_gt/' + l + '.json'))
+  const before = catalogs()
+  writeFileSync(
+    labels,
+    readFileSync(labels, 'utf8').replace(
+      "start: 'Start recording'",
+      "start: 'Start recording this page'",
+    ),
+  )
+  diff('--patch', 'edit.json')
+  const patch = JSON.parse(read('edit.json'))
+  const keys = Object.keys(patch.translations)
+  assert.equal(keys.length, 1)
+  assert.equal(patch.remove.length, 1)
+  const [key] = keys
+  assert.deepEqual(patch.translations[key], { es: '', ja: '' })
+  patch.translations[key] = {
+    es: 'Iniciar la grabación de esta página',
+    ja: 'このページの操作の記録を開始',
+  }
+  writeFileSync(join(dir, 'edit.json'), JSON.stringify(patch))
+  sync('--apply', 'edit.json', '--dry-run')
+  assert.deepEqual(catalogs(), before)
+  sync('--apply', 'edit.json')
+  sync('--check')
+  assert.deepEqual(JSON.parse(diff('--json')), [])
+  const after = catalogs()
+  for (const [index, value] of [
+    'Start recording this page',
+    patch.translations[key].es,
+    patch.translations[key].ja,
+  ].entries()) {
+    const expected = JSON.parse(before[index])
+    delete expected[patch.remove[0]]
+    expected[key] = value
+    assert.deepEqual(JSON.parse(after[index]), expected)
+  }
+})
+
 test('site text can only reach rendering through approved sources', (t) => {
   const dir = mkdtempSync(join(root, '.text-check-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))

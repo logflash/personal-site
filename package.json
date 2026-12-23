@@ -10,6 +10,7 @@
     "fonts:check": "node scripts/check-japanese-font-coverage.mjs",
     "i18n:check": "node scripts/sync-mdx-messages.js --check && tsx repos/mojilint/src/cli.ts check mojilint.config.ts && gt validate",
     "i18n:diff": "node scripts/sync-mdx-messages.js --snapshot | tsx repos/mojilint/src/cli.ts diff mojilint.config.ts --snapshot - --base src/_gt/en.json",
+    "i18n:apply": "node scripts/sync-mdx-messages.js --apply",
     "sync:mdx": "node scripts/sync-mdx-messages.js",
     "resume:build": "node resume/build.js",
     "resume:check": "node resume/check.js",
