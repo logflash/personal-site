@@ -28,15 +28,19 @@ export default async function loadTranslations(locale: string) {
 // and recording/replay, which look up messages by their original GT hashes.
 const pageHashes = [...Object.values(translationHashes), contributionSummaryHash]
 const position = new Map(pageHashes.map((hash, index) => [hash, index]))
-export type PageCatalog = Translation[]
+export type PageCatalog = Translation[] | Record<string, Translation>
 
 export async function loadPageTranslations(locale: string): Promise<PageCatalog> {
   if (locale === DEFAULT_LOCALE) return []
   const catalog = await loadTranslations(locale)
+  // A hot update can replace the index while a route still holds its old data.
+  // Keep keys in development so inserting a message never shifts other translations.
+  if (import.meta.env.DEV) return catalog
   return pageHashes.map((hash) => catalog[hash])
 }
 
 export function pageTranslation(catalog: PageCatalog, hash: string) {
+  if (!Array.isArray(catalog)) return catalog[hash]
   if (!catalog.length) return undefined
   const index = position.get(hash)
   return index === undefined ? undefined : catalog[index]

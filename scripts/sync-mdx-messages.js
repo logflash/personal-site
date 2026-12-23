@@ -14,7 +14,10 @@ import { resumeMessages } from '../resume/i18n.js'
 const { collectMdx } = await tsImport('../repos/mojilint/src/mdx.ts', import.meta.url)
 const { daily } = await tsImport('../src/content/ui/calendar.ts', import.meta.url)
 const { navItems } = await tsImport('../src/data/site.ts', import.meta.url)
-const { messageKey } = await tsImport('../src/lib/messageKey.ts', import.meta.url)
+const { messageKey, sourceMessageHash } = await tsImport(
+  '../src/lib/messageKey.ts',
+  import.meta.url,
+)
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
 const CONTENT_DIR = join(ROOT, 'src', 'content')
 const MDX_DIR = join(CONTENT_DIR, 'mdx')
@@ -207,10 +210,7 @@ for (const message of [...messages, ...contextual.values()]) {
   if (typeof message === 'string' && message.startsWith('\0'))
     throw new Error('Reserved message prefix')
   const text = typeof message === 'string' ? message : message.text
-  const hash = hashContent(text, {
-    $format: 'MESSAGE_TREE',
-    ...(typeof message === 'string' ? {} : { $context: message.context }),
-  })
+  const hash = sourceMessageHash(message)
   if (keys.has(hash)) throw new Error('Conflicting GT message identities for ' + text)
   keys.set(hash, { text, key: messageKey(message) })
 }

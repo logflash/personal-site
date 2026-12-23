@@ -30,7 +30,7 @@ import { SectionHeading } from './SectionHeading'
 import { ProjectStarsContext } from './ProjectStarsContext'
 import { CollapseLabel, DisclosureCloseButton, DisclosureLabel } from './DisclosureLabel'
 import { TransitionPageHeading, UndoIcon } from './TransitionPageHeading'
-import { ProjectExplorer, ProjectGroup } from './ProjectExplorer'
+import { ProjectExplorer, ProjectGroup, type ProjectTopic } from './ProjectExplorer'
 import { PublicationTools } from './PublicationTools'
 import { PublicationAuthors } from './PublicationAuthors'
 import { NamePronunciation } from './NamePronunciation'
@@ -851,6 +851,7 @@ function ResumeSkillCard({
 }
 
 function Project({
+  topic,
   translatedName,
   description,
   url,
@@ -864,7 +865,7 @@ function Project({
   website?: string
   languages: string
   color: string
-  topics?: string
+  topic: ProjectTopic
 }) {
   const gt = useTranslate()
   const projectStars = useContext(ProjectStarsContext)
@@ -884,6 +885,7 @@ function Project({
   return (
     <a
       className="row-link project"
+      data-project-topic={topic}
       data-reading-anchor={`project:${url}`}
       href={destination}
       onClick={

@@ -4,12 +4,39 @@ import mdx from '@mdx-js/rollup'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, normalizePath, type Plugin } from 'vite'
+
+// Applying one patch updates several locale files and the shared hash index.
+// Refresh loader data and the React translation provider together.
+function catalogReload(): Plugin {
+  let pending: ReturnType<typeof setTimeout> | undefined
+  return {
+    name: 'catalog-reload',
+    apply: 'serve',
+    hotUpdate({ file, server }) {
+      if (this.environment.name !== 'client') return
+      const path = normalizePath(file)
+      const root = server.config.root
+      if (
+        path !== `${root}/src/generated/translationHashes.ts` &&
+        !(path.startsWith(`${root}/src/_gt/`) && path.endsWith('.json'))
+      )
+        return
+      clearTimeout(pending)
+      pending = setTimeout(() => this.environment.hot.send({ type: 'full-reload' }), 100)
+      return []
+    },
+    closeBundle() {
+      clearTimeout(pending)
+    },
+  }
+}
 
 export default defineConfig({
   // MDX stays a build-time concern: its output passes through the same React
   // and TanStack Start SSR pipeline as the handwritten TSX components.
   plugins: [
+    catalogReload(),
     {
       name: 'local-static-routes',
       configureServer(server) {

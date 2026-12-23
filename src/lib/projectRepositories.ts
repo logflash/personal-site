@@ -1,6 +1,9 @@
 export const PROJECT_REPOSITORIES = [
+  'logflash/mojilint',
   'logflash/hart-mac',
+  'logflash/slideshows',
   'logflash/glyphflux',
+  'logflash/gt-rrweb',
   'logflash/behavior-cloning-mechinterp',
   'logflash/neu-scene-decoding',
   'logflash/timeskip-diffuser',

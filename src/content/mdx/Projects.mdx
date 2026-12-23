@@ -12,7 +12,15 @@
 <ProjectExplorer>
 <ProjectGroup year="2026">
   <Project
-    topics="learning systems"
+    topic="tooling"
+    translatedName="Mojilint"
+    description="Built a linter that traces text in TypeScript and JSX to catch untranslated strings. I use Mojilint to keep this site’s Spanish and Japanese translations up to date."
+    languages="TypeScript"
+    color="#3178c6"
+    url="https://github.com/logflash/mojilint"
+  />
+  <Project
+    topic="ml-robotics"
     translatedName="Image Generation on Mac"
     description="Ported a CUDA text-to-image model to Apple Silicon using MPS and MLX. Used memory optimizations and token pruning to cut per-image generation time to under 10s on an M4 Mac mini."
     languages="Python"
@@ -20,16 +28,32 @@
     url="https://github.com/logflash/hart-mac"
   />
   <Project
-    topics="systems"
+    topic="tooling"
+    translatedName="Slidev Toolkit"
+    description="Built a Vue component library for Slidev with reusable diagrams and reversible animations to maintain a consistent visual style across my research presentations."
+    languages="Vue · JavaScript · CSS"
+    color="#41b883"
+    url="https://github.com/logflash/slideshows"
+  />
+  <Project
+    topic="tooling"
     translatedName="Glyphflux"
-    description="Designed and open-sourced a lightweight library that smoothly morphs the same text between different fonts, allowing for more flexible view transitions. I use glyphflux to animate transitions in this website."
+    description="Designed a lightweight library that smoothly morphs the same text between different fonts, allowing for more flexible view transitions. I use Glyphflux to animate transitions in this website."
     languages="TypeScript · JavaScript · CSS"
     color="#3178c6"
     url="https://github.com/logflash/glyphflux"
     website="https://glyphflux.com"
   />
   <Project
-    topics="learning robotics"
+    topic="tooling"
+    translatedName="gt-rrweb"
+    description="Created gt-rrweb at General Translation to automatically internationalize product demos. This site uses my fork, which adds Glyphflux support and keeps clicks on target as layouts shift."
+    languages="TypeScript"
+    color="#3178c6"
+    url="https://github.com/logflash/gt-rrweb"
+  />
+  <Project
+    topic="ml-robotics"
     translatedName="Behavior Cloning Interpretability"
     description="Trained and probed end-to-end ViT policies for robot navigation, to understand which transformer blocks were responsible for predicting and determining actions."
     languages="Python"
@@ -37,7 +61,7 @@
     url="https://github.com/logflash/behavior-cloning-mechinterp"
   />
   <Project
-    topics="learning"
+    topic="ml-robotics"
     translatedName="fMRI Scene Decoding"
     description="Used a dataset of narrative stimuli and BOLD responses to determine brain regions that are selective to purely auditory descriptions of specific scenes."
     languages="Jupyter · Python"
@@ -48,7 +72,7 @@
 
 <ProjectGroup year="2025">
   <Project
-    topics="learning robotics"
+    topic="ml-robotics"
     translatedName="Timeskip Diffusion Planning"
     description='Added "timeskip" pseudo-actions to maze-solving diffusion planners, allowing for more flexible, reward-guidable timescales for different regions of a differentially flat plan.'
     languages="Python"
@@ -56,7 +80,7 @@
     url="https://github.com/logflash/timeskip-diffuser"
   />
   <Project
-    topics="learning robotics"
+    topic="ml-robotics"
     translatedName="Safety Value Iteration for Pacman"
     description="Solved Pacman as a discrete pursuit-evasion game, then used the learned optimal value functions to explore safety guarantees and equilibria for the Pacman and ghost teams."
     languages="C++ [OpenMP]"
@@ -67,7 +91,7 @@
 
 <ProjectGroup year="2023">
   <Project
-    topics="robotics systems"
+    topic="systems"
     translatedName="Pacman Competition Infrastructure"
     description="Created and maintained the game server, computer vision tracker, web console, and client infrastructure for the Pacbot Robotics Competition."
     languages="Go · Svelte · Python"
@@ -75,7 +99,7 @@
     url="https://github.com/Pacbot-Competition/Pacbot-2"
   />
   <Project
-    topics="systems"
+    topic="systems"
     translatedName="Embedded Solar Charging Controller"
     description="Built a closed-loop, variable solar charger using a power sensor and a buck-converter, then wrote firmware to experiment with different power maximization algorithms."
     languages="C++ [Arduino]"
@@ -86,7 +110,7 @@
 
 <ProjectGroup year="2019">
   <Project
-    topics="robotics"
+    topic="ml-robotics"
     translatedName="Rapid A-Star for Simulated Swarms"
     description="Implemented a realistic model of quadcopter energy consumption during flight, then used it to test an A* variant with carefully designed heuristics and limited rollouts to avoid collisions and save energy."
     languages="Python"

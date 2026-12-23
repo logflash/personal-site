@@ -111,7 +111,7 @@ export async function assertCollectionNavigation(browser) {
             assert.equal(await entry.evaluate((element) => element.open), false)
           }
         } else {
-          assert.equal(await page.locator('.project').count(), 9)
+          assert.equal(await page.locator('.project').count(), 12)
           assert.equal(await page.locator('#course-projects').count(), 0)
         }
         const home = width === 412 ? '.identity-text-link' : '.side-nav .resume-home-nav-link'

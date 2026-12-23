@@ -81,6 +81,68 @@ function translationFixture(t) {
   return { dir, labels, read, sync, diff, catalogs }
 }
 
+async function translationPreview(dir) {
+  const { createServer } = await import('vite')
+  const { createElement: h } = await import('react')
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const server = await createServer({
+    root: dir,
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    appType: 'custom',
+  })
+  try {
+    const { TranslationProvider, useTranslate } = await server.ssrLoadModule('/src/lib/i18n.tsx')
+    const { translationHash } = await server.ssrLoadModule('/src/lib/translationHash.ts')
+    const { loadPageTranslations } = await server.ssrLoadModule('/src/loadTranslations.ts')
+    const { default: ui } = await server.ssrLoadModule('/src/content/ui/labels.ts')
+    return {
+      ui,
+      translationHash,
+      async render(locale, content) {
+        const translations = await loadPageTranslations(locale)
+        function Preview() {
+          return content(useTranslate())
+        }
+        return renderToStaticMarkup(h(TranslationProvider, { locale, translations }, h(Preview)))
+      },
+      close: () => server.close(),
+    }
+  } catch (error) {
+    await server.close()
+    throw error
+  }
+}
+
+test('Vite previews unapplied messages with their eventual GT identities', async (t) => {
+  const { dir, labels, sync, catalogs } = translationFixture(t)
+  sync()
+  const before = catalogs()
+  writeFileSync(
+    labels,
+    readFileSync(labels, 'utf8').replace(
+      "start: 'Start recording'",
+      "start: 'Preview recording', action: { text: 'Record', context: 'verb' }",
+    ),
+  )
+  const { ui, translationHash, render, close } = await translationPreview(dir)
+  t.after(close)
+  const { start, action } = ui.recording
+  const { messages } = JSON.parse(sync('--snapshot'))
+  for (const label of [start, action]) {
+    const key = translationHash(label)
+    assert.equal(messages[key], typeof label === 'string' ? label : label.text)
+    assert.ok(!Object.hasOwn(JSON.parse(before[0]), key))
+  }
+  const home = JSON.parse(before[1])[translationHash(ui.navigation.home)]
+  assert.equal(
+    await render('es', (gt) => [gt(ui.navigation.home), gt(start), gt(action)].join('/')),
+    home + '/Preview recording/Record',
+  )
+  assert.deepEqual(catalogs(), before)
+})
+
 test('different meanings of one label survive extraction, patching and rendering', async (t) => {
   const { dir, labels, read, sync, diff } = translationFixture(t)
   const { msg } = await import('gt-i18n')
@@ -114,32 +176,15 @@ test('different meanings of one label survive extraction, patching and rendering
   writeFileSync(join(dir, 'edit.json'), JSON.stringify(patch))
   sync('--apply', 'edit.json')
   sync('--check')
-  const { createServer } = await import('vite')
-  const { createElement: h } = await import('react')
-  const { renderToStaticMarkup } = await import('react-dom/server')
-  const server = await createServer({
-    root: dir,
-    configFile: false,
-    server: { middlewareMode: true, hmr: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-    appType: 'custom',
-  })
-  t.after(() => server.close())
-  const { TranslationProvider, useTranslate } = await server.ssrLoadModule('/src/lib/i18n.tsx')
-  const { loadPageTranslations } = await server.ssrLoadModule('/src/loadTranslations.ts')
-  const { default: ui } = await server.ssrLoadModule('/src/content/ui/labels.ts')
-  function Labels() {
-    const gt = useTranslate()
-    return [gt(ui.recording.action), gt(ui.recording.entry)].join('/')
-  }
+  const { ui, render, close } = await translationPreview(dir)
+  t.after(close)
   for (const [locale, expected] of Object.entries({
     en: 'Record/Record',
     es: 'Grabar/Registro',
     ja: '記録する/記録',
   })) {
-    const translations = await loadPageTranslations(locale)
     assert.equal(
-      renderToStaticMarkup(h(TranslationProvider, { locale, translations }, h(Labels))),
+      await render(locale, (gt) => [gt(ui.recording.action), gt(ui.recording.entry)].join('/')),
       expected,
     )
   }

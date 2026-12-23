@@ -7,11 +7,14 @@ import { translationHash } from '../lib/translationHash'
 
 const topics = [
   { id: 'all', label: ui.projects.all },
-  { id: 'learning', label: ui.projects.learning },
-  { id: 'robotics', label: ui.projects.robotics },
+  { id: 'ml-robotics', label: ui.projects.mlRobotics },
   { id: 'systems', label: ui.projects.systems },
+  { id: 'tooling', label: ui.projects.tooling },
 ] as const
+// Wrap the filters in pairs when the translated labels don't fit on one line.
+const topicPairs = [topics.slice(0, 2), topics.slice(2)]
 type Topic = (typeof topics)[number]['id']
+export type ProjectTopic = Exclude<Topic, 'all'>
 
 export function validateProjectSearch(search: Record<string, unknown>) {
   const topic = topics.find(({ id }) => id === search.topic)?.id
@@ -20,9 +23,9 @@ export function validateProjectSearch(search: Record<string, unknown>) {
 
 const projectsRoute = getRouteApi('/$locale_/projects')
 const TopicContext = createContext('all')
-type ProjectElement = ReactElement<{ topics: string }>
+type ProjectElement = ReactElement<{ topic: ProjectTopic }>
 const matches = (project: ProjectElement, topic: string) =>
-  topic === 'all' || project.props.topics.split(' ').includes(topic)
+  topic === 'all' || project.props.topic === topic
 
 export function ProjectExplorer({ children }: { children: ReactElement | ReactElement[] }) {
   const gt = useTranslate()
@@ -50,10 +53,20 @@ export function ProjectExplorer({ children }: { children: ReactElement | ReactEl
     <TopicContext.Provider value={topic}>
       <div className="project-explorer">
         <div className="project-filters" role="group" aria-label={gt(ui.projects.filter)}>
-          {topics.map(({ id, label }) => (
-            <button key={id} type="button" aria-pressed={topic === id} onClick={() => setTopic(id)}>
-              <span data-_gt-hash={translationHash(label)}>{gt(label)}</span>
-            </button>
+          {topicPairs.map((pair, index) => (
+            <div className="project-filter-pair" key={index}>
+              {pair.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-project-topic={id === 'all' ? undefined : id}
+                  aria-pressed={topic === id}
+                  onClick={() => setTopic(id)}
+                >
+                  <span data-_gt-hash={translationHash(label)}>{gt(label)}</span>
+                </button>
+              ))}
+            </div>
           ))}
         </div>
         <p className="project-count" role="status" aria-live="polite" aria-atomic="true">

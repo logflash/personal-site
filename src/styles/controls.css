@@ -1,5 +1,6 @@
 /* Small, optional ways to explore the work and the site itself. */
 .project-filters,
+.project-filter-pair,
 .publication-actions {
   display: flex;
   flex-wrap: wrap;
@@ -20,15 +21,71 @@
   cursor: pointer;
 }
 
-.project-filters button[aria-pressed='true'] {
-  border-color: var(--acc);
-  background: var(--hov);
-  color: var(--acc);
+@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :root:not([data-theme='dark']) .project-explorer {
+    --mut: #424039;
+    --line: #807e78;
+    --filter-fill: #d4d3d0;
+  }
+
+  [data-project-topic='ml-robotics'] {
+    --topic-color: #295cee;
+  }
+
+  [data-project-topic='systems'] {
+    --topic-color: #00a7b7;
+  }
+
+  [data-project-topic='tooling'] {
+    --topic-color: #e9ad00;
+  }
+
+  :root:not([data-theme='dark']) .project[data-project-topic],
+  :root:not([data-theme='dark']) .project-filters button[data-project-topic][aria-pressed='false'] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--topic-color) 35%, transparent);
+  }
+
+  :root[data-theme='dark'] [data-project-topic='ml-robotics'] {
+    --topic-color: #5c80cd;
+  }
+
+  :root[data-theme='dark'] [data-project-topic='systems'] {
+    --topic-color: #08949e;
+  }
+
+  :root[data-theme='dark'] [data-project-topic='tooling'] {
+    --topic-color: #ab850e;
+  }
+
+  .collection-page .project[data-project-topic],
+  .project-filters button[data-project-topic] {
+    border-color: var(--topic-color);
+  }
 }
 
-.project-filters button:hover {
-  background: var(--hov);
-  color: var(--acc);
+.project-filters button[aria-pressed='true'] {
+  border-color: var(--topic-color, var(--mut));
+  background: var(--filter-fill, color-mix(in srgb, var(--fg) 13%, var(--bg)));
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--topic-color, var(--mut));
+}
+
+.project-filters button:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .project-filters button[aria-pressed='true'] {
+    text-decoration: underline;
+  }
+}
+
+@media (hover: hover) {
+  .project-filters button[aria-pressed='false']:hover {
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+    color: var(--fg);
+  }
 }
 
 .type-specimen:hover,
@@ -59,7 +116,7 @@
 }
 
 .publication-group + .publication-group,
-.project-group + .project-group {
+.project-group:not([hidden]) ~ .project-group:not([hidden]) {
   margin-top: 28px;
 }
 
@@ -267,7 +324,6 @@
   opacity: 0.6;
 }
 
-.project-filters button:focus-visible,
 .publication-actions button:focus-visible,
 .citation-text:focus-visible,
 .colophon :focus-visible {

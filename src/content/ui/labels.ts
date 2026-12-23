@@ -51,10 +51,10 @@ const messages = {
   },
   projects: {
     filter: 'Filter projects',
-    all: 'All projects',
-    learning: 'Machine learning',
-    robotics: 'Robotics',
-    systems: 'Tools & systems',
+    all: 'All',
+    mlRobotics: 'ML + Robotics',
+    systems: 'Systems',
+    tooling: 'Tooling',
     stars: 'GitHub stars',
   },
   calendar: {
