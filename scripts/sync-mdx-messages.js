@@ -11,6 +11,7 @@ import { tsImport } from 'tsx/esm/api'
 import { parseResume } from '../resume/content.js'
 import { resumeMessages } from '../resume/i18n.js'
 
+const { collectMdx } = await tsImport('../repos/mojilint/src/mdx.ts', import.meta.url)
 const { daily } = await tsImport('../src/content/ui/calendar.ts', import.meta.url)
 const { navItems } = await tsImport('../src/data/site.ts', import.meta.url)
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -26,12 +27,18 @@ const COMPONENT_TRANSLATED_ATTRIBUTES = {
   PublicationEntry: new Set(['venue']),
   TransitionHeading: new Set(['returnLabel']),
   ResumeEntry: new Set(['date', 'fact', 'gpa', 'title']),
+  ResumeProjects: new Set(['title']),
+  ResumeProject: new Set(['date']),
   ResumeSkillCard: new Set(['title']),
   ResumeSkill: new Set(['label']),
 }
 const TRANSITION_ROLES = {
   TransitionLink: 'sources',
   TransitionHeading: 'destinations',
+}
+
+function translatedAttribute(component, name) {
+  return TRANSLATED_ATTRIBUTES.has(name) || COMPONENT_TRANSLATED_ATTRIBUTES[component]?.has(name)
 }
 
 function staticAttribute(node, name, sourcePath) {
@@ -68,95 +75,30 @@ function collectTransition(node, transitions, sourcePath) {
   }
 }
 
-function plainText(node, sourcePath) {
-  if (node.type === 'text') return node.value
-  if (!Array.isArray(node.children)) {
-    throw new Error(`${sourcePath}: translated Markdown must contain plain text only`)
-  }
-  if (node.children.every((child) => child.type === 'text')) {
-    return node.children.map((child) => child.value).join('')
-  }
-  // MDX can group adjacent JSX-only rows into a paragraph-shaped AST node,
-  // even though it does not emit a <p>. Those components declare their own
-  // translated attributes and are collected below.
-  if (node.children.every((child) => child.type !== 'text' || !child.value.trim())) return null
-  throw new Error(`${sourcePath}: translated Markdown must contain plain text only`)
-}
-
-function collectTextLeaves(node, messages) {
-  if (node.type === 'text' || node.type === 'inlineCode') {
-    const message = node.value?.trim()
-    if (message) messages.add(message)
-  }
-  for (const child of node.children ?? []) collectTextLeaves(child, messages)
-}
-
-function collect(node, messages, transitions, sourcePath) {
-  // PDF-only copy is collected through the same structured parser as the PDF
-  // build below, including normalized Markdown soft line breaks.
-  if (node.name === 'ResumePdfOnly') return
-  // JSX expressions and raw HTML bypass the site's typed MDX renderers.
-  if (
-    ['mdxjsEsm', 'mdxFlowExpression', 'mdxTextExpression', 'html', 'image', 'code'].includes(
-      node.type,
-    )
-  ) {
-    throw new Error(sourcePath + ': use a translated MDX component for ' + node.type)
-  }
-  if (node.type === 'heading') {
-    if (node.depth !== (sourcePath.endsWith('Resume.mdx') ? 3 : 2)) {
-      throw new Error(sourcePath + ': this heading level has no translated renderer')
-    }
-    const message = plainText(node, sourcePath)
-    if (message?.trim()) messages.add(message)
-  }
-
-  if (node.type === 'paragraph' || node.type === 'listItem') {
-    collectTextLeaves(node, messages)
-  }
-
-  if (node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') {
-    if (!node.name || !/^[A-Z]/.test(node.name))
-      throw new Error(sourcePath + ': use a translated MDX component')
-    collectTransition(node, transitions, sourcePath)
-    const componentAttributes = COMPONENT_TRANSLATED_ATTRIBUTES[node.name]
-    for (const attribute of node.attributes ?? []) {
-      if (attribute.type !== 'mdxJsxAttribute')
-        throw new Error(sourcePath + ': unsupported MDX spread')
-      if (attribute.value?.type === 'mdxJsxAttributeValueExpression') {
-        const expr = attribute.value.data?.estree?.body[0]?.expression
-        if (
-          node.name !== 'PublicationEntry' ||
-          attribute.name !== 'authors' ||
-          expr?.type !== 'ArrayExpression' ||
-          !expr.elements.every((item) => item?.type === 'Literal' && typeof item.value === 'string')
-        )
-          throw new Error(sourcePath + ': only static author arrays are supported')
-      }
-      if (!TRANSLATED_ATTRIBUTES.has(attribute.name) && !componentAttributes?.has(attribute.name)) {
-        continue
-      }
-      if (typeof attribute.value !== 'string') {
-        throw new Error(
-          `${sourcePath}: ${attribute.name} must be a quoted string so GT can extract it`,
-        )
-      }
-      if (attribute.value.trim()) messages.add(attribute.value)
-    }
-  }
-
-  for (const child of node.children ?? []) collect(child, messages, transitions, sourcePath)
-}
-
 const sourceFiles = (await readdir(MDX_DIR)).filter((name) => name.endsWith('.mdx')).sort()
 const messages = new Set()
 const transitions = new Map()
 const processor = createProcessor({ format: 'mdx' })
+const context = process.argv.includes('--snapshot')
+  ? await import('./translation-context.js')
+  : undefined
+const usages = []
 
 for (const name of sourceFiles) {
   const sourcePath = join(MDX_DIR, name)
   const source = await readFile(sourcePath, 'utf8')
-  collect(processor.parse(source), messages, transitions, relative(ROOT, sourcePath))
+  const tree = processor.parse(source)
+  const path = relative(ROOT, sourcePath)
+  const copy = collectMdx(tree, path, {
+    translatedAttribute,
+    headingDepths: [name === 'Resume.mdx' ? 3 : 2],
+    stringArrays: { PublicationEntry: ['authors'] },
+    // The PDF parser below normalizes soft line breaks before extraction.
+    skipComponents: ['ResumePdfOnly'],
+    onComponent: (node) => collectTransition(node, transitions, path),
+  })
+  for (const message of copy) messages.add(message)
+  if (context) usages.push(...context.mdxUsages(tree, path, source, translatedAttribute))
   if (name === 'Resume.mdx') {
     for (const message of resumeMessages(parseResume(source))) messages.add(message)
   }
@@ -269,7 +211,18 @@ if (process.argv.includes('--check') || process.argv.includes('--verify-source')
     )
   }
 }
-if (!process.argv.includes('--check')) {
+if (context) {
+  const contexts = await context.indexContexts(
+    usages,
+    hashesByMessage,
+    daily.$_hash,
+    summaryHash,
+    ui,
+  )
+  process.stdout.write(JSON.stringify({ messages: sourceCatalog, contexts }))
+} else if (process.argv.includes('--stdout')) {
+  process.stdout.write(sourceCatalogOutput)
+} else if (!process.argv.includes('--check')) {
   await mkdir(GENERATED_DIR, { recursive: true })
   await Promise.all([
     writeFile(OUTPUT, output),

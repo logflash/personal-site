@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import * as fontkit from 'fontkit'
 import { japaneseFontText } from './japanese-font-text.mjs'
+import { tsImport } from 'tsx/esm/api'
+
+const { missingCharacters } = await tsImport('../repos/mojilint/src/characters.ts', import.meta.url)
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url))
 const required = [...(await japaneseFontText(projectRoot))]
@@ -15,8 +18,7 @@ const fonts = [
 
 for (const [name, expectedWeight] of fonts) {
   const font = fontkit.openSync(resolve(projectRoot, 'public/fonts', name))
-  const supported = new Set(font.characterSet)
-  const missing = required.filter((character) => !supported.has(character.codePointAt(0)))
+  const missing = missingCharacters(required, font.characterSet)
 
   if (missing.length > 0) {
     throw new Error(`${name} is missing Japanese catalog characters: ${missing.join('')}`)

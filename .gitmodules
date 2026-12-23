@@ -10,3 +10,7 @@
 	path = repos/slideshows
 	url = https://github.com/logflash/slideshows.git
 	branch = main
+[submodule "repos/mojilint"]
+	path = repos/mojilint
+	url = https://github.com/logflash/mojilint.git
+	branch = main

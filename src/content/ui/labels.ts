@@ -32,6 +32,7 @@ const messages = {
     record: 'Record a short visit, then replay it in English, Spanish, or Japanese with gt-rrweb.',
   },
   recording: {
+    /** @context Start capturing interactions on this page for replay. No audio or video. */
     start: 'Start recording',
     stop: 'Stop recording',
     open: 'Open recording',

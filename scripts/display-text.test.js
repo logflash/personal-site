@@ -1,12 +1,30 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { checkDisplayText } from './display-text.js'
+import config from '../mojilint.config.ts'
+import { check } from '../repos/mojilint/src/index.ts'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+test('diff snapshots preserve source identities and original locations', () => {
+  const { messages, contexts } = JSON.parse(
+    execFileSync(process.execPath, ['scripts/sync-mdx-messages.js', '--snapshot'], { cwd: root }),
+  )
+  assert.deepEqual(messages, JSON.parse(readFileSync(join(root, 'src/_gt/en.json'), 'utf8')))
+  assert.deepEqual(Object.keys(contexts).sort(), Object.keys(messages).sort())
+  for (const locations of Object.values(contexts)) {
+    assert.ok(
+      locations.length &&
+        locations.every((entry) => entry.line > 0 && entry.file.startsWith('src/')),
+    )
+  }
+  const home = Object.keys(messages).find((key) => messages[key] === 'Home')
+  assert.ok(contexts[home].some((c) => c.file.endsWith('labels.ts')))
+  assert.ok(contexts[home].some((c) => c.attribute === 'returnLabel'))
+})
 test('site text can only reach rendering through approved sources', (t) => {
   const dir = mkdtempSync(join(root, '.text-check-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -135,6 +153,8 @@ test('site text can only reach rendering through approved sources', (t) => {
     "const fake=raw as import('../src/lib/displayText').InvariantText",
     'const out=t(raw)',
     'const extra=<Good labels={{stop:raw}}/>',
+    'const replay=<Good frameTitle={raw}/>',
+    'const structuredData={jobTitle:raw}',
   ]
   // Each case occupies its own line. An unrelated diagnostic cannot
   // make a missed example pass, and parser recovery cannot hide mistakes.
@@ -145,21 +165,11 @@ test('site text can only reach rendering through approved sources', (t) => {
     [],
   )
   writeFileSync(file, fixture)
-  const errors = checkDisplayText(root, [file])
-  const prefix = relative(root, file) + ':'
-  const lines = new Set(
-    errors
-      .filter((e) => e.startsWith(prefix))
-      .map((e) => Number(e.slice(prefix.length).split(' ')[0])),
-  )
+  const findings = check({ ...config, extraFiles: [...config.extraFiles, file] }, root)
+  const path = relative(root, file).replaceAll('\\', '/')
+  const unexpected = findings.filter((i) => i.file !== path || i.line <= valid.length)
+  assert.deepEqual(unexpected, [])
+  const lines = new Set(findings.map((i) => i.line))
   const missed = invalid.filter((_, i) => !lines.has(valid.length + i + 1))
   assert.deepEqual(missed, [])
-  assert.ok(
-    [...lines].every((line) => line > valid.length),
-    errors.join('\n'),
-  )
-  assert.ok(
-    errors.every((e) => e.startsWith(prefix)),
-    errors.join('\n'),
-  )
 })

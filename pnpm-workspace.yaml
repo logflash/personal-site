@@ -1,6 +1,8 @@
 packages:
   - repos/glyphflux
   - repos/gt-rrweb
+  - repos/mojilint
+  - repos/mojilint/plugins/gt
   - 'repos/slideshows/decks/*'
   - repos/slideshows/shared
   - repos/slideshows/template
