@@ -1,0 +1,8 @@
+# Application checks only. Lint and custom checks still read these files.
+# Basenames match at any depth. A trailing slash matches a directory.
+.agents/
+AGENTS.md
+README
+README.md
+README.txt
+README.rst

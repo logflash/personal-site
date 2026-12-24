@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Publish a submodule'
+  short_description: 'Prepare and verify npm and GitHub releases for submodules'
+  default_prompt: 'Use $publish to check release readiness for a submodule and identify the next step.'

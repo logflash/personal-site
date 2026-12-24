@@ -5,7 +5,7 @@ description: Edit localized wording in this personal site's src/content, includi
 
 # Translate the site
 
-Work from the personal-site root. Check the working tree first. Write Spanish and Japanese by hand using local Mojilint patches. For review only, run `corepack pnpm -s run i18n:diff` and leave files untouched.
+Work from the personal-site root. Check the working tree first. Write Spanish and Japanese by hand using local Mojilint patches. For review only, leave files untouched. Run `corepack pnpm -s run i18n:diff` for outstanding changes. The default diff skips unchanged, fully translated entries. Add `--key <hash>` to inspect one existing message. For a broader review, compare the relevant keys in `src/_gt/en.json`, `es.json` and `ja.json` directly.
 
 ## Point edits
 
@@ -24,9 +24,9 @@ Use this **before editing the source** for a single plain-text change in `src/co
 
 ## Structural edits
 
-1. Check the working tree. Before dev, sync or builds regenerate the English baseline, run `corepack pnpm -s run i18n:diff --patch <fresh-path>` with a new temporary JSON path outside the working tree. For a review only, omit `--patch` and leave files untouched. Use `--key <hash>` to revise one existing message. If the baseline was already refreshed, use Git's previous English catalog as the CLI's `--base` when needed.
+1. Run `corepack pnpm -s run i18n:diff` to identify pre-existing changes. Keep unrelated work separate. Make the requested English edits in `src/content/`, then immediately run `corepack pnpm -s run i18n:diff --patch <fresh-path>` with a new temporary JSON path outside the working tree. Capture the patch before dev, sync or builds refresh the English baseline. Use `--key <hash>` to revise one existing message. If the baseline was already refreshed, use Git's previous English catalog as the CLI's `--base` when needed.
 2. Read just the changed entries, context, matching terminology and suggested translations. A similarity score is a hint. Check the actual meaning, numbers, names, negation and placeholders. Preserve invariant terms, use natural Spanish and Japanese and match nearby tone. Keep buttons short. Keep ICU variables and JSX identifiers intact. Review shared roles with `corepack pnpm -s run i18n:diff --ambiguities` when wording is ambiguous.
-3. Keep identical meanings shared. If a split is necessary, scope it to the affected declaration under `src/content/`. In `ui/labels.ts`, replace a string with `{ text: 'Record', context: 'start recording' }`. For standalone MDX labels, use `<ContextText text="Record" context="start recording" />`. Use a stable meaning for identity. A JSDoc `@context` note only helps translators. Regenerate the patch after source edits.
+3. Keep identical meanings shared. If a split is necessary, scope it to the affected declaration under `src/content/`. In `ui/labels.ts`, replace a string with `{ text: 'Record', context: 'start recording' }`. For standalone MDX labels, use `<ContextText text="Record" context="start recording" />`. Use a stable meaning for identity. A JSDoc `@context` note only helps translators. If the source changes again, regenerate the patch at a fresh path.
 4. Fill the empty locale values in the patch yourself. Keep revision and removal keys intact. Check removals before applying. Omit deferred locale fields if the user requests a subset. For a stale patch, rerun diff to a fresh path and review conflicts. Never drop the revision to force an overwrite.
 5. Run `corepack pnpm -s run i18n:apply <path> --dry-run`, then repeat without `--dry-run` once correct. The site refreshes English and generated files.
 

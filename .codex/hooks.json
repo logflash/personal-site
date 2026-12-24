@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^compact$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const root = require('node:child_process').execFileSync('git', ['rev-parse', '--show-toplevel'], {encoding:'utf8'}).trim(); const text = require('node:fs').readFileSync(root + '/AGENTS.md', 'utf8'); process.stdout.write(text)\"",
+            "statusMessage": "Loading repository instructions"
+          }
+        ]
+      }
+    ]
+  }
+}
