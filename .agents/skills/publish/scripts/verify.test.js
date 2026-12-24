@@ -70,16 +70,7 @@ test('verification checks dependencies first and reuses only unchanged passing c
     const dir = join(root, name)
     init(dir, name, deps)
     git(dir, 'add', '.')
-    git(
-      dir,
-      '-c',
-      'user.name=Fixture',
-      '-c',
-      'user.email=test@example.invalid',
-      'commit',
-      '-qm',
-      'fixture',
-    )
+    git(dir, '-c', 'user.name=Fixture', '-c', 'user.email=fixture', 'commit', '-qm', 'fixture')
     git(root, 'update-index', '--add', '--cacheinfo', '160000', git(dir, 'rev-parse', 'HEAD'), name)
     return dir
   }
