@@ -1,28 +1,32 @@
-import { execSync } from 'node:child_process'
+import { availableParallelism } from 'node:os'
 import { existsSync, readFileSync, openSync, closeSync } from 'node:fs'
 import { load, save, directory, slot, clear, prune } from './cache.js'
-import { dirname, join, resolve } from 'node:path'
+import { delimiter, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { git, prepareBuild } from './production-build.js'
+import { git, production, commandLine } from './production-build.js'
+import { discard } from './workspace.js'
 import { digest, graph, id, topologicalOrder } from './graph.js'
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     force: { type: 'boolean' },
+    jobs: { type: 'string' },
     status: { type: 'boolean' },
     env: { type: 'string', multiple: true, default: [] },
   },
 })
 const [project, task] = positionals
+const jobs = Number(values.jobs ?? Math.min(8, availableParallelism()))
+if (!Number.isSafeInteger(jobs) || jobs < 1) throw Error('Expected a positive --jobs count')
 if (
   positionals.length !== 2 ||
   !/^(?:@verify|@clean|@production|[a-zA-Z0-9][a-zA-Z0-9:_.-]*)$/.test(task) ||
   (values.status && values.force)
 )
   throw Error(
-    'Usage: verify.js <project> <pnpm-script|@production|@verify|@clean> [--env name] [--force|--status]',
+    'Usage: verify.js <project> <pnpm-script|@production|@verify|@clean> [--jobs count] [--env name] [--force|--status]',
   )
 
 const scripts = dirname(fileURLToPath(import.meta.url))
@@ -52,6 +56,7 @@ const envNames = [
     'LANG',
     'PATH',
     'PLAYWRIGHT_BROWSERS_PATH',
+    'SITE_BUILD_JOBS',
     ...values.env,
   ]),
 ].sort()
@@ -61,7 +66,7 @@ const environment = hash([
   process.platform,
   process.arch,
   envNames.map((k) => [k, process.env[k]]),
-  ...['verify.js', 'graph.js', 'production-build.js', 'cache.js'].map((file) =>
+  ...['verify.js', 'graph.js', 'production-build.js', 'cache.js', 'workspace.js'].map((file) =>
     digest(readFileSync(join(scripts, file))),
   ),
 ])
@@ -74,6 +79,7 @@ if (task === '@clean') {
     .filter((pkg) => pkg.node === selected.node)
     .map((pkg) => id(root, pkg.folder))
   clear(cache, new Set(projects), values.status)
+  await discard(slot(cache, { ...selected, command: '@production' }) + '.work', values.status)
   process.exit(0)
 }
 if (initial.unknown.length)
@@ -184,7 +190,7 @@ if (values.status && task === '@verify') {
 const saveReport = () => {
   if (task === '@verify') save(summary, report)
 }
-function run() {
+async function run() {
   directory(cache)
   // A different branch of the graph must not invalidate an unchanged producer.
   const packages = new Map(initial.packages.map((pkg) => [id(root, pkg.folder), pkg]))
@@ -204,70 +210,136 @@ function run() {
   })
   report.status = 'running'
   saveReport()
-  const prepared = new Map()
-  function execute(item, action, append = false) {
-    const { label, log, result, receipt } = item
+  // A clean site build already runs the shared source checks and tsc.
+  // Only split known scripts, never arbitrary package shell expressions.
+  const siteBuild = checks.find((c) => c.command === '@production' && c.folder === configuredRoot)
+  const covered = new Set()
+  if (
+    siteBuild &&
+    ![...initial.nodes.values()].some((n) => n.untracked) &&
+    JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).buildCommand === 'npm run build'
+  ) {
+    const scripts = siteBuild.pkg.scripts
+    const prefix = scripts['build:check'] + ' && '
+    for (const item of pending.filter((x) => x.check.folder === root)) {
+      if (
+        item.check.command === 'typecheck' &&
+        scripts.typecheck === 'tsc --noEmit' &&
+        scripts.build === 'node scripts/build-site.js'
+      ) {
+        covered.add(item)
+      }
+      if (
+        item.check.command === 'lint' &&
+        scripts.build === 'node scripts/build-site.js' &&
+        scripts['build:check'] &&
+        scripts.lint.startsWith(prefix)
+      ) {
+        item.remaining = scripts.lint.slice(prefix.length)
+        covered.add(item)
+      }
+    }
+  }
+
+  async function execute(item) {
+    const { check, result, label, receipt, log } = item
     directory(dirname(receipt))
-    result.startedAt ??= new Date().toISOString()
+    result.startedAt = new Date().toISOString()
     result.status = 'running'
     save(receipt, result)
-    const fd = openSync(log, append ? 'a' : 'w')
+    const fd = openSync(log, 'w')
+    console.log('Running', label)
     try {
-      action(fd)
+      const { command, folder } = check
+      if (command === '@production') {
+        await production(
+          initial,
+          check.node.name,
+          fd,
+          slot(cache, check) + '.work',
+          environment,
+          values.force,
+          result,
+        )
+      } else if (covered.has(item)) {
+        result.coverage = '@production'
+        if (item.remaining)
+          await commandLine(item.remaining, folder, fd, {
+            ...process.env,
+            PATH: join(folder, 'node_modules', '.bin') + delimiter + process.env.PATH,
+          })
+      } else {
+        if (!Object.hasOwn(check.pkg.scripts ?? {}, command))
+          throw Error('Unknown script: ' + command)
+        await commandLine('corepack pnpm run ' + command, folder, fd)
+      }
+      result.status = 'completed'
     } catch (error) {
       result.status = 'failed'
       console.error('Verification failed:', label, log)
       throw error
     } finally {
       closeSync(fd)
-      if (result.status !== 'running') {
-        result.finishedAt = new Date().toISOString()
-        result.output = digest(readFileSync(log))
-        save(receipt, result)
-        saveReport()
+      result.finishedAt = new Date().toISOString()
+      result.output = digest(readFileSync(log))
+      save(receipt, result)
+      saveReport()
+    }
+  }
+
+  // Dedicated production directories can overlap all local work. Let
+  // readers finish before E2E scripts rebuild shared workspace packages.
+  const builds = pending.filter((x) => x.check.command === '@production')
+  const tests = pending.filter((x) => x.check.command === 'test')
+  const readers = pending.filter((x) => !['@production', 'e2e', 'test'].includes(x.check.command))
+  const browsers = pending.filter((x) => x.check.command === 'e2e')
+  const failures = []
+  const worker = async (queue) => {
+    while (queue.length) {
+      const item = queue.shift()
+      try {
+        await execute(item)
+      } catch (error) {
+        failures.push(error)
       }
     }
   }
   try {
-    // Verify all tracked inputs and frozen installs before starting any Vercel build.
-    for (const item of pending.filter((x) => x.check.command === '@production')) {
-      execute(item, (fd) => prepared.set(item, prepareBuild(initial, item.check.node.name, fd)))
+    const pool = (queue, n) =>
+      Promise.all(Array.from({ length: Math.min(queue.length, n) }, () => worker(queue)))
+    const buildSlots = Math.min(builds.length, Math.max(0, jobs - 1))
+    const local = async () => {
+      // Vitest launches its own worker pool. Keep TypeScript and lint off
+      // those cores until the time-sensitive unit tests finish.
+      await pool(tests, Math.min(2, jobs - buildSlots))
+      await pool(readers, jobs - buildSlots)
+      await worker(browsers)
     }
-    for (const item of pending) {
-      const { check, result, label } = item
-      const { command, folder } = check
-      const build = prepared.get(item)
-      console.log('Running', label)
-      execute(
-        item,
-        (fd) => {
-          if (build) {
-            if (fingerprint(graph(root), check).key !== result.key)
-              throw Error('Inputs changed before build')
-            build.run(fd)
-          } else {
-            if (!Object.hasOwn(check.pkg.scripts ?? {}, command))
-              throw Error('Unknown script: ' + command)
-            execSync('corepack pnpm run ' + command, { cwd: folder, stdio: ['ignore', fd, fd] })
-          }
-          if (fingerprint(graph(root), check).key !== result.key)
-            throw Error('Inputs changed during verification')
-          result.status = 'passed'
-          console.log('Passed:', label)
-        },
-        Boolean(build),
-      )
+    if (buildSlots) await Promise.all([pool(builds, buildSlots), local()])
+    else {
+      await local()
+      await worker(builds)
     }
     const final = graph(root)
-    if (
+    const changed =
       initial.graphHash !== final.graphHash ||
       checks.some((check, i) => fingerprint(final, check).key !== report.checks[i].key)
-    )
-      throw Error('Inputs changed during verification; rerun')
+    const sitePassed =
+      !siteBuild ||
+      ['cached', 'completed'].includes(report.checks[checks.indexOf(siteBuild)].status)
+    for (const item of pending) {
+      const { result, receipt, label } = item
+      if (result.status !== 'completed') continue
+      result.status = changed || (covered.has(item) && !sitePassed) ? 'aborted' : 'passed'
+      save(receipt, result)
+      if (result.status === 'passed') console.log('Passed:', label)
+    }
+    if (changed) throw Error('Inputs changed during verification; rerun')
+    if (failures.length) throw new AggregateError(failures, 'Verification failed')
     report.status = 'passed'
   } catch (error) {
     for (const { result, receipt } of pending) {
-      if (result.status !== 'running') continue
+      if (!['running', 'completed'].includes(result.status)) continue
       result.status = 'aborted'
       save(receipt, result)
     }
@@ -277,8 +349,7 @@ function run() {
   } finally {
     report.finishedAt = new Date().toISOString()
     saveReport()
-    for (const build of prepared.values()) build.cleanup()
   }
   if (task === '@verify') console.log('Automated checks complete:', summary)
 }
-if (!values.status) run()
+if (!values.status) await run()

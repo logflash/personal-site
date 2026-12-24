@@ -72,6 +72,7 @@ export function graph(root) {
       .split('\0')
       .filter(Boolean)
     const shared = []
+    const visible = new Set(paths)
     const excluded = []
     for (const file of [
       ...new Set([
@@ -101,6 +102,7 @@ export function graph(root) {
         node.tracked.delete(file)
         continue
       }
+      if (info && visible.has(file) && !node.tracked.has(file)) node.untracked = true
       node.files.push(record)
       if (node.tracked.has(file)) node.tracked.set(file, record[3])
       if (
