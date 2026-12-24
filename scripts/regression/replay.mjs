@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { segmentBox } from '../../repos/glyphflux/src/timing.ts'
 import {
   analyzePointerInput,
   compressTimeline,
@@ -130,8 +131,12 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
     turns.map((event) => event.data.payload.segment.to),
     [0, 1, 0, 1, 0, 1],
   )
-  for (const { data } of turns) {
+  const chain = timeline.filter(event => event.type === 5 && event.data?.tag === 'font-morph').slice(-7)
+  assert.equal(chain[0].data.payload.segment, undefined, 'settled navigation starts a fresh path')
+  for (const [index, { data, timestamp }] of turns.entries()) {
     assert.ok(data.payload.segment.from > 0 && data.payload.segment.from < 1)
+    assert.ok(Math.abs(timestamp - chain[index].timestamp - data.payload.segment.previousElapsed) < 0.01,
+      'replay must retain the time to the last painted frame')
   }
   const backdropEvents = await page.locator('dialog[open]').evaluate((dialog, recording) => {
     const dataTransfer = new DataTransfer()
@@ -213,20 +218,36 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
     await page.locator('#playBtn').click()
     const firstTime = timeline[0].timestamp
     const duration = timeline.at(-1).timestamp - firstTime
-    for (const time of [
-      (turns[0].timestamp + turns[1].timestamp) / 2,
-      turns.at(-1).timestamp + turns.at(-1).data.payload.duration / 2,
-    ]) {
+    for (const [index, turn] of turns.entries()) {
+      const { segment, source, target, duration: leg } = turn.data.payload
+      const end = turns[index + 1]?.timestamp ?? turn.timestamp + leg
+      const time = (turn.timestamp + end) / 2
       await scrubTo((time - firstTime) / duration)
-      const painted = await page
+      const center = await page
         .locator('#director canvas[data-font-morph-renderer="sdf"]')
-        .evaluate((canvas) =>
-          canvas
-            .getContext('2d')
-            .getImageData(0, 0, canvas.width, canvas.height)
-            .data.some((value, index) => index % 4 === 3 && value > 0),
-        )
-      assert.ok(painted, `Interrupted ${locale} replay must have visible ink`)
+        .evaluate((canvas) => {
+          const { width, height } = canvas
+          const { data } = canvas.getContext('2d').getImageData(0, 0, width, height)
+          let left = width, right = -1, top = height, bottom = -1
+          for (let i = 0; i < width * height; i++) {
+            if (data[4 * i + 3] < 32) continue
+            left = Math.min(left, i % width)
+            right = Math.max(right, i % width)
+            top = Math.min(top, Math.floor(i / width))
+            bottom = Math.max(bottom, Math.floor(i / width))
+          }
+          return right < 0 ? null : [(left + right + 1) / (2 * width), (top + bottom + 1) / (2 * height)]
+        })
+      assert.ok(center, `Interrupted ${locale} replay must have visible ink`)
+      if (locale === 'en') {
+        const box = segmentBox((time - turn.timestamp) / leg, segment, (segment.to ? target : source).rect)
+        assert.ok(Math.abs(center[0] - box.left - box.width / 2) < box.width / 8 &&
+          Math.abs(center[1] - box.top - box.height / 2) < box.height / 3,
+          `Turn ${index}: ink at ${center}, expected within ${JSON.stringify(box)}`)
+      }
+      const publications = await page.frameLocator('#player iframe').locator('#cgm').count()
+      assert.equal(publications, segment.to,
+        `The destination page must already match the moving heading in ${locale}`)
     }
     console.log(`Replay reconstructed a visible Glyphflux frame: ${locale}.`)
   }
