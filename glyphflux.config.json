@@ -15,6 +15,12 @@
           "kind": "element",
           "name": "TransitionLink",
           "textAttribute": "translatedLabel"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
+          "attributes": { "transition": "slideshows-title" },
+          "textAttribute": "translatedName"
         }
       ],
       "targets": [
@@ -38,7 +44,7 @@
   },
   "morphs": [
     {
-      "source": { "role": "sans", "weights": [400, 500], "opticalSizes": [0] },
+      "source": { "role": "sans", "weights": [400, 500, 600], "opticalSizes": [0] },
       "target": { "role": "serif", "weights": [600], "opticalSizes": [20, 23] }
     }
   ],

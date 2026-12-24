@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 
 // Run inside the package script's PATH on both Windows and Vercel.
@@ -34,9 +34,9 @@ async function run(command, priority = false) {
 }
 
 function decks(output) {
-  return ['mmsleep', 'llm-arch'].map((deck) =>
+  return ['mmsleep', 'llm-arch', 'template'].map((deck) =>
     run(
-      `corepack pnpm --filter ${deck}-slides run build --base /slides/${deck}/ --out ../../../../${output}/${deck}`,
+      `corepack pnpm --filter ${deck}-slides run build --base /slides/${deck}/ --out ${deck === 'template' ? '../../..' : '../../../..'}/${output}/${deck}`,
     ),
   )
 }
@@ -73,7 +73,14 @@ async function site() {
     } else {
       await complete([app.buildApp(), run('tsc --noEmit')])
     }
-    await rename(staging, 'dist/client/slides')
+    const destination = 'dist/client/slides'
+    try {
+      await rename(staging, destination)
+    } catch (error) {
+      // Windows can block directory renames while files are open for reading.
+      if (process.platform !== 'win32' || error.code !== 'EPERM') throw error
+      await cp(staging, destination, { recursive: true, force: false, errorOnExist: true })
+    }
   } finally {
     await rm(staging, { recursive: true, force: true })
   }

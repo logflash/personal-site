@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type MouseE
 import { useRouter } from '@tanstack/react-router'
 import { beginFontMorph, prepareFontMorph } from '../lib/fontMorph'
 import { localeFromPath } from '../lib/localePath'
-import { navItems } from '../data/site'
+import { morphRoutes } from '../data/site'
 import {
   destinationMorphKey,
   morphSourceKey,
@@ -34,16 +34,19 @@ export function useHistoryFontMorph() {
       const to = location.pathname
       const locale = localeFromPath(to)
       if (!locale || !from || from === to || localeFromPath(from) !== locale) return
-      const home = `/${locale}`
-      if (to === home) {
-        const key = activeDestinationKey()
-        if (key) beginFontMorph(key)
-      } else if (from === home) {
-        const key = navItems.find((item) => item.to?.replace('$locale', locale) === to)?.transition
-        if (!key) return
+      for (const { from: parent, to: child, transition: key } of morphRoutes) {
+        const source = parent.replace('$locale', locale)
+        const target = child.replace('$locale', locale)
+        if (from === target && to === source) {
+          const active = activeDestinationKey()
+          if (active) beginFontMorph(active)
+          return
+        }
+        if (from !== source || to !== target) continue
         const cause = location.state.morphCause
         if (cause) rememberMorphCause(key, cause)
         beginFontMorph(destinationMorphKey(key))
+        return
       }
     })
   }, [router])

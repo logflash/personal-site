@@ -44,15 +44,19 @@ export default defineConfig({
         // second dev server or sending Slidev assets through the React router.
         server.middlewares.use(async (req, res, next) => {
           const { pathname, search } = new URL(req.url ?? '/', 'http://localhost')
-          const shortcut = /^\/(slides|mmsleep|llm-arch)\/?$/.exec(pathname)
+          if (pathname === '/slides' || pathname === '/slides/') {
+            res.writeHead(307, { location: '/projects/slideshows' + search })
+            return res.end()
+          }
+          const shortcut = /^\/(mmsleep|llm-arch)\/?$/.exec(pathname)
           if (shortcut) {
-            const target = shortcut[1] === 'slides' ? '/' : `/slides/${shortcut[1]}`
+            const target = `/slides/${shortcut[1]}`
             res.writeHead(307, { location: target + search })
             return res.end()
           }
           if (!pathname.startsWith('/slides/')) return next()
           const [, , deck, ...parts] = pathname.split('/')
-          if (deck !== 'mmsleep' && deck !== 'llm-arch') return next()
+          if (deck !== 'mmsleep' && deck !== 'llm-arch' && deck !== 'template') return next()
           const root = resolve('dist/client/slides', deck)
           const relative = parts.join('/') || 'index.html'
           const file = resolve(root, relative)

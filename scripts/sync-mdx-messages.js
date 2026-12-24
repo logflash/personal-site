@@ -13,7 +13,7 @@ import { resumeMessages } from '../resume/i18n.js'
 
 const { collectMdx } = await tsImport('../repos/mojilint/src/mdx.ts', import.meta.url)
 const { daily } = await tsImport('../src/content/ui/calendar.ts', import.meta.url)
-const { navItems } = await tsImport('../src/data/site.ts', import.meta.url)
+const { morphRoutes } = await tsImport('../src/data/site.ts', import.meta.url)
 const { messageKey, sourceMessageHash } = await tsImport(
   '../src/lib/messageKey.ts',
   import.meta.url,
@@ -56,24 +56,26 @@ function staticAttribute(node, name, sourcePath) {
 }
 
 function collectTransition(node, transitions, sourcePath) {
-  const role = TRANSITION_ROLES[node.name]
+  const project = node.name === 'Project' && node.attributes.some((a) => a.name === 'transition')
+  const role = project ? 'sources' : TRANSITION_ROLES[node.name]
   if (!role) return
   const transition = staticAttribute(node, 'transition', sourcePath)
-  const label = staticAttribute(node, 'translatedLabel', sourcePath)
+  const label = staticAttribute(node, project ? 'translatedName' : 'translatedLabel', sourcePath)
   const record = transitions.get(transition) ?? { sources: [], destinations: [] }
   record[role].push({ label, sourcePath })
   transitions.set(transition, record)
 
   // MDX attributes don't pass through the TypeScript checker.
-  if (node.name === 'TransitionLink') {
+  const route = morphRoutes.find((item) => item.transition === transition)
+  if (role === 'sources') {
     const to = staticAttribute(node, 'to', sourcePath)
-    if (!navItems.some((item) => item.to === to && item.transition === transition)) {
+    if (route?.to !== to) {
       throw new Error(`${sourcePath}: invalid destination ${to} for ${transition}`)
     }
   }
   if (node.name === 'TransitionHeading') {
-    if (staticAttribute(node, 'returnTo', sourcePath) !== '/$locale') {
-      throw new Error(`${sourcePath}: transition headings must return to /$locale`)
+    if (staticAttribute(node, 'returnTo', sourcePath) !== route?.from) {
+      throw new Error(`${sourcePath}: invalid return route for ${transition}`)
     }
     staticAttribute(node, 'returnLabel', sourcePath)
   }

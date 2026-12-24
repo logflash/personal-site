@@ -1,3 +1,5 @@
+import { morphRoutes } from '../data/site'
+
 export const FONT_MORPH_CAUSE_STORAGE_KEY = 'ian-site-morph-causes-v1'
 export type FontMorphCause = 'card' | 'sidebar' | 'topbar'
 const fallbackCauses = new Map<string, FontMorphCause>()
@@ -17,6 +19,8 @@ export function rememberMorphCause(key: string, cause: FontMorphCause) {
 }
 
 export function destinationMorphKey(key: string) {
+  // Nested projects have a card as their only source, even on a direct visit.
+  if (morphRoutes.some((route) => route.transition === key && route.from !== '/$locale')) return key
   if (typeof window === 'undefined') return morphSourceKey(key, 'sidebar')
   let cause = fallbackCauses.get(key)
   try {

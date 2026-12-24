@@ -1,0 +1,136 @@
+@import './slide-captions.css';
+
+[data-transition-heading='slideshows-title'] {
+  --font-morph-sans-weight: 600;
+}
+
+.slide-credit {
+  margin: 10px 0 0;
+  color: var(--mut);
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.slide-gallery .slide-credit a {
+  color: var(--acc);
+  text-decoration: none;
+}
+
+.slide-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 12px;
+  max-width: 660px;
+}
+
+.slide-entry {
+  --slide-height: calc(100% * 552 / 980);
+  --cover-height: calc(var(--slide-height) + 3%);
+  --title-gap: 3px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.2s;
+  padding-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root a.slide-cover:active {
+  background-color: transparent;
+}
+
+.slide-cover,
+.slide-entry h2 {
+  font: 600 16px/1.35 var(--font-sans);
+}
+
+.slide-cover {
+  /* The 86–100% smoothstep reaches half opacity at 93% of the masked height. */
+  --title-top: calc(var(--cover-height) + var(--title-gap) + (1lh - 1cap) / 2);
+  --midpoint: calc((var(--caption-bottom, var(--slide-height)) + var(--title-top)) / 2);
+  --fade-shift: calc(var(--midpoint) / 0.93 - var(--cover-height));
+  -webkit-tap-highlight-color: transparent;
+  /* Move the fade without moving the title or resizing the slide artwork. */
+  padding-bottom: calc(var(--cover-height) + var(--fade-shift));
+  margin-bottom: calc(-1 * var(--fade-shift));
+  background-color: #fff;
+  background-image: var(--light-preview);
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  mask-image: url('./slide-fade.svg');
+  mask-size: 100% 100%;
+}
+
+:root[data-theme='dark'] .slide-cover {
+  background-color: #181b24;
+  background-image: var(--dark-preview);
+}
+
+@media (hover: hover) {
+  .slide-entry:hover {
+    border-color: var(--acc);
+  }
+}
+
+.slide-entry:has(.slide-cover:focus-visible) {
+  border-color: var(--acc);
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+.slide-entry:has(.slide-cover:focus-visible) .slide-cover {
+  outline: none;
+}
+
+.slide-entry:active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: var(--tap-highlight);
+  pointer-events: none;
+}
+
+.slide-entry :is(h2, p, small) {
+  padding-inline: 14px;
+}
+
+@media (max-width: 880px) {
+  .slide-entry :is(h2, p, small) {
+    padding-inline: 12px;
+  }
+}
+
+.slide-entry h2 {
+  margin: var(--title-gap) 0 5px;
+  color: var(--acc);
+}
+
+.slide-entry p {
+  margin: 0;
+  flex: 1;
+  text-wrap: balance;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--mut);
+}
+
+.slide-entry small {
+  display: block;
+  margin-top: 9px;
+  color: var(--mut);
+  font: 12px/1.5 var(--font-mono);
+}
+
+.layout:has(.slide-gallery) a[data-section]:not([data-section='home'])[data-status='active'] {
+  background: var(--hov);
+  color: var(--fg);
+  font-weight: 500;
+}

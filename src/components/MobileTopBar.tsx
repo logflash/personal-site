@@ -32,7 +32,7 @@ export function MobileTopBar({ onToggleTheme, suppressLocaleInteraction }: Mobil
   const page = useContext(SitePageContext)
   const pageItems = pageNavItems(`/${page}`)
   const items = pageItems
-    ? pageItems.filter((item) => item.id !== 'home')
+    ? pageItems.filter((item) => item.id !== 'home' && !item.returnTo)
     : page === 'home'
       ? mobileNavItems
       : mobileNavItems.filter((item) => !item.to)
@@ -46,7 +46,7 @@ export function MobileTopBar({ onToggleTheme, suppressLocaleInteraction }: Mobil
                 className="identity-text-link"
                 to="/$locale"
                 params={{ locale }}
-                {...activeMorphHandlers}
+                {...(page === 'slideshows' ? {} : activeMorphHandlers)}
               >
                 {who}
               </Link>

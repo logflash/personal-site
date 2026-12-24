@@ -45,11 +45,11 @@ createServer(async (req, res) => {
     const pathname = decodeURIComponent(req.url.split('?')[0])
     const shortcut = /^\/(slides|mmsleep|llm-arch)\/?$/.exec(pathname)
     if (shortcut) {
-      const target = shortcut[1] === 'slides' ? '/' : `/slides/${shortcut[1]}`
+      const target = shortcut[1] === 'slides' ? '/projects/slideshows' : `/slides/${shortcut[1]}`
       res.writeHead(307, { location: target + new URL(req.url, 'http://localhost').search })
       return res.end()
     }
-    const deck = /^\/slides\/(mmsleep|llm-arch)(?:\/|$)/.test(pathname)
+    const deck = /^\/slides\/(mmsleep|llm-arch|template)(?:\/|$)/.test(pathname)
     const asset =
       deck && /^\/slides\/[^/]+\/?$/.test(pathname) ? `${pathname}/index.html` : pathname
     const filePath = resolve(CLIENT_DIR, `.${asset}`)

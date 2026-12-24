@@ -76,16 +76,17 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
           'data-_gt-hash': translationHash(label),
         }
 
-        if (pageItems && id === 'home') {
+        if (pageItems && (id === 'home' || item.returnTo)) {
           return (
             <Link
               key={id}
               className="resume-home-nav-link"
-              to="/$locale"
+              to={item.returnTo ?? '/$locale'}
               activeOptions={{ exact: true }}
               params={{ locale }}
               {...activeMorphHandlers}
-              {...sharedProps}
+              data-_gt-hash={sharedProps['data-_gt-hash']}
+              data-section={item.returnTo ? undefined : id}
             >
               <span>{content}</span>
               <UndoIcon />

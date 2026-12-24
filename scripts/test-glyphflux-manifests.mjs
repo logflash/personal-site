@@ -19,11 +19,14 @@ assert.equal(await readFile(indexPath, 'utf8'), before, 'rebuilding must preserv
 const {
   glyphfluxManifestByKey: byKey,
   glyphfluxManifestUrlsByLocale: byLocale,
+  glyphfluxPreloadsByLocale: preloads,
   glyphfluxManifestUrlsByText: byText,
 } = await importTypeScript(indexPath)
 const { createPreparedGlyphfluxLoader } = await importTypeScript('src/lib/preparedGlyphflux.ts')
 const bodies = new Map()
 for (const [locale, urls] of Object.entries(byLocale)) {
+  assert.equal(preloads[locale].length, 12, 'three Home titles, two weights and two optical sizes')
+  assert.ok(preloads[locale].every((url) => urls.includes(url)))
   const original = JSON.parse(await readFile(`tmp/glyphflux/${locale}.json`, 'utf8'))
   const reconstructed = { version: 2, outlines: {}, sdfMorphs: {} }
   for (const url of urls) {
@@ -116,7 +119,7 @@ if (process.env.EXPERIMENT_BASE_URL) {
               .map((node) => node.getAttribute('href'))
               .filter((url) => url.startsWith('/glyphflux/')),
           )
-        assert.deepEqual([...links].sort(), [...byLocale[locale]].sort())
+        assert.deepEqual([...links].sort(), [...preloads[locale]].sort())
         for (const route of ['resume', 'publications', 'projects']) {
           await page.locator(`.quick-links [data-font-morph="${route}-title"]`).click()
           await page.waitForURL(`${process.env.EXPERIMENT_BASE_URL}/${locale}/${route}`)
@@ -137,7 +140,8 @@ if (process.env.EXPERIMENT_BASE_URL) {
             .filter((entry) => new URL(entry.name).pathname.startsWith('/glyphflux/'))
             .map((entry) => ({ url: new URL(entry.name).pathname, bytes: entry.transferSize })),
         )
-        assert.equal(fetched.length, byLocale[locale].length, 'fetch reuses the eager preload')
+        assert.ok(preloads[locale].every((url) => fetched.includes(url)))
+        assert.ok(fetched.every((url) => byLocale[locale].includes(url)))
         assert.equal(new Set(fetched).size, fetched.length, 'no duplicate network requests')
         assert.deepEqual(errors, [])
         console.log(

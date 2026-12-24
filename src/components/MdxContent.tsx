@@ -223,7 +223,7 @@ function TransitionHeading({
   translatedLabel,
 }: {
   transition: string
-  returnTo: '/$locale'
+  returnTo: '/$locale' | '/$locale/projects'
   returnLabel: SourceText
   translatedLabel: SourceText
 }) {
@@ -355,6 +355,19 @@ function TransitionLink({
   )
 }
 
+// GitHub mark from Carbon Icons (IBM, Apache-2.0).
+function GitHubIcon() {
+  return (
+    <svg className="doc-icon" width="21" height="21" viewBox="0 0 32 32" aria-hidden="true">
+      <path
+        fill="currentColor"
+        fillRule="evenodd"
+        d="M16 2a14 14 0 0 0-4.43 27.28c.7.13 1-.3 1-.67v-2.38c-3.89.84-4.71-1.88-4.71-1.88a3.7 3.7 0 0 0-1.62-2.05c-1.27-.86.1-.85.1-.85a2.94 2.94 0 0 1 2.14 1.45a3 3 0 0 0 4.08 1.16a2.93 2.93 0 0 1 .88-1.87c-3.1-.36-6.37-1.56-6.37-6.92a5.4 5.4 0 0 1 1.44-3.76a5 5 0 0 1 .14-3.7s1.17-.38 3.85 1.43a13.3 13.3 0 0 1 7 0c2.67-1.81 3.84-1.43 3.84-1.43a5 5 0 0 1 .14 3.7a5.4 5.4 0 0 1 1.44 3.76c0 5.38-3.27 6.56-6.39 6.91a3.33 3.33 0 0 1 .95 2.59v3.84c0 .46.25.81 1 .67A14 14 0 0 0 16 2"
+      />
+    </svg>
+  )
+}
+
 function PaperIcon() {
   return (
     <svg
@@ -465,13 +478,34 @@ function PublicationEntry({
   )
 }
 
-function Paper({
+function RepositoryStars({ url }: { url: string }) {
+  const gt = useTranslate()
+  const projectStars = useContext(ProjectStarsContext)
+  const key = githubRepositoryKey(url)
+  const starCount = key === null ? undefined : projectStars[key]
+  if (starCount === undefined || starCount <= 0) return null
+  return (
+    <span className="project-stars">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="m12 2.5 2.96 6 6.62.96-4.79 4.67 1.13 6.59L12 17.61l-5.92 3.11 1.13-6.59L2.42 9.46l6.62-.96L12 2.5Z" />
+      </svg>
+      <span aria-hidden="true">{starCount}</span>
+      <span className="project-stars-label">
+        <span data-_gt-hash={translationHash(ui.projects.stars)}>{gt(ui.projects.stars)}</span>:{' '}
+        {starCount}
+      </span>
+    </span>
+  )
+}
+
+export function ResourceLink({
   name,
   translatedName,
   venue,
   description,
   url,
   localizedResume = false,
+  code = false,
 }: {
   name?: InvariantText
   translatedName?: SourceText
@@ -479,16 +513,17 @@ function Paper({
   description: SourceText
   url: string
   localizedResume?: boolean
+  code?: boolean
 }) {
   const gt = useTranslate()
   const locale = useLocale()
   const href = localizedResume && locale !== 'en' ? url.replace(/\.pdf$/, `_${locale}.pdf`) : url
   const displayName = translatedName ?? name
-  if (!displayName) throw new Error('Paper requires name or translatedName')
+  if (!displayName) throw new Error('ResourceLink requires name or translatedName')
   return (
     <a className="row-link pub" href={href} target="_blank" rel="noreferrer">
-      <PaperIcon />
-      <span className="pub-body">
+      {code ? <GitHubIcon /> : <PaperIcon />}
+      <span className={code ? 'pub-body repo-body' : 'pub-body'}>
         <span className="title-row">
           <span
             className="item-name"
@@ -496,9 +531,10 @@ function Paper({
           >
             {translatedName ? gt(translatedName) : name}
           </span>
-          <span className="pdf-chip">{invariant.pdf}</span>
+          <span className="pdf-chip">{code ? invariant.github : invariant.pdf}</span>
           {venue && <span className="venue">{venue}</span>}
         </span>
+        {code && <RepositoryStars url={url} />}
         <span className="item-desc" data-_gt-hash={translationHash(description)}>
           {gt(description)}
         </span>
@@ -850,12 +886,34 @@ function ResumeSkillCard({
   )
 }
 
+function ProjectLink({
+  to,
+  transition,
+  children,
+  ...props
+}: {
+  to: PageDestination
+  transition: string
+  children: ReactElement
+  className: string
+}) {
+  const locale = useLocale()
+  const handlers = useFontMorphNavigation(transition, 'card')
+  return (
+    <Link to={to} params={{ locale }} preload="viewport" {...props} {...handlers}>
+      {children}
+    </Link>
+  )
+}
+
 function Project({
   topic,
   translatedName,
   description,
   url,
   website,
+  to,
+  transition,
   languages,
   color,
 }: {
@@ -863,42 +921,41 @@ function Project({
   description: SourceText
   url: string
   website?: string
+  to?: PageDestination
+  transition?: string
   languages: string
   color: string
   topic: ProjectTopic
 }) {
   const gt = useTranslate()
-  const projectStars = useContext(ProjectStarsContext)
   const locale = useLocale()
+
   const host = new URL(website ?? url).hostname
   const destination = host === 'glyphflux.com' ? `${website}/${locale}` : (website ?? url)
-  const destinationLabel = host === 'github.com' ? invariant.github : (host as InvariantText)
-  const opensNewTab = !website
-  const repositoryKey = githubRepositoryKey(url)
-  const starCount = repositoryKey === null ? undefined : projectStars[repositoryKey]
+  const destinationLabel = to
+    ? (to.replace('/$locale', '') as InvariantText)
+    : host === 'github.com'
+      ? invariant.github
+      : (host as InvariantText)
+  const opensNewTab = !website && !to
   const languageChips = languages.split(' · ').map((language) => ({
     language: language as InvariantText,
     color: LANGUAGE_COLORS[language] ?? color,
   }))
 
-  return (
-    <a
-      className="row-link project"
-      data-project-topic={topic}
-      data-reading-anchor={`project:${url}`}
-      href={destination}
-      onClick={
-        website
-          ? (event) => {
-              event.currentTarget.hash = `theme=${document.documentElement.dataset.theme}`
-            }
-          : undefined
-      }
-      target={opensNewTab ? '_blank' : undefined}
-      rel="noreferrer"
-    >
+  const props = {
+    className: 'row-link project',
+    'data-project-topic': topic,
+    'data-reading-anchor': `project:${url}`,
+  }
+  const content = (
+    <>
       <span className="title-row">
-        <span className="item-name" data-_gt-hash={translationHash(translatedName)}>
+        <span
+          className="item-name"
+          data-font-morph={transition}
+          data-_gt-hash={translationHash(translatedName)}
+        >
           {gt(translatedName)}
         </span>
         <span className="repo-path">
@@ -918,21 +975,31 @@ function Project({
             </span>
           ))}
         </span>
-        {starCount !== undefined && starCount > 0 && (
-          <span className="project-stars">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="m12 2.5 2.96 6 6.62.96-4.79 4.67 1.13 6.59L12 17.61l-5.92 3.11 1.13-6.59L2.42 9.46l6.62-.96L12 2.5Z" />
-            </svg>
-            <span aria-hidden="true">{starCount}</span>
-            <span className="project-stars-label">
-              <span data-_gt-hash={translationHash(ui.projects.stars)}>
-                {gt(ui.projects.stars)}
-              </span>
-              : {starCount}
-            </span>
-          </span>
-        )}
+        <RepositoryStars url={url} />
       </span>
+    </>
+  )
+  if (to && transition)
+    return (
+      <ProjectLink to={to} transition={transition} {...props}>
+        {content}
+      </ProjectLink>
+    )
+  return (
+    <a
+      {...props}
+      href={destination}
+      onClick={
+        website
+          ? (event) => {
+              event.currentTarget.hash = `theme=${document.documentElement.dataset.theme}`
+            }
+          : undefined
+      }
+      target={opensNewTab ? '_blank' : undefined}
+      rel="noreferrer"
+    >
+      {content}
     </a>
   )
 }
@@ -986,7 +1053,7 @@ export const sharedMdxComponents = {
   TransitionHeading,
   TransitionLink,
   Stack,
-  Paper,
+  Paper: ResourceLink,
   Project,
   ProjectExplorer,
   ProjectGroup,

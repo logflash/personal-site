@@ -35,7 +35,7 @@ import { PAGE_MEMORY_KEY, READING_RESTORE_BOOT_SCRIPT } from '../lib/pageMemory'
 import { SCROLL_STATE_BOOT_SCRIPT } from '../lib/pageScroll'
 import readingAssetsSource from '../lib/readingAssets.ts?raw'
 import publicationAuthorsSource from '../lib/publicationAuthors.ts?raw'
-import { glyphfluxManifestUrlsByLocale } from '../generated/glyphfluxManifests'
+import { glyphfluxPreloadsByLocale } from '../generated/glyphfluxManifests'
 
 type RecordingRuntimeComponent =
   (typeof import('../components/RecordingRuntime'))['RecordingRuntime']
@@ -216,7 +216,7 @@ export const Route = createRootRoute({
         : []),
       // Keep all pairs eager, but avoid a single large response. The runtime
       // reuses these preloads and parses only the pair needed for a transition.
-      ...(glyphfluxManifestUrlsByLocale[loaderData?.locale ?? ''] ?? []).map((href) => ({
+      ...(glyphfluxPreloadsByLocale[loaderData?.locale ?? ''] ?? []).map((href) => ({
         rel: 'preload',
         as: 'fetch',
         type: 'application/json',

@@ -93,10 +93,18 @@
     }
   ],
   "redirects": [
-    { "source": "/slides", "destination": "/", "permanent": false },
-    { "source": "/slides/", "destination": "/", "permanent": false },
-    { "source": "/:deck(mmsleep|llm-arch)", "destination": "/slides/:deck", "permanent": false },
-    { "source": "/:deck(mmsleep|llm-arch)/", "destination": "/slides/:deck", "permanent": false },
+    { "source": "/slides", "destination": "/projects/slideshows", "permanent": false },
+    { "source": "/slides/", "destination": "/projects/slideshows", "permanent": false },
+    {
+      "source": "/:deck(mmsleep|llm-arch)",
+      "destination": "/slides/:deck",
+      "permanent": false
+    },
+    {
+      "source": "/:deck(mmsleep|llm-arch)/",
+      "destination": "/slides/:deck",
+      "permanent": false
+    },
     {
       "source": "/",
       "has": [{ "type": "cookie", "key": "generaltranslation.locale", "value": "en" }],
@@ -118,8 +126,14 @@
     { "source": "/", "destination": "/en", "permanent": false }
   ],
   "rewrites": [
-    { "source": "/slides/:deck(mmsleep|llm-arch)", "destination": "/slides/:deck/index.html" },
-    { "source": "/slides/:deck(mmsleep|llm-arch)/", "destination": "/slides/:deck/index.html" },
+    {
+      "source": "/slides/:deck(mmsleep|llm-arch|template)",
+      "destination": "/slides/:deck/index.html"
+    },
+    {
+      "source": "/slides/:deck(mmsleep|llm-arch|template)/",
+      "destination": "/slides/:deck/index.html"
+    },
     { "source": "/(.*)", "destination": "/api/ssr" }
   ]
 }

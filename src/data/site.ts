@@ -11,6 +11,7 @@ export type PageDestination = Extract<keyof FileRoutesByTo, `/$locale/${string}`
 export interface NavItem {
   id: string
   label: SourceText
+  returnTo?: PageDestination
   to?: PageDestination
   transition?: string
 }
@@ -39,6 +40,15 @@ const pageLinks: NavItem[] = [
   },
 ]
 
+export const morphRoutes = [
+  ...pageLinks.map(({ to, transition }) => ({
+    from: '/$locale',
+    to: to!,
+    transition: transition!,
+  })),
+  { from: '/$locale/projects', to: '/$locale/projects/slideshows', transition: 'slideshows-title' },
+]
+
 export const navItems: NavItem[] = [
   { id: 'home', label: ui.navigation.home },
   ...pageLinks,
@@ -55,6 +65,13 @@ const resumeNavItems: NavItem[] = [
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
+  if (page === 'slideshows')
+    return [
+      { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },
+      { id: 'decks', label: ui.slides.decks },
+      { id: 'template', label: ui.slides.template },
+      { id: 'code', label: ui.slides.code },
+    ]
   const current = [...pageLinks, { id: 'not-found', label: ui.navigation.notFound }].find(
     (item) => item.id === page,
   )

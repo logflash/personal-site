@@ -198,6 +198,7 @@ if (process.argv.includes('--ssr')) {
   let clock = realNow()
   let contributionCount = 11
   let starCount = 71
+  let slideshowStars = 0
   const requests = { contributions: 0, owners: 0 }
   Date.now = () => clock
   globalThis.fetch = async (input) => {
@@ -215,7 +216,7 @@ if (process.argv.includes('--ssr')) {
       return Response.json(
         PROJECT_REPOSITORIES.filter((repo) => repo.startsWith(`${owner}/`)).map((full_name) => ({
           full_name,
-          stargazers_count: starCount,
+          stargazers_count: full_name === 'logflash/slideshows' ? slideshowStars : starCount,
         })),
       )
     }
@@ -240,9 +241,12 @@ if (process.argv.includes('--ssr')) {
   try {
     checkGraph(await visit('/en'), 11)
     checkStars(await visit('/en/projects'), 71)
+    const gallery = await visit('/en/projects/slideshows')
+    assert.doesNotMatch(gallery, /class="project-stars(?:-label)?"/)
     assert.deepEqual(requests, { contributions: 1, owners: 2 })
     contributionCount = 12
     starCount = 72
+    slideshowStars = 1
     clock += 59_999
     checkGraph(await visit('/en?refreshContributions', { 'cache-control': 'no-cache' }), 11)
     assert.deepEqual(
@@ -262,6 +266,9 @@ if (process.argv.includes('--ssr')) {
     for (const locale of ['es', 'ja']) {
       assert.ok((await visit(`/${locale}`)).includes('data-contribution-date="2026-11-01"'))
       checkStars(await visit(`/${locale}/projects`), 72)
+      const starredGallery = await visit(`/${locale}/projects/slideshows`)
+      checkStars(starredGallery, 1)
+      assert.match(starredGallery, /class="project-stars"><svg [^>]*fill="currentColor"/)
     }
     assert.deepEqual(
       requests,

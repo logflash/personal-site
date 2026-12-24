@@ -58,6 +58,17 @@
   min-width: 0;
 }
 
+.repo-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+}
+
+.repo-body .item-desc {
+  grid-column: 1 / -1;
+}
+
 .title-row {
   display: flex;
   align-items: baseline;
