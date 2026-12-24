@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  gt-rrweb>glyphflux: workspace:^0.3.1
+  gt-rrweb>glyphflux: workspace:^0.3.2
   kute.js>svg-path-commander: 2.1.11
   h3-v2: npm:h3@2.0.1-rc.20
   js-yaml@>=4.0.0 <4.3.2: 4.3.2
@@ -41,7 +41,7 @@ importers:
         specifier: 3.10.5
         version: 3.10.5(ws@8.21.3)
       glyphflux:
-        specifier: workspace:^0.3.1
+        specifier: workspace:^0.3.2
         version: link:repos/glyphflux
       gt-i18n:
         specifier: 12.1.0
@@ -224,7 +224,7 @@ importers:
         specifier: '>=18.0.0 <20.0.0'
         version: 19.2.4(@types/react@19.2.18)
       glyphflux:
-        specifier: workspace:^0.3.1
+        specifier: workspace:^0.3.2
         version: link:../glyphflux
       morphdom:
         specifier: ^2.7.5
