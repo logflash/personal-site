@@ -131,12 +131,16 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
     turns.map((event) => event.data.payload.segment.to),
     [0, 1, 0, 1, 0, 1],
   )
-  const chain = timeline.filter(event => event.type === 5 && event.data?.tag === 'font-morph').slice(-7)
+  const chain = timeline
+    .filter((event) => event.type === 5 && event.data?.tag === 'font-morph')
+    .slice(-7)
   assert.equal(chain[0].data.payload.segment, undefined, 'settled navigation starts a fresh path')
   for (const [index, { data, timestamp }] of turns.entries()) {
     assert.ok(data.payload.segment.from > 0 && data.payload.segment.from < 1)
-    assert.ok(Math.abs(timestamp - chain[index].timestamp - data.payload.segment.previousElapsed) < 0.01,
-      'replay must retain the time to the last painted frame')
+    assert.ok(
+      Math.abs(timestamp - chain[index].timestamp - data.payload.segment.previousElapsed) < 0.01,
+      'replay must retain the time to the last painted frame',
+    )
   }
   const backdropEvents = await page.locator('dialog[open]').evaluate((dialog, recording) => {
     const dataTransfer = new DataTransfer()
@@ -228,7 +232,10 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
         .evaluate((canvas) => {
           const { width, height } = canvas
           const { data } = canvas.getContext('2d').getImageData(0, 0, width, height)
-          let left = width, right = -1, top = height, bottom = -1
+          let left = width,
+            right = -1,
+            top = height,
+            bottom = -1
           for (let i = 0; i < width * height; i++) {
             if (data[4 * i + 3] < 32) continue
             left = Math.min(left, i % width)
@@ -236,18 +243,29 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
             top = Math.min(top, Math.floor(i / width))
             bottom = Math.max(bottom, Math.floor(i / width))
           }
-          return right < 0 ? null : [(left + right + 1) / (2 * width), (top + bottom + 1) / (2 * height)]
+          return right < 0
+            ? null
+            : [(left + right + 1) / (2 * width), (top + bottom + 1) / (2 * height)]
         })
       assert.ok(center, `Interrupted ${locale} replay must have visible ink`)
       if (locale === 'en') {
-        const box = segmentBox((time - turn.timestamp) / leg, segment, (segment.to ? target : source).rect)
-        assert.ok(Math.abs(center[0] - box.left - box.width / 2) < box.width / 8 &&
-          Math.abs(center[1] - box.top - box.height / 2) < box.height / 3,
-          `Turn ${index}: ink at ${center}, expected within ${JSON.stringify(box)}`)
+        const box = segmentBox(
+          (time - turn.timestamp) / leg,
+          segment,
+          (segment.to ? target : source).rect,
+        )
+        assert.ok(
+          Math.abs(center[0] - box.left - box.width / 2) < box.width / 8 &&
+            Math.abs(center[1] - box.top - box.height / 2) < box.height / 3,
+          `Turn ${index}: ink at ${center}, expected within ${JSON.stringify(box)}`,
+        )
       }
       const publications = await page.frameLocator('#player iframe').locator('#cgm').count()
-      assert.equal(publications, segment.to,
-        `The destination page must already match the moving heading in ${locale}`)
+      assert.equal(
+        publications,
+        segment.to,
+        `The destination page must already match the moving heading in ${locale}`,
+      )
     }
     console.log(`Replay reconstructed a visible Glyphflux frame: ${locale}.`)
   }
