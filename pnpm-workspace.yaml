@@ -13,7 +13,7 @@ allowBuilds:
   esbuild: true
   tree-sitter-python: true
 overrides:
-  'gt-rrweb>glyphflux': workspace:^0.3.0
+  'gt-rrweb>glyphflux': workspace:^0.3.1
   kute.js>svg-path-commander: 2.1.11
   h3-v2: npm:h3@2.0.1-rc.20
   'js-yaml@>=4.0.0 <4.3.2': 4.3.2
