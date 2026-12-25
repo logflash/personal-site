@@ -21,6 +21,12 @@
           "name": "Project",
           "attributes": { "transition": "slideshows-title" },
           "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
+          "attributes": { "transition": "gt-rrweb-title" },
+          "textAttribute": "translatedName"
         }
       ],
       "targets": [

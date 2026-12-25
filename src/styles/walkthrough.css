@@ -1,0 +1,82 @@
+[data-transition-heading='gt-rrweb-title'] {
+  --font-morph-sans-weight: 600;
+}
+.walkthrough p,
+.walkthrough ul {
+  margin: 0;
+}
+.walkthrough ul {
+  padding-left: 1.3em;
+}
+.walkthrough li + li {
+  margin-top: 6px;
+}
+.walkthrough-demo {
+  --forecast-height: 222px;
+  --player-controls: 80px;
+  position: relative;
+  margin-top: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.walkthrough-demo .colophon-record {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font-size: 14px;
+}
+.walkthrough-demo .colophon-record:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.record-stop {
+  background: #c74950;
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+}
+.forecast-frame {
+  width: 100%;
+  display: block;
+  border: none;
+  height: var(--forecast-height);
+}
+.forecast-close {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--mut);
+  background: var(--bg);
+  border: none;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  font-size: 20px;
+}
+/* Keep playback controls below the short forecast instead of over its buttons. */
+.walkthrough-demo .gt-replayer:not(.gt-fs):not(:fullscreen) #stage {
+  margin-bottom: var(--player-controls);
+  overflow: visible;
+}
+.walkthrough-demo .gt-replayer:not(.gt-fs):not(:fullscreen) #scrubber {
+  top: 100%;
+  bottom: auto !important;
+  padding: 8px 0;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  background: #111318;
+  padding-inline: 12px;
+  box-sizing: border-box;
+  left: 0 !important;
+  width: 100% !important;
+  height: var(--player-controls);
+}
+.walkthrough-demo .gt-replayer.chrome-light:not(.gt-fs):not(:fullscreen) #scrubber {
+  background: #fcfbf8;
+}
+.walkthrough-demo .gt-replayer:not(.gt-fs):not(:fullscreen) #playpause {
+  display: none;
+}

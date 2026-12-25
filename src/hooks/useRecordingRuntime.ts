@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { GTReplayerBundle } from 'gt-rrweb/replay'
 
 export type RecordingRuntimeStatus = 'idle' | 'loading' | 'preparing' | 'recording'
 
@@ -8,7 +9,10 @@ export interface RecordingRequest {
 }
 
 export interface RecordingRuntimeControls {
-  status: RecordingRuntimeStatus
+  status: RecordingRuntimeStatus | 'demo' | 'replay'
+  beginDemo: () => boolean
+  endDemo: () => void
+  openReplay: (bundle: GTReplayerBundle) => void
   /** Begin fetching the recorder chunk without starting a recording. */
   prepare: () => void
   /** Start now, or as soon as the recorder chunk has loaded. */

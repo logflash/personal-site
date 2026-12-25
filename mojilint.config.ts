@@ -23,6 +23,7 @@ export default defineConfig({
       InvariantText: [
         'src/content/ui/invariants.ts',
         'src/lib/sanitizeDisplayPath.ts',
+        'src/lib/forecastFrame.ts',
         'src/components/MdxContent.tsx',
         'src/components/PublicationAuthors.tsx',
         'src/components/PublicationTools.tsx',

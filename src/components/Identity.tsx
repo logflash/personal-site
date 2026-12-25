@@ -1,8 +1,6 @@
 import ui from '../content/ui/labels'
-import type { GTReplayerBundle } from 'gt-rrweb/replay'
 import type { DragEvent, MouseEvent, PointerEvent, ReactElement } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { openShortcut, useTripleTap } from '../hooks/useTripleTap'
 import { profile } from '../data/site'
 import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
@@ -10,7 +8,6 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES, localeFromPath } from '../lib/locale
 import { parseRecording } from '../lib/recordingDrop'
 import { useLocale, useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
-import { LazyReplayOverlay } from './LazyReplayOverlay'
 
 /** Hold duration before the avatar gesture starts a localized recording. */
 const HOLD_MS = 1000
@@ -34,10 +31,9 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
   const gt = useTranslate()
   const fileRef = useRef<HTMLInputElement>(null)
   const [importError, setImportError] = useState(false)
-  const { status, prepare, start } = useRecordingRuntime()
+  const { status, prepare, start, openReplay } = useRecordingRuntime()
   const [charging, setCharging] = useState(false)
   const [dropReady, setDropReady] = useState(false)
-  const [replay, setReplay] = useState<GTReplayerBundle | null>(null)
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const prepareTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const taps = useTripleTap('/headshot.png')
@@ -98,12 +94,13 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
   const onDrop = (event: DragEvent<HTMLSpanElement>) => {
     event.preventDefault()
     setDropReady(false)
+    if (status !== 'idle') return
     const file = event.dataTransfer?.files?.[0]
     if (!file) return
     void file.text().then(
       (text) => {
         const bundle = parseRecording(text)
-        if (bundle) setReplay(bundle)
+        if (bundle) openReplay(bundle)
         else window.location.reload()
       },
       () => window.location.reload(),
@@ -135,7 +132,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
         onClickCapture={onAvatarClick}
         onDragOver={(event) => {
           event.preventDefault()
-          setDropReady(true)
+          setDropReady(status === 'idle')
         }}
         onDragLeave={() => setDropReady(false)}
         onDrop={onDrop}
@@ -165,7 +162,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
             try {
               const bundle = parseRecording(await file.text())
               setImportError(!bundle)
-              if (bundle) setReplay(bundle)
+              if (bundle) openReplay(bundle)
             } catch {
               setImportError(true)
             }
@@ -174,18 +171,6 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
         <span role="status">{importError ? gt(ui.recording.invalid) : ''}</span>
       </div>
       {renderWho ? renderWho(who) : who}
-      {replay
-        ? createPortal(
-            <LazyReplayOverlay
-              bundle={replay}
-              initialLocale={
-                localeFromPath(window.location.pathname) ?? currentLocale ?? DEFAULT_LOCALE
-              }
-              onClose={() => setReplay(null)}
-            />,
-            document.body,
-          )
-        : null}
     </>
   )
 }

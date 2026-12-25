@@ -46,7 +46,7 @@ export function MobileTopBar({ onToggleTheme, suppressLocaleInteraction }: Mobil
                 className="identity-text-link"
                 to="/$locale"
                 params={{ locale }}
-                {...(page === 'slideshows' ? {} : activeMorphHandlers)}
+                {...(pageItems?.some((item) => item.returnTo) ? {} : activeMorphHandlers)}
               >
                 {who}
               </Link>

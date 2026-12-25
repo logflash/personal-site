@@ -18,6 +18,28 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  walkthrough: {
+    intro:
+      'I created gt-rrweb at General Translation to automatically internationalize product demos.',
+    demo: 'Demo',
+    features: 'Features',
+    guide: 'Record a few changes to the forecast, then replay them in another language.',
+    forecast: 'Weather forecast',
+    boston: 'Boston',
+    madrid: 'Madrid',
+    tokyo: 'Tokyo',
+    rain: 'Light rain',
+    sun: 'Sunny',
+    cloud: 'Partly cloudy',
+    again: 'Record again',
+    preparing: 'Preparing…',
+    failed: 'Couldn’t load the demo. Please try again.',
+    local:
+      'The replay uses the same translations as the site. You can switch languages mid-replay.',
+    pointer: 'When a translation moves a button, the cursor follows it.',
+    fork: 'My fork adds support for Glyphflux transitions and synchronized scrolling.',
+    upstream: 'The General Translation monorepo, where I originally developed gt-rrweb.',
+  },
   slides: {
     credit: 'I designed and animated these presentations using',
     creditEnd: ' and custom Vue components.',

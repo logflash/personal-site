@@ -932,11 +932,6 @@ function Project({
 
   const host = new URL(website ?? url).hostname
   const destination = host === 'glyphflux.com' ? `${website}/${locale}` : (website ?? url)
-  const destinationLabel = to
-    ? (to.replace('/$locale', '') as InvariantText)
-    : host === 'github.com'
-      ? invariant.github
-      : (host as InvariantText)
   const opensNewTab = !website && !to
   const languageChips = languages.split(' · ').map((language) => ({
     language: language as InvariantText,
@@ -958,10 +953,12 @@ function Project({
         >
           {gt(translatedName)}
         </span>
-        <span className="repo-path">
-          {destinationLabel}
-          {opensNewTab && ' ↗'}
-        </span>
+        {!to && (
+          <span className="repo-path">
+            {host === 'github.com' ? invariant.github : (host as InvariantText)}
+            {opensNewTab && ' ↗'}
+          </span>
+        )}
       </span>
       <span className="item-desc" data-_gt-hash={translationHash(description)}>
         {gt(description)}

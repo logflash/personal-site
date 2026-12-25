@@ -7,6 +7,7 @@ import { GT_EVENT, GTRecorder, useRecorder } from 'gt-rrweb'
 import type { HarvestOptions, RecorderBundle } from 'gt-rrweb'
 import { useEffect, useRef, useState } from 'react'
 import type { RecordingRequest, RecordingRuntimeStatus } from '../hooks/useRecordingRuntime'
+import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import loadTranslations from '../loadTranslations'
 import { FONT_MORPH_EVENT_TAG, FONT_MORPH_RECORD_EVENT } from '../lib/fontMorph'
 import { SKILL_CARD_RECORD_EVENT } from '../lib/skillCardAnimation'
@@ -50,6 +51,7 @@ function CaptureScale({ aspect }: { aspect: number }) {
 function ResponsiveRecorder({ onComplete }: { onComplete: (bundle: RecorderBundle) => void }) {
   const gt = useTranslate()
   const { status } = useRecorder()
+  const { status: siteStatus } = useRecordingRuntime()
   const [mobile, setMobile] = useState(() => window.matchMedia(MOBILE_VIEWPORT).matches)
 
   useEffect(() => {
@@ -69,7 +71,7 @@ function ResponsiveRecorder({ onComplete }: { onComplete: (bundle: RecorderBundl
       <GTRecorder
         contentSelector=".layout"
         frame={mobile ? MOBILE_FRAME : '16:9'}
-        expose="gtRecorder"
+        expose={siteStatus === 'demo' || siteStatus === 'replay' ? false : 'gtRecorder'}
         harvest={harvest}
         labels={{
           rec: mobile ? invariant.portrait : invariant.landscape,

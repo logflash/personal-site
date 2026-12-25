@@ -2,8 +2,8 @@ import { HeadContent, Scripts, createRootRoute, redirect, useRouter } from '@tan
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { Analytics } from '@vercel/analytics/react'
-import type { RecorderBundle } from 'gt-rrweb'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import type { GTReplayerBundle } from 'gt-rrweb/replay'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { LazyReplayOverlay } from '../components/LazyReplayOverlay'
 import { NotFoundPage } from '../components/NotFoundPage'
@@ -239,18 +239,41 @@ function RootDocument({ children }: { children: ReactNode }) {
   const router = useRouter()
   const nonce = import.meta.env.SSR ? router.options.ssr?.nonce : ''
   const { locale, translations, resetContributionCue } = Route.useLoaderData()
-  const [replay, setReplay] = useState<RecorderBundle | null>(null)
+  const [replay, setReplay] = useState<GTReplayerBundle | null>(null)
+  const [demo, setDemo] = useState(false)
   const [runtime, setRuntime] = useState<RecordingRuntimeComponent | null>(null)
   const [recorderStatus, setRecorderStatus] = useState<RecordingRuntimeStatus>('idle')
   const [recordingRequest, setRecordingRequest] = useState<RecordingRequest | null>(null)
   const runtimeRef = useRef<RecordingRuntimeComponent | null>(null)
   const runtimeLoadRef = useRef<Promise<void> | null>(null)
   const nextRequestId = useRef(0)
+  // Reserve synchronously. A pending avatar hold or file read can finish
+  // before React has committed the other player's disabled controls.
+  const busy = useRef(false)
+  const status = demo ? 'demo' : replay ? 'replay' : recorderStatus
+  useLayoutEffect(() => {
+    busy.current = status !== 'idle' && status !== 'loading'
+  }, [status])
+  const beginDemo = useCallback(() => {
+    if (busy.current) return false
+    busy.current = true
+    setDemo(true)
+    return true
+  }, [])
+  const endDemo = useCallback(() => {
+    busy.current = false
+    setDemo(false)
+  }, [])
+  const openReplay = useCallback((bundle: GTReplayerBundle) => {
+    if (busy.current) return
+    busy.current = true
+    setReplay(bundle)
+  }, [])
 
   // Start fetching on pointer-down so the one-second hold normally hides the
   // network cost. A completed hold remains queued if the chunk is still loading.
   const prepareRecorder = useCallback(() => {
-    if (runtimeRef.current || runtimeLoadRef.current) return
+    if (busy.current || runtimeRef.current || runtimeLoadRef.current) return
     setRecorderStatus('loading')
     runtimeLoadRef.current = import('../components/RecordingRuntime')
       .then(({ RecordingRuntime }) => {
@@ -266,7 +289,9 @@ function RootDocument({ children }: { children: ReactNode }) {
 
   const startRecording = useCallback(
     (locales: string[]) => {
+      if (busy.current) return
       prepareRecorder()
+      busy.current = true
       setRecorderStatus('preparing')
       setRecordingRequest({ id: ++nextRequestId.current, locales })
     },
@@ -274,8 +299,15 @@ function RootDocument({ children }: { children: ReactNode }) {
   )
 
   const recorderControls = useMemo<RecordingRuntimeControls>(
-    () => ({ status: recorderStatus, prepare: prepareRecorder, start: startRecording }),
-    [prepareRecorder, recorderStatus, startRecording],
+    () => ({
+      status,
+      prepare: prepareRecorder,
+      start: startRecording,
+      beginDemo,
+      endDemo,
+      openReplay,
+    }),
+    [prepareRecorder, status, startRecording, beginDemo, endDemo, openReplay],
   )
   const RecordingRuntime = runtime
 

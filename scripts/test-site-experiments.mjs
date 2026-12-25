@@ -45,9 +45,13 @@ async function checkProjectLinks(locale) {
       'true',
     )
     assert.equal(await page.locator('.project:visible').count(), count)
-    for (const repo of ['mojilint', 'gt-rrweb', 'slideshows']) {
+    for (const destination of [
+      'https://mojilint.com',
+      `/${locale}/projects/gt-rrweb`,
+      `/${locale}/projects/slideshows`,
+    ]) {
       assert.equal(
-        await page.locator(`a.project[href="https://github.com/logflash/${repo}"]:visible`).count(),
+        await page.locator(`a.project[href="${destination}"]:visible`).count(),
         topic === 'tooling' || topic === 'unknown' ? 1 : 0,
       )
     }
@@ -286,10 +290,7 @@ try {
     await page.locator('#playBtn').click()
     await scrub(1)
     assert.equal(await frame.locator('.project:visible').count(), 4)
-    assert.equal(
-      await frame.locator('a.project[href="https://github.com/logflash/mojilint"]:visible').count(),
-      1,
-    )
+    assert.equal(await frame.locator('a.project[href^="https://mojilint.com"]:visible').count(), 1)
     assert.equal(
       await frame.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
       'true',
@@ -301,6 +302,52 @@ try {
   await page.locator('.replay-close').focus()
   await page.keyboard.press('Escape')
   await page.locator('.replay-overlay').waitFor({ state: 'hidden' })
+  await page.locator('.project [data-font-morph="gt-rrweb-title"]').click()
+  const demo = page.locator('.walkthrough-demo')
+  const record = demo.locator('.colophon-record')
+  await record.waitFor()
+  await settled(page)
+  await record.click()
+  await demo.locator('.record-stop').waitFor()
+  const forecast = demo.frameLocator('.forecast-frame')
+  await forecast.getByText('Tokyo').click()
+  await forecast.getByText('°F').click()
+  assert.ok(await page.locator('.identity-tools button').first().isDisabled())
+  await record.click()
+  await demo.locator('#flags button.active[data-loc="en"]').waitFor()
+  await demo.locator('#flags button[data-loc="ja"]').click()
+  await page.waitForFunction(() => {
+    const doc = document.querySelector('.walkthrough-demo iframe')?.contentDocument
+    return doc?.body?.innerText.includes('小雨') && doc.body.innerText.includes('66°')
+  })
+  assert.equal(await page.evaluate(() => typeof window.gtRecorder), 'undefined')
+  await demo.locator('.forecast-close').click()
+
+  // A whole-site capture must see only the passive forecast.
+  const avatar = page.locator('.avatar-hold:visible').first()
+  await avatar.hover()
+  await page.mouse.down()
+  try {
+    await stop.waitFor({ timeout: 15000 })
+  } finally {
+    await page.mouse.up()
+  }
+  assert.ok(await record.isDisabled())
+  assert.equal(await demo.locator('iframe').count(), 0)
+  await stop.click()
+  await page.waitForSelector('.replay-overlay #player iframe')
+  await page.waitForFunction(() => {
+    const doc = document.querySelector('.replay-overlay #player iframe')?.contentDocument
+    return doc?.querySelector('.walkthrough-demo .forecast') != null
+  })
+  assert.equal(await frame.locator('.walkthrough-demo iframe').count(), 0)
+  await page.locator('.replay-close').click()
+  await record.click()
+  await demo.locator('.record-stop').waitFor()
+  await page.goBack()
+  await page.locator('.project-filters').waitFor()
+  assert.ok(await page.locator('.identity-tools button').first().isEnabled())
+  console.log('Passed isolated demo capture, localized replay and navigation cleanup.')
   await context.close()
   assert.deepEqual(errors, [], 'browser errors')
 } finally {
