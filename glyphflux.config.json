@@ -25,6 +25,12 @@
         {
           "kind": "element",
           "name": "Project",
+          "attributes": { "transition": "navmemo-title" },
+          "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
           "attributes": { "transition": "mojilint-title" },
           "textAttribute": "translatedName"
         },

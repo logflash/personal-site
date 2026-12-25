@@ -11,6 +11,7 @@ import {
 import { harvestMessages } from '../lib/harvest'
 import { useEffect, useMemo, useState } from 'react'
 import { alignReplaySection } from '../lib/sectionReplay'
+import { alignReplayTimetable } from '../lib/timetable'
 import { alignReplayPronunciation } from '../lib/namePronunciation'
 import { SUPPORTED_LOCALES } from '../lib/localePath'
 import { prepareFontMorph } from '../lib/fontMorph'
@@ -83,6 +84,7 @@ export function ReplayOverlay({
       if (frame.document) {
         alignReplayPronunciation(frame.document, frame.locale)
         alignReplaySection(frame.document)
+        alignReplayTimetable(frame.document)
       }
       return directive
     },

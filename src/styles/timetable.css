@@ -1,0 +1,159 @@
+.timetable {
+  --row: 3.3em;
+  --rail: color-mix(in srgb, #3485ba 75%, var(--fg));
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.train-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  background: color-mix(in srgb, var(--side) 50%, var(--bg));
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+.timetable button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.timetable button:hover {
+  background: var(--hov);
+}
+.train-heading button,
+.timetable .tool-notes button {
+  margin-left: auto;
+  font-weight: 400;
+  padding: 9px 6px;
+  margin-block: -9px;
+}
+.timetable .tool-notes {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.timetable .tool-notes button {
+  flex: none;
+  color: var(--fg);
+}
+.train-list button {
+  padding: 6px 0;
+  margin-block-start: -6px;
+}
+.train-list button span[aria-hidden] {
+  color: var(--rail);
+}
+.train-list:not([data-position]) [data-departure='5'] {
+  display: none;
+}
+.train-list,
+.train-route {
+  box-sizing: border-box;
+  height: calc(4 * var(--row));
+  overflow: hidden;
+  overflow-anchor: none;
+}
+.train-list {
+  overflow-y: auto;
+}
+.train-list:focus-visible {
+  outline-offset: -3px;
+}
+.train-list > div,
+.train-route > div {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2em;
+  padding: 0.8em 16px;
+  box-sizing: border-box;
+  min-height: var(--row);
+}
+.train-list > div {
+  border-bottom: 1px solid var(--line);
+}
+.train-list time,
+.train-route time {
+  font: 1em var(--font-mono);
+  white-space: nowrap;
+}
+.train-list [data-departure='20'] {
+  background: color-mix(in srgb, var(--rail) 9%, transparent);
+  box-shadow: inset 3px 0 var(--rail);
+  font-weight: 600;
+  min-height: calc(2 * var(--row));
+}
+.train-list details {
+  font-size: 0.94em;
+  font-weight: 400;
+}
+.train-list summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 24px;
+  padding-block: 3px;
+}
+.train-list small {
+  margin-left: 8px;
+  background: color-mix(in srgb, #ffbe27 26%, transparent);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+.train-route {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+.train-route > div {
+  align-items: center;
+}
+.train-route i {
+  position: relative;
+  border-radius: 50%;
+  width: 0.7em;
+  height: 0.7em;
+  flex: none;
+  background: var(--rail);
+}
+.train-route > div + div i::before {
+  content: '';
+  position: absolute;
+  inset: auto calc(50% - 1px) 50%;
+  height: calc(4 * var(--row) / 3);
+  background: var(--rail);
+}
+@container (max-width: 26em) {
+  .timetable :is(.train-list, .train-route) {
+    --row: 4em;
+  }
+  .train-list > div,
+  .train-route > div {
+    gap: 0.7em;
+    padding-inline: 10px;
+  }
+  .train-heading {
+    padding-inline: 10px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+}
+@container (max-width: 18em) {
+  .timetable :is(.train-list, .train-route) {
+    --row: 5em;
+  }
+  .train-list > div {
+    display: block;
+    padding-block: 0.45em;
+  }
+  .train-list time {
+    display: block;
+    margin-bottom: 0.15em;
+  }
+  .timetable .tool-notes {
+    flex-wrap: wrap;
+  }
+}

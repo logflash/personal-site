@@ -35,8 +35,8 @@ async function checkProjectLinks(locale) {
   for (const [topic, index, count] of [
     ['ml-robotics', 1, 6],
     ['systems', 2, 2],
-    ['tooling', 3, 4],
-    ['unknown', 0, 12],
+    ['tooling', 3, 5],
+    ['unknown', 0, 13],
   ]) {
     const response = await page.goto(`${baseUrl}/${locale}/projects?topic=${topic}`)
     assert.equal(response.status(), 200)
@@ -46,6 +46,7 @@ async function checkProjectLinks(locale) {
     )
     assert.equal(await page.locator('.project:visible').count(), count)
     for (const destination of [
+      `/${locale}/projects/navmemo`,
       `/${locale}/projects/mojilint`,
       `/${locale}/projects/glyphflux`,
       `/${locale}/projects/gt-rrweb`,
@@ -69,14 +70,39 @@ async function checkProjectLinks(locale) {
 }
 
 async function checkToolPages(page, locale, width) {
-  for (const id of ['mojilint', 'glyphflux']) {
+  for (const id of ['navmemo', 'mojilint', 'glyphflux']) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
     await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
     await page.locator('.tool-demo').waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'mojilint') {
-      const next = page.locator('.orbit-nav button').last()
+    if (id === 'navmemo') {
+      const train = page.locator('.train-list')
+      const position = () =>
+        train.evaluate((el) => ({
+          y: el.scrollTop,
+          top:
+            el.querySelector('[data-departure="20"]').getBoundingClientRect().top -
+            el.getBoundingClientRect().top,
+          open: el.querySelector('details').open,
+        }))
+      for (const open of [true, false]) {
+        if (!open) await train.locator('summary').click()
+        const before = await position()
+        assert.equal(before.open, open)
+        await train.locator('button').click()
+        await page.locator('.train-route').waitFor()
+        await page.locator('.train-heading button').click()
+        assert.equal(await train.locator('[data-departure="15"]').count(), 1)
+        const restored = await position()
+        assert.equal(restored.open, open)
+        assert.ok(restored.y > before.y)
+        assert.ok(Math.abs(restored.top - before.top) <= 1)
+        await page.locator('.timetable .tool-notes button').click()
+        assert.equal(await train.locator('[data-departure="15"]').count(), 0)
+      }
+    } else if (id === 'mojilint') {
+      const next = page.locator('.orbit-demo .tool-nav button').last()
       for (let step = 0; step < 7; step++) await next.click()
       assert.match(await page.locator('.orbit-source').innerText(), /no unclassified text/)
       for (const [index, play] of ['Play', 'Reproducir', '再生'].entries()) {
@@ -150,7 +176,7 @@ try {
           )
       await settled(page)
       const expectedGap = await firstYearGap()
-      for (const [index, count] of [12, 6, 2, 4].entries()) {
+      for (const [index, count] of [13, 6, 2, 5].entries()) {
         await filters.nth(index).click()
         const topic = ['', 'ml-robotics', 'systems', 'tooling'][index]
         await page.waitForURL(`${baseUrl}/${locale}/projects${topic ? '?topic=' + topic : ''}`)
@@ -163,12 +189,12 @@ try {
         assert.equal(await page.locator('.project:visible').count(), count)
         assert.equal(await firstYearGap(), expectedGap)
         assert.equal(await filters.nth(index).getAttribute('aria-pressed'), 'true')
-        assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 12`))
+        assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 13`))
         for (const group of await page.locator('.project-group:visible').all())
           assert.ok(await group.locator('.project:visible').count())
       }
       await page.reload({ waitUntil: 'networkidle' })
-      assert.equal(await page.locator('.project:visible').count(), 4)
+      assert.equal(await page.locator('.project:visible').count(), 5)
       await filters.first().focus()
       await page.keyboard.press('Enter')
       await page.waitForURL(`${baseUrl}/${locale}/projects`)
@@ -177,7 +203,7 @@ try {
           document.querySelector('.project-filters button').getAttribute('aria-pressed') === 'true',
       )
       assert.equal(await page.evaluate(() => history.length), initialLength)
-      assert.equal(await page.locator('.project:visible').count(), 12)
+      assert.equal(await page.locator('.project:visible').count(), 13)
       await accessible(page, `${locale} ${width} projects`)
       if (locale === 'en' && width === 1440)
         await page.screenshot({ path: '.gt-experiment-projects.png', fullPage: true })
@@ -337,7 +363,7 @@ try {
     )
     await page.locator('#playBtn').click()
     await scrub(1)
-    assert.equal(await frame.locator('.project:visible').count(), 4)
+    assert.equal(await frame.locator('.project:visible').count(), 5)
     assert.equal(await frame.locator('a.project[href$="/projects/mojilint"]:visible').count(), 1)
     assert.equal(
       await frame.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
@@ -350,6 +376,41 @@ try {
   await page.locator('.replay-close').focus()
   await page.keyboard.press('Escape')
   await page.locator('.replay-overlay').waitFor({ state: 'hidden' })
+  // Start outside the demo so seeking has to reconstruct its nested scroller.
+  await page.locator('.avatar-hold:visible').first().hover()
+  await page.mouse.down()
+  await stop.waitFor({ timeout: 30000 })
+  await page.mouse.up()
+  await page.locator('.project [data-font-morph="navmemo-title"]').click()
+  await page.locator('.train-list').waitFor()
+  await settled(page)
+  await page.locator('.train-list button').click()
+  await page.locator('.train-heading button').click()
+  await page.waitForTimeout(400)
+  await stop.click()
+  await page.locator('.replay-overlay-box #stage').waitFor({ timeout: 45000 })
+  for (const locale of ['en', 'es', 'ja']) {
+    await page.locator(`#flags button[data-loc="${locale}"]`).click()
+    await scrub(0)
+    await scrub(1)
+    const train = frame.locator('.train-list')
+    assert.ok(await train.locator('details[open]').count())
+    assert.ok(
+      await train.evaluate(
+        (list) =>
+          Math.abs(
+            list.querySelector('[data-departure="20"]').getBoundingClientRect().top -
+              list.getBoundingClientRect().top,
+          ) <= 1 && list.scrollTop > 0,
+      ),
+    )
+  }
+  await page.locator('.replay-close').focus()
+  await page.keyboard.press('Escape')
+  await page.locator('.replay-overlay').waitFor({ state: 'hidden' })
+  await page.goBack()
+  await page.locator('.project-filters').waitFor()
+  await settled(page)
   await page.locator('.project [data-font-morph="gt-rrweb-title"]').click()
   const demo = page.locator('.walkthrough-demo')
   const record = demo.locator('.colophon-record')

@@ -1,4 +1,5 @@
 export const PROJECT_REPOSITORIES = [
+  'logflash/navmemo',
   'logflash/mojilint',
   'logflash/hart-mac',
   'logflash/slideshows',

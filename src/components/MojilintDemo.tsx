@@ -98,14 +98,14 @@ export function MojilintDemo() {
           )}
         </div>
       </div>
-      <div aria-live="polite" className="orbit-notes">
+      <div aria-live="polite" className="tool-notes">
         {notes.map((text, index) => (
           <div key={index} style={{ visibility: step === index ? 'visible' : 'hidden' }}>
             <Copy text={text} />
           </div>
         ))}
       </div>
-      <div className="orbit-nav">
+      <div className="tool-nav">
         <button type="button" disabled={step === 0} onClick={() => setStep(step - 1)}>
           ← <Copy text={copy.back} />
         </button>

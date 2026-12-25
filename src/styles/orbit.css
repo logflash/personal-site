@@ -91,49 +91,6 @@
   padding-top: 0.7em;
   margin-top: 0.7em;
 }
-.orbit-notes {
-  display: grid;
-  border-top: 1px solid var(--line);
-  color: var(--mut);
-  padding: 12px 16px;
-}
-.orbit-notes > div {
-  grid-area: 1/1;
-  align-self: center;
-}
-.orbit-nav {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-}
-.orbit-nav > span {
-  padding-inline: min(4cqi, 16px);
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--mut);
-}
-.orbit-nav button {
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  font: inherit;
-  color: inherit;
-  cursor: pointer;
-  padding: 6px;
-}
-.orbit-nav button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.orbit-nav button:enabled:hover {
-  background: var(--hov);
-}
-.orbit-nav button:focus-visible {
-  outline-offset: -3px;
-}
 @container (max-width:40em) {
   .orbit-body {
     grid-template-columns: 100%;
@@ -146,9 +103,5 @@
     border-top: 1px solid var(--line);
     padding: 1em;
     height: 18em;
-  }
-  .orbit-notes {
-    font-size: 13px;
-    padding: 10px 14px;
   }
 }

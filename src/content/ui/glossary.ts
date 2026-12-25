@@ -1,6 +1,7 @@
 // Translator guidance only. This module is loaded by Mojilint, never the browser.
 export default {
   Glyphflux: { invariant: true },
+  Navmemo: { invariant: true },
   Mojilint: { invariant: true },
   'gt-rrweb': { invariant: true },
   'General Translation': { invariant: true },

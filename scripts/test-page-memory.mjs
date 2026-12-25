@@ -54,7 +54,13 @@ async function checkProjectReturns(width) {
   let locale = 'en'
   const list = () => '/' + locale + '/projects?topic=tooling'
   await visit(list())
-  for (const [index, slug] of ['mojilint', 'glyphflux', 'gt-rrweb', 'slideshows'].entries()) {
+  for (const [index, slug] of [
+    'mojilint',
+    'glyphflux',
+    'gt-rrweb',
+    'slideshows',
+    'navmemo',
+  ].entries()) {
     const detail = () => '/' + locale + '/projects/' + slug
     const y = 45 + index * 28
     await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y)
