@@ -14,3 +14,7 @@
 	path = repos/mojilint
 	url = https://github.com/logflash/mojilint.git
 	branch = main
+[submodule "repos/navmemo"]
+	path = repos/navmemo
+	url = https://github.com/logflash/navmemo.git
+	branch = main

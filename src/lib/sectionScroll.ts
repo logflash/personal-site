@@ -1,5 +1,5 @@
-import { capturePosition, type ReadingPosition } from './pageMemory'
-import { pageScroller, scrollGeometry, syncScrollControls } from './pageScroll'
+import { capturePosition, viewport, type ReadingPosition } from './pageMemory'
+import { pageScroller, syncScrollControls } from './pageScroll'
 
 let releaseTrip: (() => void) | undefined
 let motion: { destination: ReadingPosition; stop: () => void } | undefined
@@ -13,31 +13,7 @@ export function stopSectionScroll() {
   releaseTrip?.()
 }
 
-export function readingTop(position: ReadingPosition, scroller = pageScroller()) {
-  if (position.section) {
-    const target = scroller.ownerDocument.getElementById(position.section)
-    if (target) {
-      const distance = scrollGeometry(scroller)(target.getBoundingClientRect().top)
-      return (
-        scroller.scrollTop + distance - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)
-      )
-    }
-  }
-  if (position.atBottom) return scroller.scrollHeight - scroller.clientHeight
-  if (position.anchor && position.offset !== undefined && position.y > 0) {
-    const anchor = [
-      ...scroller.ownerDocument.querySelectorAll<HTMLElement>('main [data-reading-anchor]'),
-    ].find((element) => element.dataset.readingAnchor === position.anchor)
-    if (anchor?.getClientRects().length) {
-      return (
-        scroller.scrollTop +
-        scrollGeometry(scroller)(anchor.getBoundingClientRect().top) -
-        position.offset
-      )
-    }
-  }
-  return position.y
-}
+export const readingTop = viewport.top
 
 // Retarget from the displayed frame. Keep the intended endpoint separate from
 // intermediate scroll events so a quick Back / Forward can finish the trip.
