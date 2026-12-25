@@ -22,6 +22,7 @@ export default defineConfig({
       LocalizedText: ['src/lib/i18n.tsx', 'src/lib/seo.ts', 'src/lib/contributionLabels.ts'],
       InvariantText: [
         'src/content/ui/invariants.ts',
+        'src/content/ui/orbit.ts',
         'src/lib/sanitizeDisplayPath.ts',
         'src/lib/forecastFrame.ts',
         'src/components/MdxContent.tsx',

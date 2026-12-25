@@ -33,7 +33,78 @@ async function readAt(page, selector) {
   return page.locator(selector).evaluate((element) => element.getBoundingClientRect().top)
 }
 
+async function checkProjectReturns(width) {
+  const page = await browser.newPage({ viewport: { width, height: 540 }, hasTouch: width === 390 })
+  page.setDefaultTimeout(12000)
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /hydrat/i.test(message.text())) errors.push(message.text())
+  })
+  const action = page.locator(
+    width === 390 ? '.transition-page-heading-action-control' : '.side-nav .resume-home-nav-link',
+  )
+  const position = () => page.evaluate(() => scrollY)
+  const visit = async (path) => {
+    await page.waitForURL(base + path)
+    await settled(page)
+  }
+  await page.goto(base + '/en/projects')
+  await settled(page)
+  await page.locator('button[data-project-topic="tooling"]').click()
+  let locale = 'en'
+  const list = () => '/' + locale + '/projects?topic=tooling'
+  await visit(list())
+  for (const [index, slug] of ['mojilint', 'glyphflux', 'gt-rrweb', 'slideshows'].entries()) {
+    const detail = () => '/' + locale + '/projects/' + slug
+    const y = 45 + index * 28
+    await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y)
+    const length = await page.evaluate(() => history.length)
+    await navigate(page, detail())
+    if (index === 1) {
+      await page.reload()
+      await settled(page)
+    }
+    if (index === 2) {
+      await page.locator('#features .hash').evaluate((link) => link.click())
+      await visit(detail() + '#features')
+    }
+    const previous = new URL(page.url())
+    const detailY = await position()
+    assert.equal(await action.getAttribute('href'), list())
+    await action.evaluate((link) => link.click())
+    await visit(list())
+    assert.equal(await page.evaluate(() => history.length), length + (index === 2 ? 3 : 2))
+    assert.ok(Math.abs((await position()) - y) < 2, slug + ' returns to its list position')
+    await page.evaluate(() => scrollTo({ top: 19, behavior: 'instant' }))
+    await page.goBack()
+    await visit(previous.pathname + previous.hash)
+    assert.ok(Math.abs((await position()) - detailY) < 2)
+    await page.goForward()
+    await visit(list())
+    assert.ok(Math.abs((await position()) - 19) < 2, 'Forward uses the new list entry')
+  }
+  const firstCard = page.locator('a.project[href$="/mojilint"]')
+  const offset = await readAt(page, 'a.project[href$="/mojilint"]')
+  await navigate(page, '/en/projects/mojilint')
+  locale = 'ja'
+  await switchLocaleInPlace(page, locale)
+  await settled(page)
+  await action.evaluate((link) => link.click())
+  await visit(list())
+  assert.ok(Math.abs((await firstCard.boundingBox()).y - offset) < 2, 'translated card offset')
+  await page.goto(base + '/ja/projects/glyphflux')
+  await settled(page)
+  await action.evaluate((link) => link.click())
+  await visit('/ja/projects')
+  assert.equal(await position(), 0)
+  await page.close()
+  console.log('Passed independent project return entries, reload, hashes and locale at', width)
+}
+
 try {
+  if (!process.argv.includes('--hash-only')) {
+    for (const width of [1440, 390]) await checkProjectReturns(width)
+  }
   for (const width of process.argv.includes('--edges-only') ? [] : [1440, 390]) {
     for (const locale of ['en', 'es', 'ja']) {
       const context = await browser.newContext({ viewport: { width, height: 850 } })
@@ -186,11 +257,12 @@ try {
       await page.locator('.project-filters button').nth(2).click()
       await navigate(page, `/${locale}`)
       await page.goBack()
+      await page.waitForURL(`${base}/${locale}/projects?topic=systems`)
       await settled(page)
       assert.equal(
         await page.locator('.project-filters button').nth(2).getAttribute('aria-pressed'),
         'true',
-        'Forward restores filter',
+        'Back restores filter',
       )
       await navigate(page, `/${locale}`)
       await navigate(page, `/${locale}/resume`)

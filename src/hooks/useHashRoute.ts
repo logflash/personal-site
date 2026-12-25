@@ -107,6 +107,7 @@ export function useBackToTop() {
     }
     void router.navigate({
       to: '.',
+      state: true,
       search: true,
       hash: '',
       resetScroll: false,

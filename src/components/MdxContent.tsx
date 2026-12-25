@@ -35,7 +35,12 @@ import { PublicationTools } from './PublicationTools'
 import { PublicationAuthors } from './PublicationAuthors'
 import { NamePronunciation } from './NamePronunciation'
 import { readValue } from '../lib/pageMemory'
-import { useRememberedDisclosure, useRememberedState } from '../hooks/usePageMemory'
+import {
+  useProjectOrigin,
+  useProjectReturn,
+  useRememberedDisclosure,
+  useRememberedState,
+} from '../hooks/usePageMemory'
 import type { publications } from '../data/publications'
 
 interface SectionContextValue {
@@ -229,6 +234,7 @@ function TransitionHeading({
 }) {
   const gt = useTranslate()
   const { locale } = rootRoute.useLoaderData()
+  const projectReturn = useProjectReturn()
 
   return (
     <TransitionPageHeading
@@ -240,6 +246,7 @@ function TransitionHeading({
           className="heading-control transition-page-heading-action-control"
           to={returnTo}
           params={{ locale }}
+          {...(returnTo === '/$locale/projects' && projectReturn)}
           title={gt(returnLabel)}
           aria-label={gt(returnLabel)}
           {...handlers}
@@ -506,6 +513,7 @@ export function ResourceLink({
   url,
   localizedResume = false,
   code = false,
+  npm = false,
 }: {
   name?: InvariantText
   translatedName?: SourceText
@@ -514,6 +522,7 @@ export function ResourceLink({
   url: string
   localizedResume?: boolean
   code?: boolean
+  npm?: boolean
 }) {
   const gt = useTranslate()
   const locale = useLocale()
@@ -522,7 +531,22 @@ export function ResourceLink({
   if (!displayName) throw new Error('ResourceLink requires name or translatedName')
   return (
     <a className="row-link pub" href={href} target="_blank" rel="noreferrer">
-      {code ? <GitHubIcon /> : <PaperIcon />}
+      {code ? (
+        <GitHubIcon />
+      ) : npm ? (
+        <svg
+          className="doc-icon"
+          aria-hidden="true"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+        >
+          <path fillRule="evenodd" d="M1 1h22v22H1zM6 6v12h6V9h3v9h3V6z" />
+        </svg>
+      ) : (
+        <PaperIcon />
+      )}
       <span className={code ? 'pub-body repo-body' : 'pub-body'}>
         <span className="title-row">
           <span
@@ -531,7 +555,9 @@ export function ResourceLink({
           >
             {translatedName ? gt(translatedName) : name}
           </span>
-          <span className="pdf-chip">{code ? invariant.github : invariant.pdf}</span>
+          <span className="pdf-chip">
+            {code ? invariant.github : npm ? invariant.npm : invariant.pdf}
+          </span>
           {venue && <span className="venue">{venue}</span>}
         </span>
         {code && <RepositoryStars url={url} />}
@@ -899,8 +925,16 @@ function ProjectLink({
 }) {
   const locale = useLocale()
   const handlers = useFontMorphNavigation(transition, 'card')
+  const projectOrigin = useProjectOrigin()
   return (
-    <Link to={to} params={{ locale }} preload="viewport" {...props} {...handlers}>
+    <Link
+      to={to}
+      params={{ locale }}
+      preload="viewport"
+      {...props}
+      {...handlers}
+      state={{ ...handlers.state, projectOrigin }}
+    >
       {children}
     </Link>
   )
@@ -911,7 +945,6 @@ function Project({
   translatedName,
   description,
   url,
-  website,
   to,
   transition,
   languages,
@@ -920,7 +953,6 @@ function Project({
   translatedName: SourceText
   description: SourceText
   url: string
-  website?: string
   to?: PageDestination
   transition?: string
   languages: string
@@ -928,11 +960,6 @@ function Project({
   topic: ProjectTopic
 }) {
   const gt = useTranslate()
-  const locale = useLocale()
-
-  const host = new URL(website ?? url).hostname
-  const destination = host === 'glyphflux.com' ? `${website}/${locale}` : (website ?? url)
-  const opensNewTab = !website && !to
   const languageChips = languages.split(' · ').map((language) => ({
     language: language as InvariantText,
     color: LANGUAGE_COLORS[language] ?? color,
@@ -953,12 +980,7 @@ function Project({
         >
           {gt(translatedName)}
         </span>
-        {!to && (
-          <span className="repo-path">
-            {host === 'github.com' ? invariant.github : (host as InvariantText)}
-            {opensNewTab && ' ↗'}
-          </span>
-        )}
+        {!to && <span className="repo-path">{invariant.github} ↗</span>}
       </span>
       <span className="item-desc" data-_gt-hash={translationHash(description)}>
         {gt(description)}
@@ -983,19 +1005,7 @@ function Project({
       </ProjectLink>
     )
   return (
-    <a
-      {...props}
-      href={destination}
-      onClick={
-        website
-          ? (event) => {
-              event.currentTarget.hash = `theme=${document.documentElement.dataset.theme}`
-            }
-          : undefined
-      }
-      target={opensNewTab ? '_blank' : undefined}
-      rel="noreferrer"
-    >
+    <a {...props} href={url} target="_blank" rel="noreferrer">
       {content}
     </a>
   )

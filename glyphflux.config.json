@@ -19,6 +19,18 @@
         {
           "kind": "element",
           "name": "Project",
+          "attributes": { "transition": "glyphflux-title" },
+          "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
+          "attributes": { "transition": "mojilint-title" },
+          "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
           "attributes": { "transition": "slideshows-title" },
           "textAttribute": "translatedName"
         },

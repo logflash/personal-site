@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { useRouter } from '@tanstack/react-router'
+import { useHydrated, useLocation, useRouter } from '@tanstack/react-router'
+import type { ProjectTopic } from '../components/ProjectExplorer'
 import { localeFromPath, pathnameForLocale } from '../lib/localePath'
 import {
   readingTop,
@@ -25,6 +26,32 @@ import {
   type ReadingSnapshot,
   type ReadingPosition,
 } from '../lib/pageMemory'
+
+declare module '@tanstack/react-router' {
+  interface HistoryState {
+    projectOrigin?: { key?: string; topic?: ProjectTopic; hash: string }
+    restoreFrom?: string
+  }
+}
+
+// Keep the list URL off the detail URL. Each visit points to its own list,
+// even if the same project appears several times in the history stack.
+export function useProjectOrigin() {
+  return useLocation({
+    select: ({ state, search, hash }) => ({ key: state.__TSR_key, topic: search.topic, hash }),
+  })
+}
+
+export function useProjectReturn() {
+  const origin = useLocation({ select: (location) => location.state.projectOrigin })
+  // A reload's history state is unavailable to the server-rendered link.
+  if (!useHydrated() || !origin) return
+  return {
+    search: { topic: origin.topic },
+    hash: origin.hash,
+    state: { restoreFrom: origin.key },
+  }
+}
 
 /** Restore after hydration, so the server and client's first render agree. */
 export function useRememberedState<T extends string | boolean>(key: string, initial: T) {
@@ -126,8 +153,11 @@ export function usePageMemory() {
         if (disposed || run !== generation) return
         const graph = document.querySelector<HTMLElement>('.cg-scroller')
         if (graph && position?.graphX !== undefined) graph.scrollLeft = position.graphX
-        const y = position ? readingTop(position) : 0
-        if (!position && hash) {
+        if (position) {
+          // Restoring a remounted column also needs a replay anchor: a seek
+          // may apply the raw scroll event before the column has its height.
+          scrollToSection(position, 'instant')
+        } else if (hash) {
           let target: HTMLElement | null = null
           try {
             target = document.getElementById(decodeURIComponent(hash))
@@ -137,11 +167,11 @@ export function usePageMemory() {
           if (hash !== 'home' && target) target.scrollIntoView({ behavior: 'instant' })
           else if (hash === 'home') pageScroller().scrollTo({ top: 0, behavior: 'instant' })
         } else {
-          pageScroller().scrollTo({ top: y, behavior: 'instant' })
+          pageScroller().scrollTo({ top: 0, behavior: 'instant' })
         }
         // Scroll and reveal in the same frame: the translated top/closed-card
         // layout must never be painted before the saved reading position.
-        syncScrollControls()
+        if (!position) syncScrollControls()
         document.documentElement.removeAttribute('data-initial-reading')
         restoring = false
       }
@@ -178,7 +208,8 @@ export function usePageMemory() {
         cancelAnimationFrame(frame)
         delete document.documentElement.dataset.initialHashTarget
         const key = toLocation.state.__TSR_key ?? ''
-        const saved = (recording() ? recorded : memory).get(key)
+        const entries = recording() ? recorded : memory
+        const saved = entries.get(key)
         // Updating filters in place should not interrupt manual scrolling.
         sameEntry =
           !pathChanged && !hashChanged && fromLocation?.searchStr !== toLocation.searchStr && !saved
@@ -190,7 +221,12 @@ export function usePageMemory() {
         animate = Boolean(
           resumeFrom || (!pathChanged && hashChanged && toLocation.hash !== 'main-content'),
         )
-        pending = switching ? (outgoing ?? captureSnapshot()) : saved
+        // Explicit returns seed a new entry. Once visited, its own snapshot
+        // always wins on Back/Forward, including after a filter change.
+        const source = pathChanged && toLocation.state.restoreFrom
+        pending = switching
+          ? (outgoing ?? captureSnapshot())
+          : (saved ?? (source ? entries.get(source) : undefined))
         // Explicit hash links preserve the current page's disclosures.
         // A newly pushed page starts fresh; history entries restore their own state.
         if (!sameEntry && (pathChanged || pending)) restoreValues(pending, !pathChanged)

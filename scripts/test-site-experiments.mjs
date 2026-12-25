@@ -46,7 +46,8 @@ async function checkProjectLinks(locale) {
     )
     assert.equal(await page.locator('.project:visible').count(), count)
     for (const destination of [
-      'https://mojilint.com',
+      `/${locale}/projects/mojilint`,
+      `/${locale}/projects/glyphflux`,
       `/${locale}/projects/gt-rrweb`,
       `/${locale}/projects/slideshows`,
     ]) {
@@ -65,6 +66,52 @@ async function checkProjectLinks(locale) {
     )
   }
   await page.close()
+}
+
+async function checkToolPages(page, locale, width) {
+  for (const id of ['mojilint', 'glyphflux']) {
+    await page.locator(`.project [data-font-morph="${id}-title"]`).click()
+    await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
+    await page.locator('.tool-demo').waitFor()
+    await settled(page)
+    const length = await page.evaluate(() => history.length)
+    if (id === 'mojilint') {
+      const next = page.locator('.orbit-nav button').last()
+      for (let step = 0; step < 7; step++) await next.click()
+      assert.match(await page.locator('.orbit-source').innerText(), /no unclassified text/)
+      for (const [index, play] of ['Play', 'Reproducir', '再生'].entries()) {
+        await page.locator('.orbit-languages button').nth(index).click()
+        assert.equal(await page.locator('.orbit-actions button').first().innerText(), play)
+        assert.equal((await page.locator('.orbit-logo').innerText()).trim(), 'Orbit')
+      }
+      await next.click()
+      assert.match(await page.locator('.orbit-source').innerText(), /literal/)
+    } else {
+      await page.locator('.glyph-track[data-rendered]').waitFor()
+      await page.locator('.glyph-demo button').last().click()
+      await page.locator('.glyph-track[data-progress="1000"]').waitFor()
+      await page.locator('.glyph-range input').fill('850')
+      assert.equal(await page.locator('.glyph-range output').innerText(), '85%')
+      const selection = page.locator('.glyph-selection')
+      await selection.scrollIntoViewIfNeeded()
+      const box = await selection.boundingBox()
+      await page.mouse.move(box.x + 2, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 })
+      await page.mouse.up()
+      assert.equal(
+        await page.evaluate(() => getSelection().toString().trim()),
+        await selection.innerText(),
+      )
+      await page.evaluate(() => getSelection().removeAllRanges())
+    }
+    await accessible(page, `${locale} ${width} ${id}`)
+    assert.equal(await page.evaluate(() => history.length), length)
+    await page.goBack()
+    await page.locator('.project-filters').waitFor()
+    await settled(page)
+    assert.equal(await page.locator('.tool-artwork').count(), 0)
+  }
 }
 
 try {
@@ -134,6 +181,7 @@ try {
       await accessible(page, `${locale} ${width} projects`)
       if (locale === 'en' && width === 1440)
         await page.screenshot({ path: '.gt-experiment-projects.png', fullPage: true })
+      await checkToolPages(page, locale, width)
 
       await page.goto(`${baseUrl}/${locale}/publications#cgm`, { waitUntil: 'networkidle' })
       const preprint = page.locator('#cgm[open]')
@@ -290,7 +338,7 @@ try {
     await page.locator('#playBtn').click()
     await scrub(1)
     assert.equal(await frame.locator('.project:visible').count(), 4)
-    assert.equal(await frame.locator('a.project[href^="https://mojilint.com"]:visible').count(), 1)
+    assert.equal(await frame.locator('a.project[href$="/projects/mojilint"]:visible').count(), 1)
     assert.equal(
       await frame.locator('.project-filters button').nth(3).getAttribute('aria-pressed'),
       'true',
@@ -348,6 +396,48 @@ try {
   await page.locator('.project-filters').waitFor()
   assert.ok(await page.locator('.identity-tools button').first().isEnabled())
   console.log('Passed isolated demo capture, localized replay and navigation cleanup.')
+
+  await page.goto(`${baseUrl}/en/projects/glyphflux`, { waitUntil: 'networkidle' })
+  await avatar.hover()
+  await page.mouse.down()
+  try {
+    await stop.waitFor({ timeout: 20000 })
+  } finally {
+    await page.mouse.up()
+  }
+  const controls = page.locator('.glyph-demo button')
+  await controls.last().click()
+  await page.waitForTimeout(180)
+  await controls.first().click()
+  await page.waitForTimeout(160)
+  await page.locator('.glyph-range input').fill('365')
+  await page.waitForTimeout(400)
+  await stop.click()
+  await page.locator('.replay-overlay-box #stage').waitFor({ timeout: 45000 })
+  for (const [locale, word] of [
+    ['en', 'Projects'],
+    ['es', 'Proyectos'],
+    ['ja', 'プロジェクト'],
+  ]) {
+    await page.locator(`#flags button[data-loc="${locale}"]`).click()
+    await scrub(0)
+    await page.locator('#playBtn').click()
+    await page.waitForFunction(() => document.querySelector('#played')?.style.width === '100%')
+    await frame.locator('.glyph-track[data-rendered][data-progress="365"]').waitFor()
+    assert.equal(await frame.locator('.glyph-start').innerText(), word)
+    assert.equal(await frame.locator('.glyph-end').innerText(), word)
+    assert.equal(await frame.locator('.glyph-range input').inputValue(), '365')
+    assert.ok(
+      await page.locator('#director canvas.tool-artwork').evaluate((canvas) =>
+        canvas
+          .getContext('2d')
+          .getImageData(0, 0, canvas.width, canvas.height)
+          .data.some((v, i) => i % 4 === 3 && v > 0),
+      ),
+    )
+  }
+  console.log('Passed interrupted controlled morph and translated replay.')
+  await page.locator('.replay-close').click()
 
   await page.goto(`${baseUrl}/ja/projects/gt-rrweb`, { waitUntil: 'networkidle' })
   await record.click()

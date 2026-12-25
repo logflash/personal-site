@@ -1,5 +1,5 @@
 import { invariant } from '../content/ui/invariants'
-import type { SourceText } from '../lib/displayText'
+import { Copy } from './Copy'
 import ui from '../content/ui/labels'
 import { useEffect, useState } from 'react'
 import { useFontMorphNavigation } from '../hooks/useFontMorphNavigation'
@@ -9,11 +9,6 @@ import { SUPPORTED_LOCALES } from '../lib/localePath'
 import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import { useRememberedDisclosure } from '../hooks/usePageMemory'
 import { pageScroller } from '../lib/pageScroll'
-
-function Copy({ text }: { text: SourceText }) {
-  const gt = useTranslate()
-  return <span data-_gt-hash={translationHash(text)}>{gt(text)}</span>
-}
 
 function TypeSpecimen() {
   const gt = useTranslate()

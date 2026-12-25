@@ -41,7 +41,10 @@ export function readingTop(position: ReadingPosition, scroller = pageScroller())
 
 // Retarget from the displayed frame. Keep the intended endpoint separate from
 // intermediate scroll events so a quick Back / Forward can finish the trip.
-export function scrollToSection(destination: ReadingPosition) {
+export function scrollToSection(
+  destination: ReadingPosition,
+  behavior: 'smooth' | 'instant' = 'smooth',
+) {
   stopSectionScroll()
   const scroller = pageScroller()
   const start = scroller.scrollTop
@@ -68,7 +71,11 @@ export function scrollToSection(destination: ReadingPosition) {
     )
     scroller.addEventListener('scroll', hold)
   }
-  if (Math.abs(distance) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (
+    behavior === 'instant' ||
+    Math.abs(distance) < 2 ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     move(end)
     syncScrollControls()
     return

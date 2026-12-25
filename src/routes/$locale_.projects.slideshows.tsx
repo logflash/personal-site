@@ -35,13 +35,13 @@ const decks = [
   {
     id: 'llm-arch',
     title: invariant.languageDeck,
-    question: ui.slides.language,
+    description: ui.slides.language,
     count: ui.slides.languageCount,
   },
   {
     id: 'mmsleep',
     title: invariant.sleepDeck,
-    question: ui.slides.sleep,
+    description: ui.slides.sleep,
     count: ui.slides.sleepCount,
   },
 ]
@@ -49,12 +49,12 @@ const decks = [
 function SlideCard({
   id,
   title,
-  question,
+  description,
   count,
 }: {
   id: string
   title?: InvariantText
-  question: SourceText
+  description: SourceText
   count?: SourceText
 }) {
   const gt = useTranslate()
@@ -87,7 +87,7 @@ function SlideCard({
       >
         {title ?? gt(ui.slides.example)}
       </h2>
-      <p data-_gt-hash={translationHash(question)}>{gt(question)}</p>
+      <p data-_gt-hash={translationHash(description)}>{gt(description)}</p>
       {count && <small data-_gt-hash={translationHash(count)}>{gt(count)}</small>}
     </article>
   )
@@ -133,7 +133,7 @@ function SlideshowsPage() {
             translationHash={translationHash(ui.slides.template)}
           />
           <div className="slide-shelf">
-            <SlideCard id="template" question={ui.slides.preview} />
+            <SlideCard id="template" description={ui.slides.preview} />
           </div>
         </section>
         <section className="section" id="code" data-reading-anchor="section:code">

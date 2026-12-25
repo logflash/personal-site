@@ -36,6 +36,7 @@ export function SectionHeading({
       <Link
         className="hash"
         to="."
+        state
         hashScrollIntoView={false}
         onClick={revisitSection}
         hash={id}
@@ -48,6 +49,7 @@ export function SectionHeading({
         <Link
           className="h-link"
           to="."
+          state
           hashScrollIntoView={false}
           onClick={revisitSection}
           hash={id}

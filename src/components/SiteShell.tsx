@@ -41,6 +41,7 @@ export function SiteShell({
           className="skip-link"
           data-_gt-hash={translationHash(ui.navigation.skip)}
           to="."
+          state
           hash="main-content"
           activeOptions={{ includeHash: true }}
           onClick={() => document.getElementById('main-content')?.focus({ preventScroll: true })}

@@ -115,8 +115,8 @@
 
 .slide-entry p {
   margin: 0;
-  flex: 1;
-  text-wrap: balance;
+  /* Put spare row height below the copy so adjacent slide counts align. */
+  flex-grow: 1;
   font-size: 14px;
   line-height: 1.5;
   color: var(--mut);

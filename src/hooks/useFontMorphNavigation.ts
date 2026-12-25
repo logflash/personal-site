@@ -104,7 +104,7 @@ export function useFontMorphNavigation(key: string, cause?: FontMorphCause) {
   }, [key, cause])
   const handlers = useResolvedFontMorphNavigation(resolveKey, remember)
   // Each visit remembers its own link, even during recording or with storage blocked.
-  return cause ? { ...handlers, state: { morphCause: cause } } : handlers
+  return { ...handlers, ...(cause && { state: { morphCause: cause } }) }
 }
 
 export function useDestinationMorphKey(key: string) {

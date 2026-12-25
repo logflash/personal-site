@@ -1,3 +1,4 @@
+import { createSpecimenReplay } from '../lib/glyphSpecimen'
 import ui from '../content/ui/labels'
 import { GTReplayer } from 'gt-rrweb/replay'
 import type { GTReplayerBundle, GTReplayerFrame } from 'gt-rrweb/replay'
@@ -72,17 +73,20 @@ export function ReplayOverlay({
     [morphTranslations],
   )
   const renderSkillCards = useMemo(() => createSkillCardReplayDirector(), [])
+  const renderSpecimen = useMemo(createSpecimenReplay, [])
+  useEffect(() => () => renderSpecimen(null), [renderSpecimen])
   const renderReplayFrame = useMemo(
     () => (frame: GTReplayerFrame) => {
       const directive = renderFontMorph(frame)
       renderSkillCards(frame)
+      renderSpecimen(frame.document, frame.overlayRoot)
       if (frame.document) {
         alignReplayPronunciation(frame.document, frame.locale)
         alignReplaySection(frame.document)
       }
       return directive
     },
-    [renderFontMorph, renderSkillCards],
+    [renderFontMorph, renderSkillCards, renderSpecimen],
   )
 
   // GTReplayer starts its clock as soon as it mounts. Load build-generated

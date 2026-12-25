@@ -3,6 +3,7 @@ import { useContext, type MouseEvent } from 'react'
 import { SitePageContext } from './SitePageContext'
 import { navItems, pageNavItems, type NavItem } from '../data/site'
 import { revisitSection, useBackToTop } from '../hooks/useHashRoute'
+import { useProjectReturn } from '../hooks/usePageMemory'
 import {
   useActiveFontMorphNavigation,
   useFontMorphNavigation,
@@ -49,6 +50,7 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
   const translate = useTranslate()
   const { locale } = rootRoute.useLoaderData()
   const backToTop = useBackToTop()
+  const projectReturn = useProjectReturn()
   const activeMorphHandlers = useActiveFontMorphNavigation()
   const page = useContext(SitePageContext)
   const pageItems = pageNavItems(`/${page}`)
@@ -82,6 +84,7 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
               key={id}
               className="resume-home-nav-link"
               to={item.returnTo ?? '/$locale'}
+              {...(item.returnTo === '/$locale/projects' && projectReturn)}
               activeOptions={{ exact: true }}
               params={{ locale }}
               {...activeMorphHandlers}
@@ -112,6 +115,7 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
           <Link
             key={id}
             to="."
+            state
             hashScrollIntoView={false}
             hash={id}
             activeOptions={{ includeHash: true }}
