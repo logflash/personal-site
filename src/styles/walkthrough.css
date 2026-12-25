@@ -55,6 +55,14 @@
   cursor: pointer;
   font-size: 20px;
 }
+@media not (forced-colors: active) {
+  .walkthrough-demo .gt-replayer #fx .gt-ring {
+    --ring-accent: var(--sun);
+  }
+  .walkthrough-demo .gt-replayer.chrome-light .gt-ring {
+    --ring-edge: var(--sun-rays);
+  }
+}
 /* Keep playback controls below the short forecast instead of over its buttons. */
 .walkthrough-demo .gt-replayer:not(.gt-fs):not(:fullscreen) #stage {
   margin-bottom: var(--player-controls);
@@ -79,4 +87,7 @@
 }
 .walkthrough-demo .gt-replayer:not(.gt-fs):not(:fullscreen) #playpause {
   display: none;
+}
+.resume-copy.walkthrough > p a {
+  text-decoration: none;
 }

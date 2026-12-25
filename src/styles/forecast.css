@@ -9,6 +9,11 @@
   font-weight: 400;
   unicode-range: U+3000-9FFF;
 }
+.forecast,
+.walkthrough-demo {
+  --sun: #ffcc58;
+  --sun-rays: #e6a634;
+}
 .forecast {
   --sky: #f4f1fb;
   --text: #242134;

@@ -124,7 +124,11 @@ dialog.replay-overlay:not([open]) {
 @media not (forced-colors: active) {
   .gt-replayer .gt-ring {
     --ring-accent: var(--acc-dark);
-    border-color: color-mix(in srgb, var(--ring-accent) 90%, transparent);
+  }
+
+  /* The player injects its default blue border after the site styles. */
+  .gt-replayer #fx .gt-ring {
+    border-color: color-mix(in srgb, var(--ring-edge, var(--ring-accent)) 90%, transparent);
   }
 
   .gt-replayer.chrome-light .gt-ring {

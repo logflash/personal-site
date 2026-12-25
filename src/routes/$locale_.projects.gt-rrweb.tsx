@@ -25,7 +25,17 @@ function WalkthroughPage() {
       <title>{`${invariant.replay} — ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough">
-        <p data-_gt-hash={translationHash(copy.intro)}>{gt(copy.intro)}</p>
+        <p>
+          <span data-_gt-hash={translationHash(copy.intro)}>{gt(copy.intro)}</span>{' '}
+          <a
+            href="https://generaltranslation.com/en-US/docs/integrations/rrweb/v12/quickstart"
+            target="_blank"
+            rel="noreferrer"
+          >
+            {invariant.replay}
+          </a>{' '}
+          <span data-_gt-hash={translationHash(copy.introEnd)}>{gt(copy.introEnd)}</span>
+        </p>
         <section className="section" id="demo" data-reading-anchor="section:demo">
           <SectionHeading
             level={3}
@@ -44,7 +54,7 @@ function WalkthroughPage() {
             translationHash={translationHash(copy.features)}
           />
           <ul>
-            {[copy.local, copy.pointer].map((text) => (
+            {[copy.local, copy.pointer, copy.avatar].map((text) => (
               <li key={translationHash(text)} data-_gt-hash={translationHash(text)}>
                 {gt(text)}
               </li>

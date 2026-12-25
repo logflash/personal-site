@@ -19,8 +19,8 @@ const messages = {
     theme: 'Toggle theme',
   },
   walkthrough: {
-    intro:
-      'I created gt-rrweb at General Translation to automatically internationalize product demos.',
+    intro: 'I created',
+    introEnd: 'at General Translation to automatically internationalize product demos.',
     demo: 'Demo',
     features: 'Features',
     guide: 'Record a few changes to the forecast, then replay them in another language.',
@@ -37,6 +37,8 @@ const messages = {
     local:
       'The replay uses the same translations as the site. You can switch languages mid-replay.',
     pointer: 'When a translation moves a button, the cursor follows it.',
+    avatar:
+      'Holding my avatar in the top left starts the site-wide recorder I built with gt-rrweb.',
     fork: 'My fork adds support for Glyphflux transitions and synchronized scrolling.',
     upstream: 'The General Translation monorepo, where I originally developed gt-rrweb.',
   },

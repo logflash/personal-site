@@ -348,6 +348,37 @@ try {
   await page.locator('.project-filters').waitFor()
   assert.ok(await page.locator('.identity-tools button').first().isEnabled())
   console.log('Passed isolated demo capture, localized replay and navigation cleanup.')
+
+  await page.goto(`${baseUrl}/ja/projects/gt-rrweb`, { waitUntil: 'networkidle' })
+  await record.click()
+  await demo.locator('.record-stop').waitFor()
+  await forecast.getByText('東京').click()
+  const madrid = forecast.getByText('マドリード')
+  const hit = await madrid.evaluate((el) => ({
+    x: Math.round(el.clientWidth * 0.8),
+    y: Math.round(el.clientHeight * 0.3),
+  }))
+  await madrid.click({ position: hit })
+  await record.click()
+  await page.waitForFunction(
+    () => document.querySelector('.walkthrough-demo #played')?.style.width === '100%',
+  )
+  for (const language of ['es', 'en', 'ja']) {
+    await demo.locator(`#flags button[data-loc="${language}"]`).click()
+    await page.waitForFunction(() => {
+      const player = document.querySelector('.walkthrough-demo')
+      const iframe = player.querySelector('iframe')
+      const target = iframe.contentDocument.querySelector('.forecast-tabs [aria-pressed="true"]')
+      const rect = target.getBoundingClientRect()
+      const box = iframe.getBoundingClientRect()
+      const scale = box.width / iframe.clientWidth
+      const cursor = player.querySelector('#cursor').getBoundingClientRect()
+      const x = ((cursor.left - box.left) / scale - rect.left) / rect.width
+      const y = ((cursor.top - box.top) / scale - rect.top) / rect.height
+      return Math.abs(x - 0.8) < 0.04 && Math.abs(y - 0.3) < 0.05
+    })
+  }
+  console.log('Passed relative click positioning across translated button sizes.')
   await context.close()
   assert.deepEqual(errors, [], 'browser errors')
 } finally {

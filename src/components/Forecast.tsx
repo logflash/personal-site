@@ -23,13 +23,13 @@ function Sky({ sky }: { sky: string }) {
     >
       {sky !== 'rain' && (
         <g transform={sky === 'sun' ? 'translate(62 48)' : 'translate(76 36)'}>
-          <circle r="22" fill="#ffcc58" stroke="#b37b24" strokeWidth="1.6" />
+          <circle r="22" fill="var(--sun)" stroke="#b37b24" strokeWidth="1.6" />
           {Array.from({ length: 12 }, (_, i) => (
             <path
               key={i}
               transform={`rotate(${i * 30})`}
               d="M0 -30v-8"
-              stroke="#e6a634"
+              stroke="var(--sun-rays)"
               strokeWidth="3.5"
             />
           ))}
