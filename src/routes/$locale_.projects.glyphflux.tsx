@@ -17,7 +17,7 @@ function GlyphfluxPage() {
       name={invariant.glyphflux}
       heading={<Heading components={pageMdxComponents} />}
       intro={[copy.developed, copy.glyphEnd]}
-      href={`https://glyphflux.com/${locale}`}
+      href={`https://glyphflux.logflash.dev/${locale}`}
       guide={copy.glyphGuide}
       features={[copy.geometry, copy.motion, copy.site]}
       code={<PackageLinks repo={invariant.glyphfluxRepo} pkg={invariant.glyphfluxPackage} />}

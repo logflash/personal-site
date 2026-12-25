@@ -16,7 +16,7 @@ function MojilintPage() {
       name={invariant.mojilint}
       heading={<Heading components={pageMdxComponents} />}
       intro={[copy.built, copy.mojiEnd]}
-      href="https://mojilint.com"
+      href="https://mojilint.logflash.dev"
       guide={copy.mojiGuide}
       features={[
         copy.trace,
