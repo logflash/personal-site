@@ -103,6 +103,51 @@ async function checkProjectReturns(width) {
   await action.evaluate((link) => link.click())
   await visit('/ja/projects')
   assert.equal(await position(), 0)
+
+  // The timetable is a second scroll container within the same history entry.
+  await navigate(page, '/ja/projects/navmemo')
+  const trains = page.locator('.train-list')
+  const express = trains.locator('[data-departure="20"]')
+  await express.locator('summary').click()
+  await trains.evaluate((el) => (el.scrollTop += 7))
+  const trainOffset = () =>
+    trains.evaluate(
+      (el) =>
+        el.querySelector('[data-departure="20"]').getBoundingClientRect().top -
+        el.getBoundingClientRect().top,
+    )
+  const original = await trainOffset()
+  async function checkTrain() {
+    const offset = await trainOffset()
+    assert.ok(
+      Math.abs(offset - original) <= 1,
+      `train moved from ${original} to ${offset} at ${width}px`,
+    )
+    assert.equal(await express.locator('details').evaluate((el) => el.open), true)
+  }
+  await switchLocaleInPlace(page, 'es')
+  await settled(page)
+  await checkTrain()
+  const leaveAndReturn = async () => {
+    await action.evaluate((link) => link.click())
+    await visit('/es/projects')
+    await page.goBack()
+    await visit('/es/projects/navmemo')
+  }
+  await leaveAndReturn()
+  await checkTrain()
+  await express.locator('button').evaluate((button) => button.click())
+  await page.locator('.train-route').waitFor()
+  await leaveAndReturn()
+  await page.locator('.train-heading button').click()
+  await checkTrain()
+  assert.equal(await trains.locator('[data-departure="15"]').count(), 1)
+  await page.goForward()
+  await visit('/es/projects')
+  await page.goBack()
+  await visit('/es/projects/navmemo')
+  await checkTrain()
+  assert.equal(await trains.locator('[data-departure="15"]').count(), 1)
   await page.close()
   console.log('Passed independent project return entries, reload, hashes and locale at', width)
 }

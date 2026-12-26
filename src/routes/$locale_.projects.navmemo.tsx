@@ -18,7 +18,7 @@ function NavmemoPage() {
       intro={[copy.lead, copy.intro]}
       href="https://navmemo.logflash.dev"
       guide={copy.guide}
-      features={[copy.visit, copy.panels, copy.anchor, copy.session, copy.site]}
+      features={[copy.visit, copy.site, copy.panels, copy.anchor, copy.session]}
       code={<PackageLinks repo={invariant.navmemoRepo} pkg={invariant.navmemoPackage} />}
     >
       <NavmemoDemo />

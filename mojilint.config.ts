@@ -32,7 +32,7 @@ export default defineConfig({
         'src/components/MobileTopBar.tsx',
       ],
     },
-    sourceProps: { Copy: ['text'] },
+    sourceProps: { Copy: ['text'], TrainLabel: ['text'] },
     textMaps: ['labels'],
     metadataFields: ['jobTitle'],
     scriptFiles: ['src/routes/__root.tsx'],

@@ -20,14 +20,20 @@ const messages = {
   },
   navmemo: {
     lead: { text: 'I developed', context: 'introduce Navmemo and its purpose' },
-    intro: 'to keep your place when you return to a page, even if its layout has changed.',
-    guide: 'Open the 10:20 Airport Express, then return to the timetable.',
+    intro: 'to remember where readers left off as they navigate between pages or switch languages.',
+    guide:
+      'Try the mini browser below. Expand a train’s stops and switch languages, or open a train and use the back arrow. Watch which train stays in view and which stops stay open.',
+    forward: 'Forward',
+    browser: 'Train browser',
+    translated:
+      'The timetable changed languages. The same departures and open stops stayed in view.',
     session: 'Optional session storage keeps your place across reloads in the same tab.',
-    visit: 'Each visit keeps its own place, even when two visits share a URL.',
+    visit: 'Back and Forward restore each visit separately, even for the same URL.',
     panels: 'Navmemo restores filters and open panels before it scrolls.',
-    anchor: 'I give each row a stable ID so Navmemo can find it again when the list changes.',
-    site: 'On this site, you can switch languages without losing your place.',
-    remember: 'Try closing the list of stops before you open the route.',
+    anchor: 'Stable IDs keep the same item in view when new rows appear above it.',
+    site: 'I pair translated pages so Navmemo can find the same section even when the text wraps differently.',
+    remember:
+      'Select a train name to see its route. The arrows above revisit earlier or later pages.',
     departures: 'Departures',
     airport: 'Airport Express',
     local: 'Harbor Local',
@@ -37,8 +43,11 @@ const messages = {
     airportStop: 'Airport',
     stops: 'Stops',
     return: 'Back to departures',
-    added: 'A new 10:15 train has been added above yours.',
-    restored: 'The 10:20 and its stops are just as you left them. Scroll up to see the new train.',
+    added: 'A 10:15 train was added.',
+    route:
+      'The toolbar’s back arrow revisits the timetable. The link above the route adds a new visit to history. Both restore the scroll position and open stops.',
+    restored:
+      'Navmemo kept the same part of the timetable in view, even with the extra 10:15 train.',
     newTrain: 'New',
   },
   tools: {

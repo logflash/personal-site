@@ -69,6 +69,25 @@ async function checkProjectLinks(locale) {
   await page.close()
 }
 
+function timetablePosition(list) {
+  const bounds = list.getBoundingClientRect()
+  const express = list.querySelector('[data-departure="20"]')
+  const previous = express.previousElementSibling
+  const time = document.createRange()
+  time.selectNodeContents(previous.querySelector('time'))
+  const text = time.getBoundingClientRect()
+  // Replay may scale the whole iframe. Compare offsets in the list's CSS pixels.
+  return {
+    y: list.scrollTop,
+    cut: (bounds.top - text.top) / text.height,
+    top: ((express.getBoundingClientRect().top - bounds.top) * list.clientHeight) / bounds.height,
+    partial:
+      previous.getBoundingClientRect().top < bounds.top &&
+      previous.getBoundingClientRect().bottom > bounds.top,
+    open: express.querySelector('details').open,
+  }
+}
+
 async function checkToolPages(page, locale, width) {
   for (const id of ['navmemo', 'mojilint', 'glyphflux']) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
@@ -78,29 +97,76 @@ async function checkToolPages(page, locale, width) {
     const length = await page.evaluate(() => history.length)
     if (id === 'navmemo') {
       const train = page.locator('.train-list')
-      const position = () =>
-        train.evaluate((el) => ({
-          y: el.scrollTop,
-          top:
-            el.querySelector('[data-departure="20"]').getBoundingClientRect().top -
-            el.getBoundingClientRect().top,
-          open: el.querySelector('details').open,
-        }))
+      const express = train.locator('[data-departure="20"]')
+      const arrows = page.locator('.train-arrows button')
+      const hint = page.locator('.timetable .tool-notes')
+      const position = () => train.evaluate(timetablePosition)
+      await page.locator('.train-list[data-position]').waitFor()
+      const initial = await position()
+      assert.ok(initial.cut > 0.2 && initial.cut < 0.8)
       for (const open of [true, false]) {
-        if (!open) await train.locator('summary').click()
+        if (open) await express.locator('summary').click()
         const before = await position()
         assert.equal(before.open, open)
-        await train.locator('button').click()
+        assert.ok(Math.abs(before.top - initial.top) <= 1)
+        await express.locator('button').click()
         await page.locator('.train-route').waitFor()
+        assert.match(await hint.innerText(), /10:15/)
+        await arrows.first().click()
+        const back = await position()
+        assert.equal(await page.locator(':focus').getAttribute('id'), 'train-20')
+        assert.equal(back.open, open)
+        assert.ok(back.partial && Math.abs(back.top - before.top) <= 1)
+        await arrows.nth(1).click()
+        assert.ok(await page.locator('.train-heading button:focus').count())
+        assert.doesNotMatch(await hint.innerText(), /10:15/)
         await page.locator('.train-heading button').click()
         assert.equal(await train.locator('[data-departure="15"]').count(), 1)
         const restored = await position()
         assert.equal(restored.open, open)
         assert.ok(restored.y > before.y)
         assert.ok(Math.abs(restored.top - before.top) <= 1)
-        await page.locator('.timetable .tool-notes button').click()
+        await express.locator('summary').click()
+        await arrows.first().click()
+        await arrows.first().click()
+        assert.equal((await position()).open, open)
+        await arrows.nth(1).click()
+        await arrows.nth(1).click()
+        assert.equal((await position()).open, !open)
+        const nextLocale = locale === 'es' ? 'ja' : 'es'
+        await page.locator('.train-toolbar select').selectOption(nextLocale)
+        await page.locator(`.timetable [lang="${nextLocale}"] .train-list`).waitFor()
+        assert.equal((await position()).open, !open)
+        assert.ok(Math.abs((await position()).top - before.top) <= 1)
+        assert.equal(await page.locator('html').getAttribute('lang'), locale)
+        await train.locator('[data-departure="30"] button').click()
+        assert.doesNotMatch(await hint.innerText(), /10:15/)
+        await page.locator('.train-heading button').click()
+        assert.doesNotMatch(await hint.innerText(), /10:15/)
+        assert.equal(await train.locator('[data-departure="15"]').count(), 1)
+        await arrows.last().click()
         assert.equal(await train.locator('[data-departure="15"]').count(), 0)
+        assert.equal((await position()).y, initial.y)
       }
+      // A user-chosen offset must win over the reset preview, even when
+      // expanding the preceding departure shifts the selected train down.
+      await train.evaluate((el) => (el.scrollTop += 11))
+      await train.locator('[data-departure="5"] summary').click()
+      const moved = await position()
+      await express.locator('button').press('Enter')
+      assert.ok(
+        await page.locator('.train-heading button').evaluate((el) => el === document.activeElement),
+      )
+      await page.keyboard.press('Enter')
+      assert.ok(await express.locator('button').evaluate((el) => el === document.activeElement))
+      assert.ok(Math.abs((await position()).top - moved.top) <= 1)
+      await arrows.last().click()
+      await train.evaluate((el) => (el.scrollTop = 0))
+      await train.locator('[data-departure="40"] button').press('Enter')
+      await page.keyboard.press('Enter')
+      assert.equal((await position()).y, 0)
+      assert.ok(await page.locator('.train-list:focus').count())
+      await arrows.last().click()
     } else if (id === 'mojilint') {
       const next = page.locator('.orbit-demo .tool-nav button').last()
       for (let step = 0; step < 7; step++) await next.click()
@@ -384,7 +450,12 @@ try {
   await page.locator('.project [data-font-morph="navmemo-title"]').click()
   await page.locator('.train-list').waitFor()
   await settled(page)
-  await page.locator('.train-list button').click()
+  await page.locator('[data-departure="20"] summary').click()
+  await page.locator('.train-toolbar select').selectOption('es')
+  await page.locator('[data-train-language="es"] .train-list').waitFor()
+  const recorded = await page.locator('.train-list').evaluate(timetablePosition)
+  assert.ok(recorded.partial)
+  await page.locator('[data-departure="20"] button').click()
   await page.locator('.train-heading button').click()
   await page.waitForTimeout(400)
   await stop.click()
@@ -394,16 +465,11 @@ try {
     await scrub(0)
     await scrub(1)
     const train = frame.locator('.train-list')
-    assert.ok(await train.locator('details[open]').count())
-    assert.ok(
-      await train.evaluate(
-        (list) =>
-          Math.abs(
-            list.querySelector('[data-departure="20"]').getBoundingClientRect().top -
-              list.getBoundingClientRect().top,
-          ) <= 1 && list.scrollTop > 0,
-      ),
-    )
+    assert.equal(await frame.locator('.train-toolbar select').inputValue(), 'es')
+    assert.equal(await frame.locator('.train-heading').innerText(), 'Salidas')
+    const replayed = await train.evaluate(timetablePosition)
+    assert.ok(replayed.open && replayed.partial)
+    assert.ok(Math.abs(replayed.top - recorded.top) <= 1)
   }
   await page.locator('.replay-close').focus()
   await page.keyboard.press('Escape')

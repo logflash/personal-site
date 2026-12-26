@@ -10,6 +10,7 @@ const labels = {
   navmemo: 'Navmemo',
   navmemoRepo: 'logflash/navmemo',
   navmemoPackage: 'navmemo',
+  trainHost: 'trains.test',
   mojilint: 'Mojilint',
   glyphfluxRepo: 'logflash/glyphflux',
   mojilintRepo: 'logflash/mojilint',
