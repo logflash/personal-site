@@ -51,7 +51,7 @@ function PacbotPage() {
           <Copy text={copy.intro} />
         </p>
         <Section id="architecture" source={copy.architecture}>
-          <div className="pac-system">
+          <div className="pac-system" data-project-topic="systems">
             <ComponentCard id="tracker" />
             <div className="pac-message">
               <Copy text={copy.position} />

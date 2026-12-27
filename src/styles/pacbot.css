@@ -1,5 +1,5 @@
 .pac-system {
-  --pac-wall: color-mix(in srgb, #528ec2 53%, var(--bg));
+  --pac-wall: color-mix(in srgb, var(--topic-color, currentColor) 36%, var(--bg));
   --pac-floor: color-mix(in srgb, #cd9f6b 60%, var(--bg));
   --pac-rim: color-mix(in srgb, #ffe5b6 85%, var(--bg));
   --pac-front: #b47a47;

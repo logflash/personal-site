@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
+import { checkSolarWiring } from './regression/solar-wiring.mjs'
 
 const baseUrl = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5174'
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
@@ -89,13 +90,58 @@ function timetablePosition(list) {
 }
 
 async function checkToolPages(page, locale, width) {
-  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot']) {
+  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot', 'solar']) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
     await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
-    await page.locator('.tool-demo').waitFor()
+    await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'pacbot') {
+    if (id === 'solar') {
+      await checkSolarWiring(page)
+      const circuit = page.locator('.solar-circuit')
+      const controls = circuit.locator(':scope > .tool-switch button')
+      const height = await circuit.evaluate((el) => el.offsetHeight)
+      for (const [index, trace] of ['gate', 'feed', 'return', 'sensor'].entries()) {
+        await controls.nth(index).click()
+        assert.ok(await circuit.locator(`.solar-sheet .solar-${trace}`).first().isVisible())
+        assert.equal(await circuit.evaluate((el) => el.offsetHeight), height)
+      }
+      await circuit.locator('.solar-zoom').click()
+      const viewer = circuit.getByRole('dialog')
+      await viewer.locator('.tool-switch button').nth(1).click()
+      assert.ok(await viewer.locator('.solar-feed').isVisible())
+      await page.keyboard.press('Escape')
+      await viewer.waitFor({ state: 'hidden' })
+      const build = page.locator('.solar-build')
+      for (const i of [1, 0, 2]) {
+        await build.locator('button').nth(i).click()
+        assert.equal(await build.getAttribute('data-part'), String(i))
+      }
+      const trials = page.locator('.solar-trials')
+      for (const [i, power] of [9.8, 16, 10.7, 8.25].entries()) {
+        await trials.locator('button').nth(i).click()
+        assert.equal(
+          await trials.locator('tbody tr').first().locator('td').last().innerText(),
+          power + ' mW',
+        )
+      }
+      const slider = page.locator('.solar-duty input')
+      for (const duty of ['4', '100', '38']) {
+        await slider.fill(duty)
+        assert.equal(await page.locator('.solar-duty output').innerText(), duty + '%')
+        assert.match(await page.locator('.solar-readings strong').innerText(), /\d+ mW/)
+      }
+      await page.goBack()
+      await page.locator('.project-filters').waitFor()
+      await settled(page)
+      await page.goForward()
+      await circuit.waitFor()
+      await settled(page)
+      assert.equal(await controls.nth(1).getAttribute('aria-pressed'), 'true')
+      assert.equal(await slider.inputValue(), '38')
+      assert.equal(await build.getAttribute('data-part'), '2')
+      assert.equal(await trials.locator('button').last().getAttribute('aria-pressed'), 'true')
+    } else if (id === 'pacbot') {
       const diagram = page.locator('.pac-diagram')
       const controls = diagram.locator('button')
       const height = await diagram.evaluate((el) => el.offsetHeight)

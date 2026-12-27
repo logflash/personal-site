@@ -18,8 +18,65 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  solar: {
+    reconstruction:
+      'I reconstructed this layout from my bench photo and firmware. The labels show how the parts connect. Check the transistor leads and sensor header on the actual parts before wiring them.',
+    perturb: 'Perturb and observe (P&O)',
+    gradient: 'Gradient descent (GD)',
+    fixed:
+      'The controller changes the duty cycle by one timer count and checks the panel voltage and power. If power rises, it keeps stepping in the same direction. If power falls, it reverses.',
+    variable:
+      'The controller probes one count ahead to estimate the slope of the power curve. The slope determines both direction and step size, so it takes larger steps on steeper slopes.',
+    trial:
+      'I averaged three trials per method at each starting duty cycle. Once the controller settled, I measured the voltage across the resistor with a multimeter to calculate how much power reached the load.',
+    start: 'Starting duty cycle',
+    load: 'Load',
+    panel: 'Panel',
+    method: 'Method',
+    title: 'Solar Charging Controller',
+    on: 'Switch on',
+    off: 'Switch off',
+    charging:
+      'With Q1 on, the panel supplies the load through the inductor L1, which stores energy in its magnetic field.',
+    discharging:
+      'With Q1 off, L1 releases stored energy. The current keeps flowing through the load and back through the diode D2.',
+    zoom: 'Enlarge schematic',
+    duty: 'Duty cycle',
+    source:
+      'Teensy firmware for manual control, power measurements, and maximum power point tracking (MPPT).',
+    report: 'Project report',
+    summary:
+      'Circuit design, experimental setup, and measurements across four starting duty cycles.',
+    intro:
+      'I wanted to learn how a solar charger works, down to the individual components. I built one on a breadboard, used a camping lamp as the sun, and wired up a 100 Ω resistor in place of a battery.',
+    hardware: 'Schematic',
+    circuit:
+      'I designed a buck converter to step down the panel voltage. To keep the transistor Q1 fully on, its gate had to stay several volts above its rising source voltage. That required me to design a custom charge pump.',
+    gate: 'Gate drive',
+    sensor: 'Sensor',
+    sensing:
+      'I connected the INA3221 between the panel and the converter. It measures the voltage drop across a 100 mΩ shunt to sense current and sends readings to the Teensy over I²C.',
+    bootstrap:
+      'With Q1 off, D1 charges C1. When Q1 turns on, C1 lifts the gate driver’s supply with the source. This drawing corrects D1’s connection to VB in Figure 9 of my report.',
+    close: 'Close schematic',
+    bench: 'Validation',
+    board: 'Breadboard',
+    converter: 'Converter',
+    clip: 'The metal tab on Q1 doubles as its drain terminal. I clipped the panel lead from the sensor straight to that tab, which made it easy to swap in a bench supply for testing.',
+    control:
+      'I programmed the Teensy to send pulses to the gate driver. A 10 Ω resistor between the driver and Q1 helps damp the oscillations that fast switching can cause.',
+    calibration:
+      'I wired the panel to channel 1 of the INA3221 board and checked its voltage and current readings against a multimeter under different lighting conditions.',
+    guide:
+      'I started with a knob that set the duty cycle, the fraction of each period that Q1 stays on. Turning it changed the effective load on the panel. Here’s the power I measured as I swept through the full range.',
+    measured: 'Panel power',
+    result:
+      'The curve has several peaks. To see where the controller would settle, I programmed the Teensy to search for maximum panel power in two ways.',
+    lesson:
+      'At every starting point, GD drew less power from the panel but delivered more to the resistor. The converter’s efficiency depended on where the controller settled.',
+  },
   pacbot: {
-    title: 'Pacbot',
+    title: 'Pacbot Infrastructure',
     intro:
       'In the Pacbot Robotics Competition, student teams build autonomous robots that play Pac-Man in real time in a physical maze. I built the software that tracks the robot, simulates its encounters with virtual ghosts, and streams the game state back to browsers and robot clients.',
     architecture: 'Architecture',
