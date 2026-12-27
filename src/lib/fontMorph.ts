@@ -8,7 +8,7 @@ import { createPreparedGlyphfluxLoader } from './preparedGlyphflux'
 
 // Only Vite's bundled worker can be used through this policy. Keep the
 // default policy closed to arbitrary script and worker URLs.
-const workerPolicy = (
+const trustedTypes = (
   globalThis as {
     trustedTypes?: {
       createPolicy(
@@ -19,8 +19,16 @@ const workerPolicy = (
       }
     }
   }
-).trustedTypes?.createPolicy('glyphflux-worker', { createScriptURL: () => outlineWorkerUrl })
-const workerUrl = workerPolicy?.createScriptURL('') ?? outlineWorkerUrl
+).trustedTypes
+// The document keeps its policy across Vite updates, including manifest rebuilds.
+function createWorkerUrl() {
+  const policy = trustedTypes?.createPolicy('glyphflux-worker', {
+    createScriptURL: () => outlineWorkerUrl,
+  })
+  return policy?.createScriptURL('') ?? outlineWorkerUrl
+}
+const workerUrl = import.meta.hot?.data.workerUrl ?? createWorkerUrl()
+if (import.meta.hot) import.meta.hot.data.workerUrl = workerUrl
 
 const loadPreparedOutlines = createPreparedGlyphfluxLoader(
   glyphfluxManifestByKey,

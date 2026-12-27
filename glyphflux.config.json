@@ -31,6 +31,12 @@
         {
           "kind": "element",
           "name": "Project",
+          "attributes": { "transition": "pacbot-title" },
+          "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
           "attributes": { "transition": "mojilint-title" },
           "textAttribute": "translatedName"
         },

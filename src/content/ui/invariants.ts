@@ -7,6 +7,7 @@ const labels = {
   handle: '@logflash',
   email: 'ian [at] ianlh [dot] com',
   glyphflux: 'Glyphflux',
+  pacbotRepo: 'Pacbot-Competition/Pacbot-2',
   navmemo: 'Navmemo',
   navmemoRepo: 'logflash/navmemo',
   navmemoPackage: 'navmemo',

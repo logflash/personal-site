@@ -11,7 +11,7 @@ import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 import '../styles/walkthrough.css'
 
-function Section({
+export function Section({
   id,
   source,
   children,

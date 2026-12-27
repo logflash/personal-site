@@ -18,6 +18,43 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  pacbot: {
+    title: 'Pacbot',
+    intro:
+      'In the Pacbot Robotics Competition, student teams build autonomous robots that play Pac-Man in real time in a physical maze. I built the software that tracks the robot, simulates its encounters with virtual ghosts, and streams the game state back to browsers and robot clients.',
+    architecture: 'Architecture',
+    tracking: 'Computer vision',
+    camera: 'Camera views',
+    upper: 'Camera 1',
+    lower: 'Camera 2',
+    projector: 'Projector',
+    scale: '3.5 in per cell · 7 in per corridor',
+    grid: 'Maze coordinates',
+    observed:
+      "The ceiling projector casts the white pellets and four colored ghost positions onto the maze floor, in real-time as the game server sends new updates. The cameras track the robot using ArUco markers at the corners of each maze half and at the robot's position.",
+    corrected:
+      'The first camera covers rows 0–15. Adding 16 to the second camera’s row numbers gives rows 16–30. The robot and ghosts now share one map, with the robot at row 5, column 18.',
+    projection:
+      'I used OpenCV to correct for perspective in each half of the maze. Four corner markers let me map the robot’s position without transforming the entire camera frame.',
+    position: 'Position (5, 18) · 3 bytes',
+    snapshot: 'Game state · 159 bytes',
+    movement: 'Position updates',
+    engine: 'Game loop',
+    broadcast: 'Live updates',
+    engineInfo:
+      'I implemented the game clock and ghost behavior in Go. The simulation runs independently of the camera. Initially, the engine moves all four ghosts together every 12 ticks, checks for collisions, and plans their next moves using the original Pac-Man’s targeting algorithms.',
+    interpolation:
+      'If the tracker skips cells, e.g., by jumping from (3, 15) to (5, 18), the engine uses breadth-first search to find a shortest path around the wall. I added ghost collision checks and pellet collection at every step along that path.',
+    brokerInfo:
+      'On each tick, the engine sends a snapshot through a Go channel to a WebSocket broker. I gave each client its own buffer so a slow connection can skip an update without delaying the others.',
+    consoleInfo:
+      'The Svelte web client renders the remaining pellets and ghost positions for the projector above the maze.',
+    bot: 'Robot client',
+    console: 'Web client',
+    botDetail:
+      'Each team’s Python client uses the robot’s position and the locations of nearby ghosts to plan its next move.',
+    source: 'Game engine, web console, and sample clients for tracking and robot control.',
+  },
   navmemo: {
     lead: { text: 'I developed', context: 'introduce Navmemo and its purpose' },
     intro: 'to remember where readers left off as they navigate between pages or switch languages.',

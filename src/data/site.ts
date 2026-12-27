@@ -48,6 +48,7 @@ export const morphRoutes = [
   })),
   { from: '/$locale/projects', to: '/$locale/projects/glyphflux', transition: 'glyphflux-title' },
   { from: '/$locale/projects', to: '/$locale/projects/navmemo', transition: 'navmemo-title' },
+  { from: '/$locale/projects', to: '/$locale/projects/pacbot', transition: 'pacbot-title' },
   { from: '/$locale/projects', to: '/$locale/projects/mojilint', transition: 'mojilint-title' },
   { from: '/$locale/projects', to: '/$locale/projects/gt-rrweb', transition: 'gt-rrweb-title' },
   { from: '/$locale/projects', to: '/$locale/projects/slideshows', transition: 'slideshows-title' },
@@ -69,6 +70,12 @@ const resumeNavItems: NavItem[] = [
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
+  if (page === 'pacbot')
+    return [
+      { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },
+      { id: 'architecture', label: ui.pacbot.architecture },
+      { id: 'code', label: ui.slides.code },
+    ]
   if (page === 'gt-rrweb' || page === 'glyphflux' || page === 'mojilint' || page === 'navmemo')
     return [
       { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },

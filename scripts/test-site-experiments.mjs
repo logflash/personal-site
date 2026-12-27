@@ -89,13 +89,71 @@ function timetablePosition(list) {
 }
 
 async function checkToolPages(page, locale, width) {
-  for (const id of ['navmemo', 'mojilint', 'glyphflux']) {
+  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot']) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
     await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
     await page.locator('.tool-demo').waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'navmemo') {
+    if (id === 'pacbot') {
+      const diagram = page.locator('.pac-diagram')
+      const controls = diagram.locator('button')
+      const height = await diagram.evaluate((el) => el.offsetHeight)
+      const coverage = await diagram.locator('.pac-ceiling > path').evaluateAll((paths) =>
+        paths.map((path) =>
+          path
+            .getAttribute('d')
+            .split('M')
+            .slice(1)
+            .map((line) => line.split('L')[1]),
+        ),
+      )
+      assert.deepEqual(
+        coverage.map((markers) => markers.length),
+        [4, 4],
+      )
+      assert.equal(new Set(coverage.flat()).size, 6)
+      assert.deepEqual(coverage[0].slice(2), coverage[1].slice(0, 2))
+      assert.equal(await diagram.locator('.pac-ghost').count(), 4)
+      assert.equal(
+        (await diagram.locator('.pac-pellets').getAttribute('d')).split('M').length - 1,
+        177,
+      )
+      const projector = diagram.getByRole('switch')
+      assert.ok(await projector.isChecked())
+      assert.equal(await diagram.locator('.pac-beam').count(), 1)
+      await projector.click()
+      assert.equal(await diagram.locator('.pac-ghost:visible').count(), 0)
+      assert.equal(await diagram.locator('.pac-pellets').isVisible(), false)
+      for (const i of [1, 0, 1]) {
+        await controls.nth(i).click()
+        assert.equal(await diagram.locator('.pac-beam').count(), 0)
+        assert.equal(await diagram.locator('.pac-ghost:visible').count(), i ? 4 : 0)
+        assert.equal(await diagram.locator('.pac-pellets').isVisible(), Boolean(i))
+        assert.equal(await controls.nth(i).getAttribute('aria-pressed'), 'true')
+        assert.equal(await diagram.evaluate((el) => el.offsetHeight), height)
+        if (i) assert.equal(await diagram.locator('.pac-ceiling').isVisible(), false)
+        else await diagram.locator('.pac-ceiling').waitFor()
+      }
+      const flow = page.locator('.pac-system')
+      assert.equal(await flow.locator('.pac-node > h4').count(), 6)
+      await diagram.locator('.pac-coordinates span').first().waitFor()
+      assert.deepEqual(await diagram.locator('.pac-coordinates span').allTextContents(), [
+        '0',
+        '15',
+        '30',
+      ])
+      const messages = await flow.locator('.pac-message').allTextContents()
+      assert.match(messages[0], /\(5, 18\).*3/)
+      assert.match(messages[1], /159/)
+      await page.goBack()
+      await page.locator('.project-filters').waitFor()
+      await settled(page)
+      await page.goForward()
+      await diagram.waitFor()
+      await settled(page)
+      assert.equal(await controls.last().getAttribute('aria-pressed'), 'true')
+    } else if (id === 'navmemo') {
       const train = page.locator('.train-list')
       const express = train.locator('[data-departure="20"]')
       const arrows = page.locator('.train-arrows button')
