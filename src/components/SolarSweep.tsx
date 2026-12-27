@@ -43,23 +43,22 @@ export function SolarTrials() {
   const [selected, setSelected] = useRememberedState('solar:trial', 1)
   return (
     <>
-      <dl className="solar-methods">
-        <dt>
-          <Copy text={copy.perturb} />
-        </dt>
-        <dd>
-          <Copy text={copy.fixed} />
-        </dd>
-        <dt>
-          <Copy text={copy.gradient} />
-        </dt>
-        <dd>
-          <Copy text={copy.variable} />
-        </dd>
-      </dl>
-      <p>
-        <Copy text={copy.trial} />
-      </p>
+      <div className="solar-methods">
+        {[
+          [copy.perturb, copy.fixed],
+          [copy.gradient, copy.variable],
+          [copy.comparison, copy.trial],
+        ].map(([heading, description], i) => (
+          <div key={i}>
+            <h4>
+              <Copy text={heading} />
+            </h4>
+            <p>
+              <Copy text={description} />
+            </p>
+          </div>
+        ))}
+      </div>
       <div className="tool-demo solar-trials">
         <div id="solar-start">
           <Copy text={copy.start} />

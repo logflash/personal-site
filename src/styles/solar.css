@@ -176,12 +176,16 @@
   padding-block: 8px 16px;
   color: var(--mut);
 }
-.solar-methods dt {
+.solar-methods {
+  display: grid;
+  gap: 12px;
+  margin-top: 1em;
+}
+.solar-methods h4 {
+  margin: 0 0 3px;
+  font: inherit;
   font-weight: 600;
   color: var(--fg);
-}
-.solar-methods dd {
-  margin: 3px 0 12px;
 }
 #solar-start {
   text-align: center;

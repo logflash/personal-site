@@ -19,14 +19,13 @@ const messages = {
     theme: 'Toggle theme',
   },
   solar: {
-    reconstruction:
-      'I reconstructed this layout from my bench photo and firmware. The labels show how the parts connect. Check the transistor leads and sensor header on the actual parts before wiring them.',
     perturb: 'Perturb and observe (P&O)',
     gradient: 'Gradient descent (GD)',
     fixed:
       'The controller changes the duty cycle by one timer count and checks the panel voltage and power. If power rises, it keeps stepping in the same direction. If power falls, it reverses.',
     variable:
-      'The controller probes one count ahead to estimate the slope of the power curve. The slope determines both direction and step size, so it takes larger steps on steeper slopes.',
+      'The controller estimates the slope of the power curve from a pair of power measurements at adjacent duty cycles. The sign of the slope tells it which way to move, and steeper slopes warrant larger steps.',
+    comparison: 'Comparison of MPPT Algorithms',
     trial:
       'I averaged three trials per method at each starting duty cycle. Once the controller settled, I measured the voltage across the resistor with a multimeter to calculate how much power reached the load.',
     start: 'Starting duty cycle',
@@ -42,8 +41,7 @@ const messages = {
       'With Q1 off, L1 releases stored energy. The current keeps flowing through the load and back through the diode D2.',
     zoom: 'Enlarge schematic',
     duty: 'Duty cycle',
-    source:
-      'Teensy firmware for manual control, power measurements, and maximum power point tracking (MPPT).',
+    source: 'Teensy firmware for manual control, power measurements, and MPPT.',
     report: 'Project report',
     summary:
       'Circuit design, experimental setup, and measurements across four starting duty cycles.',
@@ -51,29 +49,36 @@ const messages = {
       'I wanted to learn how a solar charger works, down to the individual components. I built one on a breadboard, used a camping lamp as the sun, and wired up a 100 Ω resistor in place of a battery.',
     hardware: 'Schematic',
     circuit:
-      'I designed a buck converter to step down the panel voltage. To keep the transistor Q1 fully on, its gate had to stay several volts above its rising source voltage. That required me to design a custom charge pump.',
+      'I designed a buck converter to step down the panel voltage. As transistor Q1 turns on, its source voltage rises toward the panel voltage. The challenge was keeping the gate several volts above the source throughout that rise so Q1 would stay fully on and dissipate less power as heat.',
+    pump: 'So, I built a bootstrap charge pump around the IR2110 gate driver. With Q1 off, a 12 V supply charges capacitor C1 through diode D1. The lower terminal of C1 is wired to Q1’s source, so both share the same voltage relative to ground. As Q1 turns on, that voltage rises. D1 blocks current from flowing back into the supply, so the voltage at the upper terminal rises by nearly the same amount. The driver uses that higher voltage to keep Q1 fully on.',
+    benchSetup:
+      'I tested the converter with a steady 12 V supply to isolate its response from changes in lighting. I varied the duty cycle by hand and checked how quickly the output settled and how much voltage ripple remained. I chose a 100 Ω load before comparing the two algorithms. At a given output voltage, a lower resistance risked overheating the resistor, while a higher resistance made the current harder to measure.',
     gate: 'Gate drive',
     sensor: 'Sensor',
     sensing:
       'I connected the INA3221 between the panel and the converter. It measures the voltage drop across a 100 mΩ shunt to sense current and sends readings to the Teensy over I²C.',
     bootstrap:
-      'With Q1 off, D1 charges C1. When Q1 turns on, C1 lifts the gate driver’s supply with the source. This drawing corrects D1’s connection to VB in Figure 9 of my report.',
+      'The Teensy sends a 3.3 V pulse to HIN. The IR2110 drives the gate through R1 using the voltage across C1, between its VB and VS pins.',
     close: 'Close schematic',
     bench: 'Validation',
     board: 'Breadboard',
     converter: 'Converter',
     clip: 'The metal tab on Q1 doubles as its drain terminal. I clipped the panel lead from the sensor straight to that tab, which made it easy to swap in a bench supply for testing.',
     control:
-      'I programmed the Teensy to send pulses to the gate driver. A 10 Ω resistor between the driver and Q1 helps damp the oscillations that fast switching can cause.',
+      'I programmed the Teensy to send pulses to the gate driver. I added a 10 Ω resistor between the driver and Q1 to damp oscillations during switching.',
     calibration:
       'I wired the panel to channel 1 of the INA3221 board and checked its voltage and current readings against a multimeter under different lighting conditions.',
     guide:
-      'I started with a knob that set the duty cycle, the fraction of each period that Q1 stays on. Turning it changed the effective load on the panel. Here’s the power I measured as I swept through the full range.',
+      'I programmed the Teensy to vary the duty cycle, i.e., the fraction of each switching period that Q1 stays on. Each step changed the load seen by the panel, and the Teensy recorded the resulting power.',
     measured: 'Panel power',
-    result:
-      'The curve has several peaks. To see where the controller would settle, I programmed the Teensy to search for maximum panel power in two ways.',
+    resultLead:
+      'The curve has several peaks. To see where the controller would settle, I programmed the Teensy to search for maximum panel power (using',
+    tracking: 'maximum power point tracking',
+    /** @context Introduces the abbreviation MPPT after the full term. */
+    abbreviation: ', or',
+    resultEnd: ') in two ways.',
     lesson:
-      'At every starting point, GD drew less power from the panel but delivered more to the resistor. The converter’s efficiency depended on where the controller settled.',
+      'If I had measured only the power drawn from the panel, I would have chosen P&O. What mattered was how much power reached the 100 Ω load, and GD delivered more at all four starting duty cycles.',
   },
   pacbot: {
     title: 'Pacbot Infrastructure',

@@ -33,11 +33,14 @@ function SolarPage() {
           <p>
             <Copy text={copy.circuit} />
           </p>
+          <p className="solar-result">
+            <Copy text={copy.pump} />
+          </p>
           <SolarCircuit />
         </Section>
         <Section id="breadboard" source={copy.board}>
           <p>
-            <Copy text={copy.reconstruction} />
+            <Copy text={copy.benchSetup} />
           </p>
           <SolarBreadboard />
         </Section>
@@ -47,7 +50,12 @@ function SolarPage() {
           </p>
           <SolarSweep />
           <p className="solar-result">
-            <Copy text={copy.result} />
+            <Copy text={copy.resultLead} />{' '}
+            <em>
+              <Copy text={copy.tracking} />
+            </em>
+            <Copy text={copy.abbreviation} /> <em>{invariant.mppt}</em>
+            <Copy text={copy.resultEnd} />
           </p>
           <SolarTrials />
           <p className="solar-result">
