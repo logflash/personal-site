@@ -27,6 +27,19 @@ function useTranslationContext() {
   return value
 }
 
+export function formatNumber(
+  locale: string,
+  value: number,
+  digits: number,
+  style: 'decimal' | 'percent' = 'decimal',
+) {
+  return value.toLocaleString(locale, {
+    style,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }) as LocalizedText
+}
+
 export function useLocale() {
   return useTranslationContext().locale
 }

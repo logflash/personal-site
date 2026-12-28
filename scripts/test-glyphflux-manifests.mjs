@@ -39,10 +39,21 @@ for (const [locale, urls] of Object.entries(byLocale)) {
       ...new Set([...Object.keys(manifest.outlines), ...Object.keys(manifest.sdfMorphs)]),
     ]
     assert.equal(keys.length, 1, 'one text/font pair per response')
-    assert.equal(byKey[keys[0]], url)
+    assert.ok(byKey[keys[0]].includes(url))
     assert.ok(byText[JSON.parse(keys[0])[0]].includes(url))
-    Object.assign(reconstructed.outlines, manifest.outlines)
-    Object.assign(reconstructed.sdfMorphs, manifest.sdfMorphs)
+  }
+  const loadPair = createPreparedGlyphfluxLoader(
+    byKey,
+    byText,
+    async (url) => new Response(bodies.get(url)),
+  )
+  for (const key of new Set([
+    ...Object.keys(original.outlines),
+    ...Object.keys(original.sdfMorphs),
+  ])) {
+    const pair = await loadPair(JSON.parse(key)[0], { key, reverseKey: 'missing-reverse-key' })
+    Object.assign(reconstructed.outlines, pair.outlines)
+    Object.assign(reconstructed.sdfMorphs, pair.sdfMorphs)
   }
   assert.deepEqual(reconstructed, original, `${locale}: preserve every outline and SDF value`)
   console.log(`${locale}: ${urls.length} chunks reconstruct the original manifest exactly.`)
@@ -53,12 +64,28 @@ assert.deepEqual(
   'do not ship stale chunks or the old large locale bundles',
 )
 
+const longKey = Object.keys(byKey).find((k) => byKey[k].length > 1)
+if (longKey) {
+  const parts = []
+  const loadPair = createPreparedGlyphfluxLoader(byKey, byText, async (url) => {
+    parts.push(url)
+    return new Response(bodies.get(url))
+  })
+  const title = JSON.parse(longKey)[0]
+  const [direct, back] = await Promise.all([
+    loadPair(title, { key: longKey, reverseKey: '' }),
+    loadPair(title, { key: '', reverseKey: longKey }),
+  ])
+  assert.deepEqual(direct, back)
+  assert.deepEqual(parts, byKey[longKey])
+  assert.deepEqual((await loadPair(title)).sdfMorphs[longKey], direct.sdfMorphs[longKey])
+}
 const calls = []
 const loader = createPreparedGlyphfluxLoader(byKey, byText, async (url) => {
   calls.push(url)
   return new Response(bodies.get(url))
 })
-const key = Object.keys(byKey)[0]
+const key = Object.keys(byKey).find((k) => byKey[k].length === 1)
 const text = JSON.parse(key)[0]
 const forward = { key, reverseKey: 'missing-reverse-key' }
 const reverse = { key: forward.reverseKey, reverseKey: key }
@@ -105,7 +132,8 @@ if (process.env.EXPERIMENT_BASE_URL) {
         const fetched = []
         const errors = []
         page.on('request', (request) => {
-          if (new URL(request.url()).pathname.startsWith('/glyphflux/')) fetched.push(request.url())
+          const { pathname } = new URL(request.url())
+          if (pathname.startsWith('/glyphflux/')) fetched.push(pathname)
         })
         page.on('requestfailed', (request) => errors.push(request.url()))
         page.on('pageerror', (error) => errors.push(error.message))

@@ -37,6 +37,12 @@
         {
           "kind": "element",
           "name": "Project",
+          "attributes": { "transition": "astar-title" },
+          "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
           "attributes": { "transition": "pqueue-title" },
           "textAttribute": "translatedName"
         },

@@ -8,6 +8,18 @@ const baseUrl = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5174'
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 const errors = []
 
+// Tracks stop at arrival, but the icons remain in the airspace. Check the
+// rendered footprint (including rotors), not just the physical collision radius.
+const { avoidance } = JSON.parse(await readFile('src/data/astar.json', 'utf8'))
+for (let frame = 0; frame < Math.max(...avoidance.map((path) => path.length)); frame++) {
+  const positions = avoidance.map((path) => path[Math.min(frame, path.length - 1)])
+  for (const [i, [x, y]] of positions.entries()) {
+    for (const [u, v] of positions.slice(i + 1)) {
+      assert.ok(Math.hypot(x - u, y - v) > 2.3, `Overlapping drones at frame ${frame}`)
+    }
+  }
+}
+
 async function settled(page) {
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-font-morph-active'))
   await page.evaluate(() => document.fonts.ready)
@@ -90,13 +102,34 @@ function timetablePosition(list) {
 }
 
 async function checkToolPages(page, locale, width) {
-  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot', 'solar', 'pqueue']) {
+  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot', 'solar', 'pqueue', 'astar']) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
     await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'pqueue') {
+    if (id === 'astar') {
+      const flight = page.locator('.flight')
+      await flight.locator('button').last().click()
+      assert.equal(await flight.locator('input').inputValue(), '30')
+      assert.match(await flight.locator('.flight-caption').innerText(), /5[.,]73/)
+      await flight.locator('button').first().click()
+      assert.equal(await flight.locator('input').inputValue(), '30')
+      assert.equal(await flight.locator('.flight-track > path').count(), 1)
+      const speed = page.locator('.flight-model input')
+      await speed.fill('0')
+      assert.match(await page.locator('.flight-model b').innerText(), /17[.,]96/)
+      await speed.fill('5')
+      assert.match(await page.locator('.flight-model b').innerText(), /17[.,]29/)
+      await page.locator('.scan button').last().click()
+      assert.equal(await page.locator('.scan line').count(), 36)
+      const steps = page.locator('.search-tree .tool-switch button')
+      await steps.nth(1).click()
+      assert.equal(await page.locator('.tree-calc span').last().innerText(), '62 = 39 + 8 + 15')
+      await steps.last().click()
+      assert.equal(await page.locator('.score-row[data-best=true] button').innerText(), '67')
+      assert.equal(await page.locator('.flight-rates tbody tr').count(), 5)
+    } else if (id === 'pqueue') {
       const repo = page.locator('#code a[href="https://github.com/logflash/Priority-Queue-Accel"]')
       assert.equal(await repo.getAttribute('target'), '_blank')
       const architecture = page.locator('.heap-architecture')

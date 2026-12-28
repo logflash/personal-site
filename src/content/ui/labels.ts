@@ -18,6 +18,83 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  astar: {
+    title: 'Rapid A-Star for Simulated Swarms',
+    intro:
+      'How far ahead should a drone plan when obstacles move? I adapted A* to balance energy use, progress toward a goal, and collision risk.',
+    experiment:
+      'I simulated six quadcopters with different goals. The blue and gold drones are on a collision course unless they change paths.',
+    baseline: 'No penalty',
+    avoidance: 'Proximity penalty',
+    airspace: 'Six simulated flights with trails and ring-shaped destinations',
+    scrub: 'Flight time',
+    crossing: 'Jump to crossing',
+    crash: 'Collision',
+    arrive: 'All six reached their goals.',
+    guide: 'Rings mark the goals. Switch runs to compare the same instant.',
+    model:
+      'I used momentum theory to relate thrust to airflow through the rotors. I solved for the induced airspeed with Newton’s method to estimate energy use per 0.1-second step.',
+    physics: 'Flight energy',
+    speed: 'Flight speed',
+    thrust: 'Thrust',
+    weight: 'Weight',
+    drag: 'Drag',
+    energy: 'Energy per step',
+    forceDiagram: 'Side view of the forces on a drone in steady flight',
+    sensing: 'Simulated LiDAR',
+    rays12: '12 rays',
+    rays24: '24 rays',
+    rays36: '36 rays',
+    hits: 'Rays that hit',
+    lidar:
+      'To give each drone a local view of its surroundings, I simulated a LiDAR scan. I cast evenly spaced rays and kept only the first point each ray hit. A small obstacle could slip between rays, and a closer obstacle could hide one behind it.',
+    scan: 'Overhead view of rays stopping at the nearest obstacle',
+    tree: 'Penalized A*',
+    score:
+      'My planner explores the lowest score first. I used the energy spent along the path (Σg), the remaining distance as a heuristic (h), and the penalty at the candidate position (p). The sum ranks routes, so the score itself is not a measure of energy.',
+    step: 'Step',
+    first:
+      'The top route leads. Its first move costs less energy than the more direct middle route.',
+    second:
+      'The lower route would win with 47. The nearby obstacle adds 15, so the top route keeps the lead at 50.',
+    third:
+      'The middle route wins. Its last move costs just 16, making up for the more expensive start.',
+    hover:
+      'In my model, flying at 5 m/s uses slightly less energy per step than hovering. At higher speeds, drag pushes the cost back up.',
+    explain:
+      'In this simplified example, blue marks the lowest-scoring route for the selected step. Selecting a score shows how it was calculated.',
+    firstMiddle:
+      'The middle route gets closer to the goal, but uses 6 more units of energy than the top route.',
+    firstBottom:
+      'The lower route costs as much energy as the top one but leaves more distance to cover.',
+    secondTop:
+      'The top route still leads. Its second move costs 23, bringing the energy total to 42.',
+    secondMiddle: 'The middle route is closest to the goal, but its energy cost is already 49.',
+    thirdTop:
+      'The top route now ties the middle one on energy, but finishes farther from the goal.',
+    thirdBottom:
+      'The lower route uses the least energy, but the obstacle still adds 10 to its score.',
+    algorithm: 'Algorithm',
+    search:
+      'A shorter route can use more energy. Even in a hover, the rotors push air down to support the drone. In forward flight, it also tilts to counter drag.',
+    plan: 'A drone can coast or accelerate in eight directions every 0.1 seconds. That gives nearly 3.5 billion paths per second. I kept A* searches short to react to moving obstacles.',
+    penalty:
+      'A drone needs time to turn. I added a penalty for flying within five meters of a detected point. Halving the distance doubles the penalty.',
+    detail: 'Distance between centers',
+    clearance:
+      'Each drone plans one step ahead using 12 sensor rays and a custom adaptation of the A* pathfinding algorithm. With the penalty, the blue drone takes a detour to let the gold drone pass. All six drones reach their goals without colliding.',
+    tests:
+      'I varied how many steps each drone flew before planning again. I ran 4,200 trials across eight scenarios, from a single stationary obstacle to a swarm of six drones. Each row combines 840 trials across all sensor and penalty settings.',
+    rate: 'Crash rate by planning horizon',
+    steps: 'Steps ahead',
+    crashes: 'Crashes',
+    takeaway:
+      'Three steps (0.3 seconds) gave the lowest crash rate. Planning farther ahead meant flying longer before reacting to a change in the environment.',
+    result:
+      'At three steps, the drones reached their goals in 117 of 120 trials with 12 sensors and the inverse-distance penalty, up from 94 of 120 without a penalty.',
+    findings: 'Flight model, experimental design, and results',
+    source: 'Python simulator and example flights',
+  },
   pqueue: {
     title: 'Priority Queue Accelerator',
     lead: 'Waiting for a ',

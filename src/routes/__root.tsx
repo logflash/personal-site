@@ -142,7 +142,10 @@ export const Route = createRootRoute({
     if (!localeFromPath(location.pathname)) {
       throw redirect({
         href:
-          pathnameForLocale(location.pathname, preferredLocale()) +
+          pathnameForLocale(
+            /^\/astar\/?$/.test(location.pathname) ? '/projects/astar' : location.pathname,
+            preferredLocale(),
+          ) +
           location.searchStr +
           (location.hash ? `#${location.hash}` : ''),
         statusCode: 307,
