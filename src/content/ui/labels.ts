@@ -24,7 +24,7 @@ const messages = {
     term: 'heap priority queue',
     intro:
       ' to rebalance after each push or pop leaves most of the hardware idle. For a course project, a teammate and I increased throughput by allowing several levels to rebalance in parallel. Consecutive pushes or pops can start two cycles apart, an O(1) interval regardless of heap size.',
-    architecture: 'Architecture',
+    designTitle: 'Design',
     project:
       'First, we designed a priority queue accelerator for a RISC-V processor. Push inserts a value into the queue. Pop removes and returns the largest value.',
     design:
@@ -32,7 +32,6 @@ const messages = {
     before: 'Before the clock edge',
     after: 'After the clock edge',
     swap: '87 swaps with 81 in one cycle. A circuit farther down the heap can make another swap at the same time.',
-    pipeline: 'Pipelining',
     overlapIntro:
       'Suppose we push 87, then 96. Each push takes four cycles. Waiting for 87 to reach the root delays 96 until cycle 5. My pipeline starts 96 on cycle 3, when the two pushes can use separate registers. Both finish in six cycles instead of eight.',
     cycle: 'Clock cycle',
@@ -99,7 +98,7 @@ const messages = {
       'I wanted to learn how a solar charger works, down to the individual components. I built one on a breadboard, used a camping lamp as the sun, and wired up a 100 Ω resistor in place of a battery.',
     hardware: 'Schematic',
     circuit:
-      'I designed a buck converter to step down the panel voltage. As transistor Q1 turns on, its source voltage rises toward the panel voltage. The challenge was keeping the gate several volts above the source throughout that rise so Q1 would stay fully on and dissipate less power as heat.',
+      'I designed a buck converter to step down the panel voltage (PV+). As transistor Q1 turns on, its source voltage rises toward the panel voltage. The challenge was keeping the gate several volts above the source throughout that rise so Q1 would stay fully on and dissipate less power as heat.',
     pump: 'So, I built a bootstrap charge pump around the IR2110 gate driver. With Q1 off, a 12 V supply charges capacitor C1 through diode D1. The lower terminal of C1 is wired to Q1’s source, so both share the same voltage relative to ground. As Q1 turns on, that voltage rises. D1 blocks current from flowing back into the supply, so the voltage at the upper terminal rises by nearly the same amount. The driver uses that higher voltage to keep Q1 fully on.',
     benchSetup:
       'I tested the converter with a steady 12 V supply to isolate its response from changes in lighting. I varied the duty cycle by hand and checked how quickly the output settled and how much voltage ripple remained. I chose a 100 Ω load before comparing the two algorithms. At a given output voltage, a lower resistance risked overheating the resistor, while a higher resistance made the current harder to measure.',

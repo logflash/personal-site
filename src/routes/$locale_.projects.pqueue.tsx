@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
-import { pageMdxComponents } from '../components/MdxContent'
+import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
 import { PriorityQueueDemo, QueueArchitecture } from '../components/PriorityQueueDemo'
 import { QueuePerformance } from '../components/QueuePerformance'
 import { SiteShell } from '../components/SiteShell'
@@ -31,17 +31,15 @@ function PriorityQueuePage() {
           </em>
           <Copy text={copy.intro} />
         </p>
-        <Section id="architecture" source={copy.architecture}>
-          <p>
+        <Section id="design" source={copy.designTitle}>
+          <p id="architecture">
             <Copy text={copy.project} />
           </p>
           <p>
             <Copy text={copy.design} />
           </p>
           <QueueArchitecture />
-        </Section>
-        <Section id="pipelining" source={copy.pipeline}>
-          <p>
+          <p id="pipelining">
             <Copy text={copy.overlapIntro} />
           </p>
           <PriorityQueueDemo />
@@ -57,6 +55,14 @@ function PriorityQueuePage() {
           <p>
             <Copy text={copy.tradeoff} />
           </p>
+        </Section>
+        <Section id="code" source={ui.slides.code}>
+          <ResourceLink
+            code
+            name={invariant.pqueueRepo}
+            description={ui.tools.source}
+            url={`https://github.com/${invariant.pqueueRepo}`}
+          />
         </Section>
       </div>
     </SiteShell>

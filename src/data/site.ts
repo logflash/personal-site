@@ -75,9 +75,9 @@ export function pageNavItems(pathname: string): NavItem[] | undefined {
   if (page === 'pqueue')
     return [
       { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },
-      { id: 'architecture', label: ui.pqueue.architecture },
-      { id: 'pipelining', label: ui.pqueue.pipeline },
+      { id: 'design', label: ui.pqueue.designTitle },
       { id: 'performance', label: ui.pqueue.performance },
+      { id: 'code', label: ui.slides.code },
     ]
   if (page === 'pacbot' || page === 'solar')
     return [

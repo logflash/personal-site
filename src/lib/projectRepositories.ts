@@ -9,6 +9,7 @@ export const PROJECT_REPOSITORIES = [
   'logflash/neu-scene-decoding',
   'logflash/timeskip-diffuser',
   'logflash/pacman-optimal-dev',
+  'logflash/priority-queue-accel',
   'pacbot-competition/pacbot-2',
   'logflash/embedded-solar-mppt',
   'logflash/uav-swarm-a-star',

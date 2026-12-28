@@ -8,6 +8,7 @@ const labels = {
   email: 'ian [at] ianlh [dot] com',
   glyphflux: 'Glyphflux',
   pacbotRepo: 'Pacbot-Competition/Pacbot-2',
+  pqueueRepo: 'logflash/Priority-Queue-Accel',
   solarRepo: 'logflash/Embedded-Solar-MPPT',
   pwm: 'PWM',
   push: 'Push',

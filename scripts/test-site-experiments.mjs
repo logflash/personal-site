@@ -97,6 +97,8 @@ async function checkToolPages(page, locale, width) {
     await settled(page)
     const length = await page.evaluate(() => history.length)
     if (id === 'pqueue') {
+      const repo = page.locator('#code a[href="https://github.com/logflash/Priority-Queue-Accel"]')
+      assert.equal(await repo.getAttribute('target'), '_blank')
       const architecture = page.locator('.heap-architecture')
       assert.deepEqual(await architecture.locator('[data-slot="1"]').allTextContents(), [
         '81',
