@@ -23,10 +23,10 @@ const messages = {
     lead: 'Waiting for a ',
     term: 'heap priority queue',
     intro:
-      ' to rebalance after each push or pop leaves most of the hardware idle. I increased throughput by rebalancing several levels in parallel. Consecutive pushes or pops can start two cycles apart, an O(1) interval regardless of heap size.',
+      ' to rebalance after each push or pop leaves most of the hardware idle. For a course project, a teammate and I increased throughput by allowing several levels to rebalance in parallel. Consecutive pushes or pops can start two cycles apart, an O(1) interval regardless of heap size.',
     architecture: 'Architecture',
     project:
-      'For a course project, a teammate and I designed a priority queue accelerator for a RISC-V processor. Push inserts a value into the queue. Pop removes and returns the largest value.',
+      'First, we designed a priority queue accelerator for a RISC-V processor. Push inserts a value into the queue. Pop removes and returns the largest value.',
     design:
       'We built a binary max-heap from 32-bit registers. Each parent has its own circuit to compare both children and swap with the larger one if needed. The largest value rises to the root.',
     before: 'Before the clock edge',
@@ -58,7 +58,7 @@ const messages = {
       '96 reaches the root. Overlapping the pushes saved two cycles, with the same final heap.',
     performance: 'Performance',
     model:
-      'The gain grows with the height of the heap. This timing model extends the example to four pushes, each setting a new maximum. Each square is one cycle. Squares in the same column happen at the same time.',
+      'When pushing consecutive new maxima into a mostly full heap, the performance gain from pipelining increases with the height of the heap. This timing model extends the example to four pushes, each setting a new maximum. Each square is one cycle. Squares in the same column happen at the same time.',
     slots: 'slots',
     cycles: 'cycles',
     latency: 'Time for one push',
