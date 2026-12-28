@@ -952,13 +952,13 @@ function Project({
 }: {
   translatedName: SourceText
   description: SourceText
-  url: string
-  to?: PageDestination
-  transition?: string
   languages: string
   color: string
   topic: ProjectTopic
-}) {
+} & (
+  | { url: string; to?: never; transition?: never }
+  | { url?: string; to: PageDestination; transition: string }
+)) {
   const gt = useTranslate()
   const languageChips = languages.split(' · ').map((language) => ({
     language: language as InvariantText,
@@ -968,7 +968,7 @@ function Project({
   const props = {
     className: 'row-link project',
     'data-project-topic': topic,
-    'data-reading-anchor': `project:${url}`,
+    'data-reading-anchor': `project:${url ?? to}`,
   }
   const content = (
     <>
@@ -994,11 +994,11 @@ function Project({
             </span>
           ))}
         </span>
-        <RepositoryStars url={url} />
+        {url && <RepositoryStars url={url} />}
       </span>
     </>
   )
-  if (to && transition)
+  if (to)
     return (
       <ProjectLink to={to} transition={transition} {...props}>
         {content}

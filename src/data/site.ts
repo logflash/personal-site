@@ -49,6 +49,7 @@ export const morphRoutes = [
   { from: '/$locale/projects', to: '/$locale/projects/glyphflux', transition: 'glyphflux-title' },
   { from: '/$locale/projects', to: '/$locale/projects/navmemo', transition: 'navmemo-title' },
   { from: '/$locale/projects', to: '/$locale/projects/pacbot', transition: 'pacbot-title' },
+  { from: '/$locale/projects', to: '/$locale/projects/pqueue', transition: 'pqueue-title' },
   { from: '/$locale/projects', to: '/$locale/projects/solar', transition: 'solar-title' },
   { from: '/$locale/projects', to: '/$locale/projects/mojilint', transition: 'mojilint-title' },
   { from: '/$locale/projects', to: '/$locale/projects/gt-rrweb', transition: 'gt-rrweb-title' },
@@ -71,6 +72,13 @@ const resumeNavItems: NavItem[] = [
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
+  if (page === 'pqueue')
+    return [
+      { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },
+      { id: 'architecture', label: ui.pqueue.architecture },
+      { id: 'pipelining', label: ui.pqueue.pipeline },
+      { id: 'performance', label: ui.pqueue.performance },
+    ]
   if (page === 'pacbot' || page === 'solar')
     return [
       { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },

@@ -1,0 +1,285 @@
+.heap-page {
+  --heap-accent: var(--topic-color, currentColor);
+  --heap-tint: color-mix(in srgb, var(--heap-accent) 19%, var(--bg));
+}
+.heap-page .tool-switch:first-child {
+  border-bottom: 1px solid var(--line);
+}
+.heap-page .tool-demo button {
+  font-size: 13px;
+  padding: 8px 3px;
+  overflow-wrap: anywhere;
+}
+.heap-tree {
+  position: relative;
+  height: clamp(185px, 45cqi, 246px);
+  margin: 8px auto;
+  width: min(96%, 530px);
+}
+.heap-tree svg {
+  width: 100%;
+  height: 100%;
+  stroke: var(--mut);
+}
+.heap-tree line.active {
+  stroke: var(--heap-accent);
+  stroke-width: 2;
+}
+.heap-tree marker path {
+  fill: var(--heap-accent);
+  stroke: none;
+}
+.heap-branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+  font-size: 13px;
+}
+.heap-branches > div + div {
+  border-left: 1px solid var(--line);
+}
+.heap-branches {
+  color: var(--mut);
+  margin: 15px auto 0;
+}
+.heap-branches .heap-tree {
+  color: var(--fg);
+  width: min(98%, 206px);
+  height: 110px;
+  margin: 3px auto 7px;
+}
+.heap-architecture .heap-caption {
+  padding-bottom: 14px;
+}
+.heap-tree span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--mut);
+  background: var(--bg);
+  font: 11.5px/1 var(--font-mono);
+  width: clamp(24px, 9.8cqi, 35px);
+  aspect-ratio: 1;
+}
+.heap-tree span {
+  position: absolute;
+  translate: -50% -50%;
+}
+.heap-tree span.active {
+  z-index: 1;
+  border-color: var(--heap-accent);
+  box-shadow: inset 0 0 0 1px var(--heap-accent);
+}
+.heap-page [data-value='96'],
+.heap-page [data-value='87'] {
+  font-weight: 600;
+  background: var(--heap-tint);
+  border-color: var(--heap-accent);
+}
+.heap-page [data-push='96'],
+.queue-job:nth-child(odd) {
+  --heap-accent: light-dark(#ad7614, #e6b14d);
+}
+.heap-page [data-value='96'] {
+  background: color-mix(in srgb, var(--heap-accent) 20%, var(--bg));
+}
+.heap-tree line.empty {
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+.heap-tree span.empty {
+  border: 1px dashed var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Separate the two halves of a swap, even when stepping backwards. */
+  .heap-tree span[data-slot] {
+    transition:
+      left 215ms cubic-bezier(0.16, 1, 0.3, 1),
+      top 215ms cubic-bezier(0.7, 0, 0.84, 0);
+  }
+}
+.heap-caption {
+  display: grid;
+  text-align: center;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.heap-caption > span {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.heap-caption [aria-hidden='true'] {
+  visibility: hidden;
+}
+.heap-clock {
+  display: grid;
+  grid-template-columns: fit-content(29%) 1fr;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 0 16px 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  text-align: right;
+}
+.heap-row {
+  display: contents;
+}
+.heap-row span {
+  white-space: nowrap;
+  font: 11.5px/1.5 var(--font-mono);
+}
+.heap-signal,
+.heap-strip {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 2px;
+}
+.heap-signal {
+  position: relative;
+  align-items: center;
+  height: 40px;
+  color: var(--mut);
+}
+.heap-signal span {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  font: 11.5px var(--font-mono);
+}
+.heap-signal .current {
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: 4px;
+}
+.heap-strip i {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  height: 16px;
+}
+.heap-strip .busy {
+  background: color-mix(in srgb, var(--heap-accent) 40%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--heap-accent);
+}
+.heap-strip [data-current] {
+  outline: 1.5px solid var(--fg);
+  outline-offset: -1px;
+}
+.heap-strip .busy[data-current] {
+  background: var(--heap-accent);
+}
+.heap-signal:has(:focus-visible) {
+  outline: 2px solid var(--fg);
+}
+/* Keep the visible clock independent of masked form values during replay. */
+.heap-signal input {
+  --cycles: 8;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.heap-signal input[max='6'] {
+  --cycles: 6;
+}
+.heap-signal input,
+.heap-signal input::-webkit-slider-thumb {
+  appearance: none;
+}
+.heap-signal input::-webkit-slider-thumb {
+  width: calc(100% / var(--cycles));
+}
+.heap-signal input::-moz-range-thumb {
+  width: calc(100% / var(--cycles));
+}
+.heap-controls {
+  border-top: 1px solid var(--line);
+}
+.heap-controls button {
+  color: var(--fg);
+}
+.heap-controls button:nth-child(2) {
+  flex: 2;
+}
+.heap-controls svg {
+  display: block;
+  margin: auto;
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+.heap-controls button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+@media (hover: hover) {
+  .heap-controls button:enabled:hover {
+    background: color-mix(in srgb, var(--fg) 4%, transparent);
+  }
+}
+.queue-performance {
+  margin-bottom: 14px;
+}
+.queue-schedule,
+.queue-totals {
+  padding: 14px 18px;
+  font-size: 13px;
+}
+.queue-schedule + .queue-schedule {
+  padding-top: 0;
+}
+.queue-stat,
+.queue-job {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.queue-stat strong {
+  font-weight: 600;
+}
+.queue-stat > span:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.queue-job {
+  margin-top: 4px;
+  font: 11.5px/1.5 var(--font-mono);
+}
+.queue-track {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+.queue-track i {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  height: 12px;
+}
+.queue-track .busy {
+  background: color-mix(in srgb, var(--heap-accent) 55%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--heap-accent);
+}
+.queue-totals {
+  border-top: 1px solid var(--line);
+}
+.queue-totals > div + div {
+  margin-top: 5px;
+}
+@container (max-width:380px) {
+  .queue-schedule,
+  .queue-totals {
+    padding-inline: 10px;
+  }
+  .heap-clock {
+    padding-inline: 9px;
+    column-gap: 6px;
+  }
+}
+.heap-page p + p {
+  margin-top: 14px;
+}

@@ -35,9 +35,9 @@ async function checkProjectLinks(locale) {
   const page = await browser.newPage({ javaScriptEnabled: false })
   for (const [topic, index, count] of [
     ['ml-robotics', 1, 6],
-    ['systems', 2, 2],
+    ['systems', 2, 3],
     ['tooling', 3, 5],
-    ['unknown', 0, 13],
+    ['unknown', 0, 14],
   ]) {
     const response = await page.goto(`${baseUrl}/${locale}/projects?topic=${topic}`)
     assert.equal(response.status(), 200)
@@ -90,13 +90,75 @@ function timetablePosition(list) {
 }
 
 async function checkToolPages(page, locale, width) {
-  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot', 'solar']) {
+  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot', 'solar', 'pqueue']) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
     await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'solar') {
+    if (id === 'pqueue') {
+      const architecture = page.locator('.heap-architecture')
+      assert.deepEqual(await architecture.locator('[data-slot="1"]').allTextContents(), [
+        '81',
+        '87',
+      ])
+      const mode = page.locator('.heap-demo > .tool-switch:first-child button')
+      const cycle = page.locator('#heap-cycle')
+      const heap = () =>
+        page
+          .locator('.heap-demo .heap-tree [data-slot]')
+          .evaluateAll((nodes) =>
+            nodes
+              .sort((a, b) => a.dataset.slot - b.dataset.slot)
+              .map((node) => Number(node.innerText)),
+          )
+      assert.equal(await cycle.inputValue(), '1')
+      const expected = [96, 64, 87, 38, 52, 81, 47, 21, 12, 32, 18, 59, 73]
+      for (const [i, count] of [8, 6].entries()) {
+        await mode.nth(i).click()
+        assert.equal(await cycle.getAttribute('max'), String(count))
+        for (let tick = 1; tick <= count; tick++) {
+          await cycle.fill(String(tick))
+          const values = await heap()
+          assert.equal(values[0], tick === count ? 96 : tick >= 4 ? 87 : 81)
+          assert.equal(values.includes(96), tick >= count - 3)
+          assert.equal(await page.locator('.heap-signal .current').innerText(), String(tick))
+          assert.equal(
+            await page.locator('.heap-strip .busy[data-current]').count(),
+            i && (tick === 3 || tick === 4) ? 2 : 1,
+          )
+          if (tick === 4) {
+            assert.equal(values[5], i ? 96 : 73)
+            assert.equal(await page.locator('.heap-demo [marker-end]').count(), i + 1)
+          }
+        }
+        assert.deepEqual(await heap(), expected)
+      }
+      await cycle.fill('3')
+      await page.locator('.heap-controls button').last().click()
+      await mode.first().click()
+      assert.equal(await cycle.inputValue(), '4')
+      assert.equal((await heap()).includes(96), false)
+      const chart = page.locator('.queue-performance')
+      for (const [i, levels] of [4, 6, 9].entries()) {
+        await chart.locator('button').nth(i).click()
+        const totals = chart.locator('.queue-schedule .queue-stat > span')
+        assert.deepEqual(
+          (await totals.allTextContents()).map((s) => parseInt(s, 10)),
+          [levels * 4, levels + 6],
+        )
+        assert.equal(await chart.locator('.busy').count(), levels * 8)
+      }
+      await page.goBack()
+      await page.locator('.project-filters').waitFor()
+      await settled(page)
+      await page.goForward()
+      await cycle.waitFor()
+      await settled(page)
+      assert.equal(await cycle.inputValue(), '4')
+      assert.equal(await chart.locator('button').last().getAttribute('aria-pressed'), 'true')
+      assert.equal(await mode.first().getAttribute('aria-pressed'), 'true')
+    } else if (id === 'solar') {
       await checkSolarWiring(page)
       const circuit = page.locator('.solar-circuit')
       const controls = circuit.locator(':scope > .tool-switch button')
@@ -346,7 +408,7 @@ try {
           )
       await settled(page)
       const expectedGap = await firstYearGap()
-      for (const [index, count] of [13, 6, 2, 5].entries()) {
+      for (const [index, count] of [14, 6, 3, 5].entries()) {
         await filters.nth(index).click()
         const topic = ['', 'ml-robotics', 'systems', 'tooling'][index]
         await page.waitForURL(`${baseUrl}/${locale}/projects${topic ? '?topic=' + topic : ''}`)
@@ -359,7 +421,7 @@ try {
         assert.equal(await page.locator('.project:visible').count(), count)
         assert.equal(await firstYearGap(), expectedGap)
         assert.equal(await filters.nth(index).getAttribute('aria-pressed'), 'true')
-        assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 13`))
+        assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 14`))
         for (const group of await page.locator('.project-group:visible').all())
           assert.ok(await group.locator('.project:visible').count())
       }
@@ -373,7 +435,7 @@ try {
           document.querySelector('.project-filters button').getAttribute('aria-pressed') === 'true',
       )
       assert.equal(await page.evaluate(() => history.length), initialLength)
-      assert.equal(await page.locator('.project:visible').count(), 13)
+      assert.equal(await page.locator('.project:visible').count(), 14)
       await accessible(page, `${locale} ${width} projects`)
       if (locale === 'en' && width === 1440)
         await page.screenshot({ path: '.gt-experiment-projects.png', fullPage: true })

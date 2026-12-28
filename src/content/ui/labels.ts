@@ -18,6 +18,56 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  pqueue: {
+    title: 'Priority Queue Accelerator',
+    lead: 'Waiting for a ',
+    term: 'heap priority queue',
+    intro:
+      ' to rebalance after each push or pop leaves most of the hardware idle. I increased throughput by rebalancing several levels in parallel. Consecutive pushes or pops can start two cycles apart, an O(1) interval regardless of heap size.',
+    architecture: 'Architecture',
+    project:
+      'For a course project, a teammate and I designed a priority queue accelerator for a RISC-V processor. Push inserts a value into the queue. Pop removes and returns the largest value.',
+    design:
+      'We built a binary max-heap from 32-bit registers. Each parent has its own circuit to compare both children and swap with the larger one if needed. The largest value rises to the root.',
+    before: 'Before the clock edge',
+    after: 'After the clock edge',
+    swap: '87 swaps with 81 in one cycle. A circuit farther down the heap can make another swap at the same time.',
+    pipeline: 'Pipelining',
+    overlapIntro:
+      'Suppose we push 87, then 96. Each push takes four cycles. Waiting for 87 to reach the root delays 96 until cycle 5. My pipeline starts 96 on cycle 3, when the two pushes can use separate registers. Both finish in six cycles instead of eight.',
+    cycle: 'Clock cycle',
+    serial: 'One push at a time',
+    pipelined: 'Pipelined pushes',
+    play: 'Play',
+    pause: 'Pause',
+    again: 'Play again',
+    previous: 'Previous cycle',
+    next: 'Next cycle',
+    insert: '87 enters at the bottom. It has three levels to climb.',
+    first: '87 swaps with 59. Its next swap will use registers higher up the tree.',
+    wait: '87 passes 73. The bottom level sits idle while 96 waits.',
+    single: '87 reaches the root. Only now can the next push begin.',
+    start: '96 enters the heap after waiting four cycles.',
+    climb: '96 swaps with 73. The top of the heap is idle.',
+    overlap: '87 passes 73 while 96 enters at the bottom. Both pushes are now in flight.',
+    double:
+      'Two swaps on one clock edge. 87 swaps with 81 at the root while 96 swaps with 73 below.',
+    near: '96 swaps with 81. Only 87 is still above it.',
+    endSlow: '96 reaches the root. Two pushes took eight cycles.',
+    endFast:
+      '96 reaches the root. Overlapping the pushes saved two cycles, with the same final heap.',
+    performance: 'Performance',
+    model:
+      'The gain grows with the height of the heap. This timing model extends the example to four pushes, each setting a new maximum. Each square is one cycle. Squares in the same column happen at the same time.',
+    slots: 'slots',
+    cycles: 'cycles',
+    latency: 'Time for one push',
+    interval: 'Time between pipelined pushes',
+    result:
+      'Our heap held 511 values. A new maximum could take nine cycles to reach the root, but four such pushes took just 15 cycles in the model, down from 36. Pipelining increases the throughput of consecutive pushes, even though the latency of a single push is still O(log n).',
+    tradeoff:
+      'The two-cycle interval also holds for consecutive pops. Switching from pushes to pops can stall the processor, since a pop has to wait for the largest value to reach the root.',
+  },
   solar: {
     perturb: 'Perturb and observe (P&O)',
     gradient: 'Gradient descent (GD)',

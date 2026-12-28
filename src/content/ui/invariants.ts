@@ -10,6 +10,7 @@ const labels = {
   pacbotRepo: 'Pacbot-Competition/Pacbot-2',
   solarRepo: 'logflash/Embedded-Solar-MPPT',
   pwm: 'PWM',
+  push: 'Push',
   mppt: 'MPPT',
   teensy: 'Teensy 4.0',
   monitor: 'INA3221',
