@@ -33,7 +33,7 @@ const messages = {
     arrive: 'All six reached their goals.',
     guide: 'Rings mark the goals. Switch runs to compare the same instant.',
     model:
-      'I used momentum theory to relate thrust to airflow through the rotors. I solved for the induced airspeed with Newton’s method to estimate energy use per 0.1-second step.',
+      'I used momentum theory to estimate rotor power P from thrust T, flight speed v, and tilt α. The induced airspeed u is the extra speed the rotors give the air as it passes through them. I solved for u with Newton’s method. In a hover, v is zero but u is positive, so the drone still needs power to stay aloft. Each step lasts 0.1 seconds of simulated time.',
     physics: 'Flight energy',
     speed: 'Flight speed',
     thrust: 'Thrust',
@@ -82,7 +82,7 @@ const messages = {
       'A drone needs time to turn. I added a penalty for flying within five meters of a detected point. Halving the distance doubles the penalty.',
     detail: 'Distance between centers',
     clearance:
-      'Each drone plans one step ahead using 12 sensor rays and a custom adaptation of the A* pathfinding algorithm. With the penalty, the blue drone takes a detour to let the gold drone pass. All six drones reach their goals without colliding.',
+      'In this demo, I set each drone to plan one step ahead using 12 sensor rays and a custom adaptation of the A* pathfinding algorithm. With the penalty, the blue drone takes a detour to let the gold drone pass. All six drones reach their goals without colliding.',
     tests:
       'I varied how many steps each drone flew before planning again. I ran 4,200 trials across eight scenarios, from a single stationary obstacle to a swarm of six drones. Each row combines 840 trials across all sensor and penalty settings.',
     rate: 'Crash rate by planning horizon',

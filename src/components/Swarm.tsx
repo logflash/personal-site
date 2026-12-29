@@ -229,7 +229,8 @@ function steadyFlight(speed: number) {
     induced -=
       residual / (4 * induced ** 3 - 6 * horizontal * induced ** 2 + 2 * speed ** 2 * induced)
   }
-  return { tilt, energy: (thrust * (induced + horizontal)) / 10 }
+  const power = thrust * (induced + horizontal)
+  return { tilt, power, energy: power / 10 }
 }
 
 function Vector({ angle, length, color }: { angle: number; length: number; color: string }) {
@@ -250,7 +251,7 @@ export function FlightModel() {
   const locale = useLocale()
   const gt = useTranslate()
   const [speed, setSpeed] = useRememberedState('astar:speed', 14)
-  const { tilt, energy } = steadyFlight(speed)
+  const { tilt, power, energy } = steadyFlight(speed)
   const angle = Number(((tilt * 180) / Math.PI).toFixed(5))
   return (
     <div className="tool-demo flight-model">
@@ -299,11 +300,19 @@ export function FlightModel() {
           {speed} {invariant.speedUnit}
         </span>
       </label>
-      <div className="flight-caption">
-        <Copy text={copy.energy} />{' '}
-        <b>
-          {formatNumber(locale, energy, 2)} {invariant.joules}
-        </b>
+      <div className="flight-caption flight-equations">
+        <span>
+          {invariant.rotorPower} {formatNumber(locale, power, 2)} {invariant.watts}
+        </span>
+        <div>
+          <Copy text={copy.energy} />{' '}
+          <span>
+            {invariant.stepEnergy}{' '}
+            <b>
+              {formatNumber(locale, energy, 2)} {invariant.joules}
+            </b>
+          </span>
+        </div>
       </div>
     </div>
   )

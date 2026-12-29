@@ -177,6 +177,11 @@
 .flight-model .flight-clock span:first-child {
   font: inherit;
 }
+.flight-model .flight-equations {
+  flex-direction: column;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
 :is(.scan, .flight-model) .flight-caption {
   display: flex;
   justify-content: center;
