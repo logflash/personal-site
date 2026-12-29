@@ -20,6 +20,65 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  timeskip: {
+    title: 'Timeskip Diffusion Planning',
+    intro:
+      'In PointMaze (a common navigation benchmark in reinforcement learning), a simulated point mass must reach a goal in a maze without hitting a wall. Even a nearby goal can require a long detour.',
+    contribution:
+      'Two teammates and I developed a way to train a diffusion planner to choose the duration of each move, so we no longer had to guess the total travel time in advance.',
+    plannerLead: { text: 'A ', context: 'Article before diffusion planner' },
+    plannerTerm: 'diffusion planner',
+    denoise:
+      ' starts with random noise. A neural network estimates the noise at each step so the planner can gradually remove it and reveal a path from start to goal. In the original Diffuser, consecutive positions are one time step apart. Choosing the number of positions therefore fixes the duration of the trip. Too little time can force a shortcut through a wall. Too much can lead to unnecessary detours.',
+    trainingLead:
+      'We sampled recorded paths at uneven intervals and paired each position with the time to the next one. We called this gap a ',
+    trainingTerm: 'timeskip',
+    trainingEnd:
+      '. We trained the neural network to estimate the noise we added to both positions and timeskips. This lets the planner vary the time between consecutive positions along a route.',
+    guide:
+      'For this U-Maze demo, we trained two versions of Eq-Net, a shift-equivariant neural network that applies the same filters along the route. One version uses fixed intervals (no timeskips), and the other learns timeskips. Both refine 32 positions (the circles) over 200 denoising steps.',
+    outcome:
+      'With fixed intervals, 32 positions give the planner just 31 steps, and the path hits the wall at step 13. The timeskip planner also predicts 32 positions, but finds a collision-free path around the wall. Interpolating between these positions using the predicted time intervals gives a trajectory spanning 161 timesteps, equivalent to 161 robot control actions.',
+    fixed: 'Fixed interval',
+    skip: 'Timeskip',
+    start: 'Start',
+    goal: 'Goal',
+    noise: 'Denoising iteration',
+    motion: 'Trajectory timestep',
+    totalSteps: 'Trajectory timesteps',
+    scrub: 'Denoising and trajectory',
+    maze: 'Predicted path through a U-shaped maze',
+    hit: 'Wall collision',
+    success: 'Goal reached',
+    rates:
+      'We tested two neural networks, U-Net and Eq-Net, with and without timeskips on the same 100 start and goal pairs in each maze. A plan had to start and finish near the requested points, stay clear of walls, and avoid large jumps between consecutive positions. We checked each reconstructed position for collisions.',
+    environment: 'Environment',
+    fixedRate: 'Fixed interval solve rate',
+    skipRate: 'Timeskip solve rate',
+    open: 'Open',
+    medium: 'Medium',
+    u: 'U-Maze',
+    finding:
+      'Across 1,200 plans, timeskips raised solve rates by 27 to 42 percentage points. The largest gain came in the Medium maze, where Eq-Net solved 78 of 100 tasks with timeskips and 36 without them.',
+    comparisonLead:
+      'Eq-Net outperformed U-Net in all three mazes with fixed intervals. With timeskips, Eq-Net had the higher solve rate in Open and Medium, while U-Net had the higher rate in U-Maze (94% vs. 88%). Eq-Net’s advantage in five of the six comparisons may reflect better ',
+    composition: 'temporal compositionality',
+    comparisonEnd:
+      ', the ability to combine route segments learned during training into a new path.',
+    guidance: 'Flexible Reward Guidance',
+    reward:
+      'We gave higher rewards to smooth routes that started and ended near the requested points. At each denoising step, we backpropagated the reward through Eq-Net to find how to change the noisy plan to increase the reward. We used this gradient to adjust the plan while keeping Eq-Net’s parameters fixed.',
+    penalty: 'Time penalty',
+    penaltyLead:
+      'To favor faster routes, we also tried penalizing the sum of the predicted timeskips (i.e., the total planned time). The weight ',
+    penaltyEnd:
+      ' sets how much reward we subtract per time step. In these three new Eq-Net runs, we varied only this weight and kept the start, goal, and initial noise fixed.',
+    lesson:
+      'In these runs, raising the penalty from 0.005 to 0.006 shortened the interpolated trajectory from 126 to 111 time steps. At 0.007, the path clipped the corner of the wall, showing how a stronger time penalty can favor a faster but infeasible route. For the solve rates reported above, we omitted the time penalty, equivalent to setting ',
+    zeroWeight: ' = 0.',
+    source: 'Training, trajectory reconstruction, and evaluation scripts',
+    report: 'Timeskip training, reward guidance, and results across three mazes',
+  },
   pacman: {
     title: 'Safety Value Iteration for Pac-Man',
     iteration: 'Value Iteration',

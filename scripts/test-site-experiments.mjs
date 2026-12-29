@@ -110,6 +110,7 @@ async function checkToolPages(page, locale, width) {
     'solar',
     'pqueue',
     'astar',
+    'timeskip',
     'safety',
   ]) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
@@ -117,7 +118,33 @@ async function checkToolPages(page, locale, width) {
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'safety') {
+    if (id === 'timeskip') {
+      const plan = page.locator('.ts-plan')
+      const slider = plan.locator('input')
+      const play = plan.locator('.ts-controls button')
+      const path = plan.locator('polyline').first()
+      await slider.fill('0')
+      const initial = await path.getAttribute('points')
+      await play.click()
+      await page.waitForFunction(() => document.querySelector('.ts-plan input').valueAsNumber > 1)
+      await play.click()
+      assert.notEqual(await path.getAttribute('points'), initial)
+      await plan.locator('button').first().click()
+      await slider.press('End')
+      assert.equal(await plan.locator('svg g[transform]').count(), 1)
+      await plan.locator('button').nth(1).click()
+      assert.equal(await plan.locator('svg g[transform]').count(), 0)
+      const rates = page.locator('.ts-rates')
+      assert.match(await rates.locator('td').last().innerText(), /78/)
+      await rates.locator('button').first().click()
+      assert.match(await rates.locator('td').last().innerText(), /52/)
+      const sweep = page.locator('.ts-guidance')
+      for (const [i, steps] of [126, 111, 83].entries()) {
+        await sweep.locator('button').nth(i).click()
+        assert.equal(await sweep.locator('b').innerText(), String(steps))
+        assert.equal(await sweep.locator('svg g[transform]').count(), i === 2 ? 1 : 0)
+      }
+    } else if (id === 'safety') {
       const demo = page.locator('.safety-example')
       const height = await demo.evaluate((el) => el.offsetHeight)
       for (const move of [0, 1]) {

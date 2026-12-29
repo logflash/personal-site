@@ -46,6 +46,7 @@ export const morphRoutes = [
     to: to!,
     transition: transition!,
   })),
+  { from: '/$locale/projects', to: '/$locale/projects/timeskip', transition: 'timeskip-title' },
   { from: '/$locale/projects', to: '/$locale/projects/safety', transition: 'safety-title' },
   { from: '/$locale/projects', to: '/$locale/projects/astar', transition: 'astar-title' },
   { from: '/$locale/projects', to: '/$locale/projects/glyphflux', transition: 'glyphflux-title' },
@@ -74,7 +75,7 @@ const resumeNavItems: NavItem[] = [
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
-  if (page === 'safety' || page === 'astar')
+  if (page === 'safety' || page === 'astar' || page === 'timeskip')
     return [
       { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },
       { id: 'approach', label: ui.navigation.approach },

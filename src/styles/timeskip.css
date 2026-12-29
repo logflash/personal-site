@@ -1,0 +1,212 @@
+.timeskip-page {
+  --path-color: color-mix(in srgb, var(--topic-color) 82%, var(--fg));
+  --goal: light-dark(#a26400, #f7bd48);
+  --wall: color-mix(in srgb, var(--topic-color) 24%, var(--bg));
+  --impact: light-dark(#b93222, #ff8072);
+}
+.timeskip-page > p + p,
+.timeskip-page .section > * + p {
+  margin-top: var(--paragraph-gap);
+}
+.timeskip-page h4 {
+  margin: var(--paragraph-gap) 0 0;
+  font: inherit;
+  font-weight: 600;
+}
+.timeskip-page .tool-demo {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.timeskip-page button {
+  font-size: inherit;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.timeskip-page .tool-demo :disabled {
+  cursor: wait;
+}
+.timeskip-page .tool-demo > .tool-switch:first-child {
+  border-bottom: 1px solid var(--line);
+}
+.ts-stage {
+  display: grid;
+  grid-template-columns: min(58%, 300px) 1fr;
+  align-items: center;
+  gap: 6%;
+  padding: 20px 8%;
+}
+.ts-stage svg {
+  display: block;
+  width: 100%;
+  color: var(--path-color);
+}
+.ts-side {
+  text-align: center;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 18px;
+}
+.ts-key {
+  display: flex;
+  justify-content: center;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+}
+.ts-key span:before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--fg);
+  border-radius: 50%;
+  margin-right: 7px;
+}
+.ts-key span + span:before {
+  background: var(--goal);
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+.ts-readout {
+  color: var(--mut);
+}
+.ts-readout b {
+  display: block;
+  font: 13px var(--font-mono);
+  color: var(--fg);
+  margin-top: 4px;
+}
+.ts-status {
+  font-weight: 600;
+}
+.ts-phase {
+  display: grid;
+  align-items: center;
+}
+.ts-phase > span {
+  grid-area: 1 / 1;
+}
+.ts-phase [aria-hidden='true'],
+.ts-status [aria-hidden='true'] {
+  visibility: hidden;
+}
+.ts-guidance .tool-switch,
+.ts-controls {
+  border-top: 1px solid var(--line);
+}
+.ts-controls {
+  display: flex;
+  align-items: center;
+}
+.ts-controls button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 0;
+  border-right: 1px solid var(--line);
+  padding: 8px 16px;
+  min-height: 44px;
+  min-width: max(22%, 8em);
+  cursor: pointer;
+}
+.ts-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0 16px;
+  accent-color: var(--path-color);
+  cursor: pointer;
+}
+.ts-rates table {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  border-spacing: 14px 10px;
+  table-layout: fixed;
+}
+.ts-rates th {
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.ts-rates th:first-child {
+  width: 23%;
+}
+.ts-rates thead {
+  color: var(--mut);
+  text-wrap: balance;
+  vertical-align: bottom;
+}
+.ts-rates td div {
+  display: grid;
+  grid-template-columns: 1fr 4em;
+  align-items: center;
+  text-align: right;
+}
+.ts-rates i {
+  display: block;
+  background: var(--topic-color);
+  height: 9px;
+  border-radius: 2px;
+}
+.ts-rates td:first-of-type i {
+  background: color-mix(in srgb, var(--topic-color) 45%, var(--bg));
+}
+@container (max-width:450px) {
+  .ts-guidance .tool-switch button {
+    padding-inline: 2px;
+    word-spacing: -0.15em;
+  }
+  .ts-guidance sub {
+    font-size: 0.72em;
+  }
+  .ts-stage {
+    grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 12px;
+  }
+  .ts-stage svg {
+    max-width: 240px;
+    margin: auto;
+  }
+  .ts-side {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 6px;
+  }
+  .ts-side > * {
+    flex: 1;
+  }
+  .ts-key {
+    display: grid;
+    text-align: left;
+  }
+  .ts-rates table {
+    border-spacing: 7px;
+  }
+  .ts-rates th:first-child {
+    width: 34%;
+  }
+  .ts-rates td div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 4px;
+  }
+  .ts-rates td span {
+    width: 100%;
+  }
+  .ts-rates i {
+    height: 6px;
+  }
+}
+@media (max-width: 480px) {
+  [data-transition-heading='timeskip-title'] .transition-page-title {
+    font-size: min(20px, calc((100vw - 86px) / 14));
+  }
+  [data-transition-heading='timeskip-title']:lang(es) .transition-page-title {
+    font-size: min(20px, calc((100vw - 86px) / 19));
+  }
+  [data-transition-heading='timeskip-title']:lang(ja) .transition-page-title {
+    font-size: min(20px, calc((100vw - 86px) / 16));
+  }
+}

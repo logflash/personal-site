@@ -143,7 +143,7 @@ export const Route = createRootRoute({
       throw redirect({
         href:
           pathnameForLocale(
-            location.pathname.replace(/^\/(astar|safety)\/?$/, '/projects/$1'),
+            location.pathname.replace(/^\/(astar|safety|timeskip)\/?$/, '/projects/$1'),
             preferredLocale(),
           ) +
           location.searchStr +
