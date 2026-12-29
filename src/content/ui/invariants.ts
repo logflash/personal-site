@@ -7,6 +7,7 @@ const labels = {
   handle: '@logflash',
   email: 'ian [at] ianlh [dot] com',
   glyphflux: 'Glyphflux',
+  fmriRepo: 'logflash/neu-scene-decoding',
   timeskipRepo: 'logflash/timeskip-diffuser',
   timeWeight: 'w',
   timeSubscript: 'time',
@@ -70,6 +71,38 @@ const labels = {
   landscape: 'REC · 16:9',
 }
 export const invariant = labels as Record<keyof typeof labels, InvariantText>
+
+// Scene onsets rounded to the nearest second, and Schaefer groups in notebook table order.
+export const sceneTimes = [
+  '0:42',
+  '1:19',
+  '2:07',
+  '3:44',
+  '5:26',
+  '6:16',
+  '10:48',
+  '13:34',
+] as InvariantText[]
+export const atlasGroups = [
+  'TempPar',
+  'DefaultA_PFCm',
+  'DefaultB_Temp',
+  'DefaultB_IPL',
+  'DefaultB_PFCd',
+  'DefaultB_PFCv',
+  'ContA_PFCl',
+  'ContB_PFClv',
+  'DefaultC_PHC',
+  'DorsAttnA_ParOcc',
+  'DorsAttnA_TempOcc',
+  'SalVentAttnA_FrMed',
+  'DefaultA_pCunPCC',
+  'DefaultA_IPL',
+  'DefaultA_Temp',
+  'SalVentAttnB_Ins',
+  'VisPeri_ExStrSup',
+  'SalVentAttnA_FrOper',
+] as InvariantText[]
 
 // Figure 9 plus the breakout board's channel 1. Coordinates are text baselines.
 const circuit = [

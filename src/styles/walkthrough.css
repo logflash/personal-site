@@ -1,3 +1,7 @@
+[data-transition-heading='fmri-title']:lang(ja) .transition-page-title {
+  font-family: 'Noto Serif JP', serif;
+}
+[data-transition-heading='fmri-title'],
 [data-transition-heading='timeskip-title'],
 [data-transition-heading='safety-title'],
 [data-transition-heading='astar-title'],

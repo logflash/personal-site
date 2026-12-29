@@ -110,6 +110,7 @@ async function checkToolPages(page, locale, width) {
     'solar',
     'pqueue',
     'astar',
+    'fmri',
     'timeskip',
     'safety',
   ]) {
@@ -118,7 +119,32 @@ async function checkToolPages(page, locale, width) {
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'timeskip') {
+    if (id === 'fmri') {
+      const visits = page.locator('.fm-visits button')
+      assert.equal(await visits.count(), 8)
+      for (let i = 0; i < 8; i++) {
+        await visits.nth(i).click()
+        const counts = await page.locator('.fm-split strong').first().innerText()
+        assert.equal(
+          counts.match(/\d+/g).reduce((sum, n) => sum + Number(n), 0),
+          7,
+        )
+        assert.equal(
+          await page.locator('.fm-split strong span').last().innerText(),
+          await visits.nth(i).locator('.fm-time').innerText(),
+        )
+      }
+      const arrows = page.locator('.fm-picker button')
+      await arrows.first().click()
+      await arrows.last().click()
+      const names = new Set()
+      for (let i = 0; i < 18; i++) {
+        names.add(await page.locator('.fm-picker b').innerText())
+        assert.ok(await page.locator('.fm-brains [data-active=true]').count())
+        await arrows.last().click()
+      }
+      assert.equal(names.size, 18)
+    } else if (id === 'timeskip') {
       const plan = page.locator('.ts-plan')
       const slider = plan.locator('input')
       const play = plan.locator('.ts-controls button')

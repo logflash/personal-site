@@ -20,6 +20,49 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  fmri: {
+    title: 'fMRI Scene Decoding',
+    storyLead: 'In ',
+    storyTitle: 'The Tunnel Under the World',
+    storyEnd:
+      ', the main character relives the same day. In the first 14 minutes of the recording, the story cycles through his home, the bus, and his office.',
+    intro:
+      'The Narratives dataset includes functional MRI (fMRI) scans of people listening to this story. I analyzed data from 20 listeners to test how accurately a classifier could identify the setting from each brain region.',
+    scan: 'I used a language model to label scene changes in the transcript. I checked the labels by hand, then aligned the scenes with the scans. Three took place at home, three on the bus, and two in the office.',
+    delay:
+      'The fMRI signal reflects changes in blood oxygenation that lag behind neural activity. At each voxel (a three-dimensional pixel), I averaged ten consecutive measurements starting about six seconds after each scene began. The scanner collected one measurement every 1.5 seconds, so each window lasted 15 seconds. This gave me eight activity patterns per listener.',
+    train: 'I trained a linear support vector machine for each listener and evaluated it using ',
+    method: 'leave-one-out cross-validation (LOOCV)',
+    trainEnd:
+      '. For example, to predict the setting at 5:26, I trained it on the other seven scenes from that listener. I did this for each of the eight scenes.',
+    homeScene: { text: 'Home', context: 'The character’s home in the story' },
+    bus: 'Bus',
+    office: 'Office',
+    test: 'Test',
+    training: 'Training',
+    visits: 'Scene openings in story order',
+    result:
+      'I ran the same test on nine brain regions individually and on the whole brain. A random guess among the three settings has a 33.3% chance of being correct.',
+    finding:
+      'Across the 20 listeners, the classifier averaged 61.3% accuracy using the medial prefrontal cortex alone, compared with 55.0% using the whole brain.',
+    mpfc: 'Medial prefrontal cortex',
+    whole: 'Whole brain',
+    ppa: 'Parahippocampal place area',
+    chance: 'Random guess',
+    accuracy: 'Mean LOOCV accuracy',
+    map: 'I wanted to know whether I could decode the setting outside the nine regions I’d chosen. To search the entire cortex, I grouped the Schaefer atlas’s 400 parcels by name across both hemispheres. I tested each of the 60 groups separately. The 18 groups that exceeded chance after correction for multiple comparisons appear in blue. More saturated blue indicates higher accuracy.',
+    left: 'Left hemisphere',
+    right: 'Right hemisphere',
+    outer: 'Outer surface',
+    inner: 'Inner surface',
+    prev: 'Previous region',
+    next: 'Next region',
+    caveat:
+      'The classifier performed best on TempPar (64.4%), a group that includes areas involved in language comprehension. The narrator says “bus” near the start of all three bus scenes, so the classifier could have used listeners’ responses to that word to distinguish the bus from the other settings.',
+    phc: 'Hearing “bus” may also have prompted listeners to picture the scene. The parahippocampal place area is best known for responding to images of places. I used a group of parcels in the parahippocampal cortex (PHC) to approximate this area. From these parcels alone, the classifier identified the setting with 53.1% accuracy, suggesting that the PHC may help represent places even without visual input.',
+    source: 'Analysis notebook, scene annotations, and figures',
+    report: 'Scene decoding and comparisons across listeners',
+  },
   timeskip: {
     title: 'Timeskip Diffusion Planning',
     intro:

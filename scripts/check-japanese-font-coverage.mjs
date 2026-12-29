@@ -31,5 +31,5 @@ for (const [name, expectedWeight] of fonts) {
 }
 
 console.log(
-  `Japanese font subsets have the expected weights and cover all ${required.length} non-ASCII catalog characters.`,
+  `Japanese font subsets have the expected weights and cover all ${required.length} required characters.`,
 )
