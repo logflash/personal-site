@@ -110,6 +110,7 @@ async function checkToolPages(page, locale, width) {
     'solar',
     'pqueue',
     'astar',
+    'interp',
     'fmri',
     'timeskip',
     'safety',
@@ -119,7 +120,35 @@ async function checkToolPages(page, locale, width) {
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'fmri') {
+    if (id === 'interp') {
+      const demo = page.locator('.ip-demo')
+      const time = demo.locator('input')
+      await time.fill('96')
+      const side = await demo.locator('.ip-commands').innerText()
+      const before = await demo.locator('.ip-camera').innerHTML()
+      await time.fill('155')
+      assert.notEqual(await demo.locator('.ip-commands').innerText(), side)
+      assert.notEqual(await demo.locator('.ip-camera').innerHTML(), before)
+      await demo.locator('button').click()
+      await page.waitForFunction(() => document.querySelector('.ip-demo input').valueAsNumber > 155)
+      await time.fill('96')
+      const layers = page.locator('.ip-blocks button')
+      assert.equal(await layers.count(), 12)
+      for (const button of await page.locator('.ip-chain .tool-switch button').all()) {
+        await button.click()
+        for (const i of [0, 6, 7, 9, 11]) {
+          await layers.nth(i).click()
+          assert.equal(await layers.nth(i).getAttribute('aria-pressed'), 'true')
+          assert.match(await page.locator('.ip-readout > b').innerText(), new RegExp(i + '$'))
+        }
+      }
+      const clips = new Set()
+      for (const button of await page.locator('.ip-robot button').all()) {
+        await button.click()
+        clips.add(await page.locator('.ip-example a').getAttribute('href'))
+      }
+      assert.equal(clips.size, 3)
+    } else if (id === 'fmri') {
       const visits = page.locator('.fm-visits button')
       assert.equal(await visits.count(), 8)
       for (let i = 0; i < 8; i++) {

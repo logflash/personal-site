@@ -37,6 +37,12 @@
         {
           "kind": "element",
           "name": "Project",
+          "attributes": { "transition": "interp-title" },
+          "textAttribute": "translatedName"
+        },
+        {
+          "kind": "element",
+          "name": "Project",
           "attributes": { "transition": "fmri-title" },
           "textAttribute": "translatedName"
         },

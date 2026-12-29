@@ -20,6 +20,68 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  interp: {
+    title: 'Behavior Cloning Interpretability',
+    intro:
+      'Three teammates and I taught a LeKiwi robot to approach a green block and stop. We trained a vision transformer to imitate our driving from camera images alone, a technique called ',
+    bc: 'behavior cloning.',
+    dataLead:
+      'As we drove the robot, we recorded each camera frame alongside the velocity commands we sent. We published our datasets on ',
+    question:
+      'Then, we wanted to determine how early we could read the driver’s command from the transformer and whether we could reliably bias the robot’s actions towards certain behaviors at earlier layers of the network.',
+    dataEnd:
+      '. We used 120 demonstrations that included driving straight, moving sideways, turning, and combining turns with sideways motion. We also spun the robot in place to teach it to search for the block when it was out of view.',
+    model:
+      'The behavior cloning transformer (using the ViT-Tiny/16 architecture) divides each camera frame into patches and processes them through 12 layers. Each layer updates a summary of the image called the CLS token. From the final token, the robot predicts how fast to drive forward, move sideways, and turn.',
+    probe: 'After each layer, we trained a linear model called a ',
+    probeTerm: 'probe',
+    probeEnd:
+      ' to predict our driving commands from the CLS token. We measured how much variation each probe explained (R²) on held-out frames, giving equal weight to each command category.',
+    steer: 'To ',
+    steerTerm: 'steer',
+    steerEnd:
+      ' the model, we took the difference between the average tokens for moving forward and stopping. We shifted the token along this direction by a fixed amount and counted how often the prediction switched. We repeated the test for sideways motion and turning.',
+    arena: 'Overhead view',
+    cam: 'Front camera',
+    record: 'Recorded commands',
+    time: 'Time in the demonstration',
+    rightward: 'Rightward',
+    clockwise: 'Clockwise',
+    forward: 'Forward',
+    side: 'Sideways',
+    turn: 'Turning',
+    attention: 'Attention',
+    mlp: 'MLP',
+    layer: 'Layer',
+    read: 'Probe R²',
+    flip: 'Reversal rate',
+    layers: 'Select a layer to compare both scores.',
+    actions: 'Velocity component',
+    finding:
+      'At layer 6, the probe predicted forward speed with an R² of 0.85. Yet at that same layer, steering switched the prediction between stopping and moving forward in only about 11% of cases. At layer 7, R² barely changed, but the reversal rate rose to 94%.',
+    patch:
+      'We also replaced the CLS token with the average token for the opposite action, a technique called ',
+    patchTerm: 'activation patching',
+    patchEnd:
+      '. This had little effect in early layers. At layer 9, it substantially changed the predicted speeds for forward motion, sideways motion, and turning.',
+    real: 'The physical robot sometimes compensated for our interventions. When we induced a leftward movement at layer 6, the robot turned right to keep the green block in view.',
+    interpretation:
+      'The robot could have compensated in two ways. From demonstrations that combined sideways motion and turning, the transformer may have learned to issue both commands at once. It could also have corrected course a moment later, when the camera showed the block shifting to the right as the robot moved left. How much each mechanism contributed to the robot’s corrections remains an open question.',
+    baseline: 'No steering',
+    strafe: 'Move left',
+    rotate: 'Turn left',
+    demo: 'Robot motion',
+    tap: 'Probe',
+    video: 'Watch on YouTube',
+    normalCaption: 'The robot approaches the green block using the original policy.',
+    sideCaption: 'As the robot moves left, it can turn right to keep facing the block.',
+    turnCaption: 'As the robot turns left, it can move right to keep the block in view.',
+    videoNote: 'Layer 9 on YouTube',
+    dataset: 'LeKiwi demonstrations',
+    datasetDesc: 'Camera recordings and synchronized driving commands',
+    source: 'Training code, model weights, and interpretability experiments',
+    report: 'Inside a Navigation Policy: Emergent Structure in Behavior Cloning',
+  },
   fmri: {
     title: 'fMRI Scene Decoding',
     storyLead: 'In ',
