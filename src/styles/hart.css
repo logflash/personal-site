@@ -1,0 +1,209 @@
+.hart-page p {
+  text-wrap: pretty;
+}
+.hart-page .section > * + p {
+  margin-top: var(--paragraph-gap);
+}
+.hart-page .tool-demo {
+  --ink: color-mix(in srgb, var(--topic-color) 78%, var(--fg));
+  --wash: color-mix(in srgb, var(--topic-color) 12%, transparent);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.hart-page .tool-switch {
+  border-bottom: 1px solid var(--line);
+}
+.hart-page .tool-switch button,
+.hart-controls button {
+  font: inherit;
+  padding: 6px;
+  overflow-wrap: anywhere;
+}
+.hart-page button[aria-pressed='true'] {
+  font-weight: 600;
+}
+.hart-note {
+  text-align: center;
+  color: var(--mut);
+  padding: 10px 14px;
+  text-wrap: pretty;
+}
+.hart-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 14px;
+  max-width: 510px;
+  margin: auto;
+  text-align: center;
+}
+.hart-pair > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.hart-pair svg,
+.hart-mask svg {
+  width: 100%;
+  border-radius: 5px;
+  display: block;
+}
+.hart-controls {
+  display: flex;
+  align-items: center;
+  border-block: 1px solid var(--line);
+}
+.hart-controls button {
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  min-width: 24%;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: transparent;
+}
+.hart-controls input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--ink);
+  margin: 0 16px;
+  cursor: pointer;
+}
+.hart-chain {
+  margin: 20px auto 6px;
+  max-width: 450px;
+  padding-inline: 14px;
+}
+.hart-chain > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 16% repeat(3, 20%);
+  justify-content: space-between;
+  height: 58px;
+}
+.hart-chain span {
+  position: relative;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 5px;
+  line-height: 34px;
+  font-size: min(13px, 4cqi);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.hart-chain span > svg {
+  position: absolute;
+  right: calc(100% + 3px);
+  width: calc(40% - 6px);
+  height: 58px;
+  top: calc(50% - 58px);
+  overflow: visible;
+}
+.hart-ref-row {
+  color: var(--ink);
+}
+.hart-ref-row span {
+  background: var(--wash);
+}
+.hart-mask {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7%;
+  padding: 18px 12px 4px;
+}
+.hart-mask svg {
+  background: var(--wash);
+  width: min(53%, 196px);
+}
+.hart-mask b {
+  display: block;
+}
+.hart-mask > div > div:first-child {
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+.hart-timing {
+  padding: 2px 18px 16px;
+}
+.hart-timing > div + div {
+  margin-top: 8px;
+}
+.hart-bar {
+  display: grid;
+  grid-template-columns: 26% 1fr 4em;
+  gap: 10px;
+  align-items: center;
+  margin-top: 6px;
+}
+.hart-bar strong {
+  text-align: right;
+}
+.hart-bar svg {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  fill: var(--ink);
+  height: 10px;
+}
+.hart-bar:first-of-type svg {
+  fill: var(--mut);
+}
+.hart-chain .hart-cross {
+  color: var(--ink);
+}
+.hart-mask span::before {
+  content: '';
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.45em;
+  background: var(--wash);
+  border-radius: 2px;
+}
+.hart-mask div:first-child > span::before {
+  background: var(--ink);
+}
+.hart-generation .hart-note {
+  padding-bottom: 0;
+}
+.hart-guidance .hart-bar,
+.hart-target {
+  display: grid;
+  grid-template-columns: 32% 1fr 4em;
+  gap: 10px;
+  position: relative;
+}
+.hart-guidance .hart-bar::after {
+  content: '';
+  position: absolute;
+  grid-column: 2 / 3;
+  left: 50%;
+  top: 0;
+  height: calc(100% + 10px);
+  border-left: 1.5px dashed var(--fg);
+}
+.hart-target span {
+  grid-column: 2;
+  text-align: center;
+}
+.hart-guidance .hart-note + .hart-bar svg {
+  fill: var(--mut);
+}
+@container (max-width:380px) {
+  .hart-pair {
+    gap: 8px;
+    padding: 10px;
+  }
+  .hart-chain {
+    padding-inline: 8px;
+  }
+  .hart-timing .hart-bar,
+  .hart-target {
+    grid-template-columns: 34% 1fr 3.3em;
+    gap: 6px;
+  }
+  .hart-mask {
+    gap: 4%;
+  }
+}

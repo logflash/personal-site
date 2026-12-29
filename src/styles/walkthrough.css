@@ -1,6 +1,8 @@
+[data-transition-heading='hart-mac-title']:lang(ja) .transition-page-title,
 [data-transition-heading='fmri-title']:lang(ja) .transition-page-title {
   font-family: 'Noto Serif JP', serif;
 }
+[data-transition-heading='hart-mac-title'],
 [data-transition-heading='interp-title'],
 [data-transition-heading='fmri-title'],
 [data-transition-heading='timeskip-title'],

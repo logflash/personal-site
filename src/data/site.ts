@@ -46,6 +46,7 @@ export const morphRoutes = [
     to: to!,
     transition: transition!,
   })),
+  { from: '/$locale/projects', to: '/$locale/projects/hart-mac', transition: 'hart-mac-title' },
   { from: '/$locale/projects', to: '/$locale/projects/interp', transition: 'interp-title' },
   { from: '/$locale/projects', to: '/$locale/projects/fmri', transition: 'fmri-title' },
   { from: '/$locale/projects', to: '/$locale/projects/timeskip', transition: 'timeskip-title' },
@@ -82,6 +83,7 @@ export function pageNavItems(pathname: string): NavItem[] | undefined {
     page === 'astar' ||
     page === 'timeskip' ||
     page === 'fmri' ||
+    page === 'hart-mac' ||
     page === 'interp'
   )
     return [

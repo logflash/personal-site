@@ -110,6 +110,7 @@ async function checkToolPages(page, locale, width) {
     'solar',
     'pqueue',
     'astar',
+    'hart-mac',
     'interp',
     'fmri',
     'timeskip',
@@ -120,7 +121,35 @@ async function checkToolPages(page, locale, width) {
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'interp') {
+    if (id === 'hart-mac') {
+      const slider = page.locator('.hart-controls input')
+      await slider.fill('14')
+      await page.locator('.hart-controls button').click()
+      await page.waitForFunction(
+        () => document.querySelector('.hart-controls input').valueAsNumber < 14,
+      )
+      await slider.fill('11')
+      assert.equal(await page.locator('.hart-pair b').last().innerText(), '36 × 36')
+      const replay = page.locator('.hart-replay button')
+      assert.equal(await replay.last().getAttribute('aria-pressed'), 'true')
+      await replay.first().click()
+      assert.equal(await page.locator('.hart-cross').count(), 0)
+      await replay.last().click()
+      assert.equal(await page.locator('.hart-cross').count(), 2)
+      for (const [i, count] of [1296, 1152, 1024].entries()) {
+        await page.locator('.hart-prune button').nth(i).click()
+        assert.equal(
+          (await page.locator('.hart-mask path').getAttribute('d')).split('M').length - 1,
+          count,
+        )
+      }
+      const bars = await page
+        .locator('.hart-guidance rect')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().right))
+      const target = await page.locator('.hart-target span').boundingBox()
+      const center = target.x + target.width / 2
+      assert.ok(bars[1] > center && center > bars[2])
+    } else if (id === 'interp') {
       const demo = page.locator('.ip-demo')
       const time = demo.locator('input')
       await time.fill('96')

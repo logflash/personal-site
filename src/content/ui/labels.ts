@@ -20,6 +20,56 @@ const messages = {
     backToTop: 'Back to top',
     theme: 'Toggle theme',
   },
+  hart: {
+    title: 'Image Generation on Mac',
+    intro:
+      'Four teammates and I ported HART, a text-to-image model built for NVIDIA GPUs, to Apple Silicon. Our goal was to generate a 1024 × 1024 image in under ten seconds on a Mac mini with 16 GB of memory.',
+    process:
+      'HART predicts a grid of tokens at each of 14 scales, from 1 × 1 to 64 × 64. Each token represents a visual pattern. In the illustration below, the coarse grids establish where the cactus sits against the sky. Each finer grid adds detail to the previous ones, sharpening the outline of the cactus and revealing its smile. Residual diffusion adds the finishing touches.',
+    prompt: 'A smiling cactus in the desert',
+    illustration: 'Final illustration',
+    grid: 'Token grid',
+    detail: 'Residual diffusion',
+    port: 'We adapted the PyTorch implementation to run on Apple GPUs using Metal Performance Shaders (MPS). We also rewrote all four stages in MLX, Apple’s machine learning framework.',
+    verify:
+      'A small rounding error at one scale can change which tokens the model picks at the next. To find where the ports diverged from the original, we recorded intermediate results on an NVIDIA GPU using CUDA and replayed them on the Mac.',
+    replay: 'Input to each scale',
+    accumulated: 'Accumulated replay',
+    strict: 'Strict replay',
+    carry: 'Each MLX prediction feeds the next scale, so earlier errors can propagate.',
+    reset:
+      'We start each MLX scale with the recorded CUDA input so earlier token choices don’t carry over.',
+    agreement:
+      'In strict replay, MLX and CUDA agreed on the most likely token at 92.5% of 37,804 positions across four prompts. We saw the same agreement when we ran the original CUDA model at two different precisions.',
+    prune:
+      'To speed up the finest grids, we implemented a token pruning method called FastVAR in MPS. It saves the transformer’s outputs at 36 × 36. At 48 × 48 and 64 × 64, it recomputes the tokens furthest from the average and reuses the saved outputs for the rest.',
+    fresh: 'Recomputed',
+    reuse: 'Reused',
+    mask: 'Illustrative token selection',
+    measure:
+      'We timed 16 prompts after warming up the model on a 16 GB M4 Mac mini. Pruning slowed down our initial MPS port because caching the results forced the Mac to swap more data to disk.',
+    memory:
+      'Between images, we released memory that PyTorch had reserved for reuse. We also halved the memory needed for the text encoder’s weights by storing them in 16 bits instead of 32. With room for FastVAR’s saved results, pruning cut generation time from 20.5 to 14.3 seconds per image.',
+    timing: 'Mean seconds per image',
+    original: 'Original MPS',
+    tuned: 'Memory-optimized MPS',
+    base: 'Without pruning',
+    fast: 'With pruning',
+    mlx: 'In MLX, we saved 1.33 GB by skipping an unused vision encoder. Our MLX port averaged 18.40 seconds per image. Token pruning and a custom Metal kernel in the image decoder cut that to 10.97 seconds.',
+    quality:
+      'HART normally makes two predictions at each scale, one with the prompt and one without. It uses the difference to guide the image toward the prompt. Skipping the second prediction at the final scale brought the average to 9.29 seconds per image.',
+    source: 'MPS and MLX implementations, benchmarks, and validation tools',
+    report: 'HART from NVIDIA to Apple Silicon GPUs',
+    poster: 'Project poster',
+    summary: 'Generated images and performance across Macs',
+    cost: 'Pruning sometimes left visible blocks in smooth areas. Cutting off guidance at 36 × 36 brought the time down to 7.60 seconds but also changed details such as eyes and horizon lines. We skipped guidance only at 64 × 64 to retain more detail and still average under ten seconds of end-to-end latency per image.',
+    baseline: 'MLX baseline',
+    kernel: '+ FastVAR and Metal',
+    cutoff: '+ Guidance cutoff',
+    target: '10 s target',
+    stages:
+      'The text encoder turns the prompt into vectors. The autoregressive transformer uses these vectors and the grids it has already predicted to build the next grid. A residual diffusion model adds details the tokens missed. The image decoder converts the result into pixels.',
+  },
   interp: {
     title: 'Behavior Cloning Interpretability',
     intro:

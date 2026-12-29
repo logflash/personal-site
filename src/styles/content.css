@@ -237,6 +237,7 @@
   color: var(--mut);
 }
 /* The mixed Japanese title uses the same face as its compiled morph. */
+.project [data-font-morph='hart-mac-title']:lang(ja),
 .project [data-font-morph='fmri-title']:lang(ja) {
   font-family: 'Noto Sans JP', sans-serif;
 }
