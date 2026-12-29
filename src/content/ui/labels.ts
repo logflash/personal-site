@@ -12,11 +12,74 @@ const messages = {
     experience: 'Experience',
     skills: 'Skills',
     notFound: 'Not Found',
+    approach: 'Approach',
+    evaluation: 'Evaluation',
     primary: 'Primary',
     language: 'Language',
     skip: 'Skip to content',
     backToTop: 'Back to top',
     theme: 'Toggle theme',
+  },
+  pacman: {
+    title: 'Safety Value Iteration for Pac-Man',
+    iteration: 'Value Iteration',
+    filter: 'Safety Filter',
+    intro:
+      'A teammate and I solved a variant of Pac-Man with two coordinated ghosts. We computed an optimal survival policy (a map from states to actions) and used the same safety values to help Pac-Man pursue targets without risking capture.',
+    pelletsLead: 'We placed a limited number of ',
+    pelletsTerm: 'power pellets',
+    pelletsEnd:
+      ' in the maze. Each power pellet gave Pac-Man the ability to capture the ghosts, which were “vulnerable” for a few turns after Pac-Man consumed the power pellet. Captured ghosts never returned. With optimal play from a favorable start, Pac-Man could survive indefinitely and even “win” by eating both ghosts.',
+    iterationLead: 'We used ',
+    iterationTerm: 'value iteration',
+    stateLead:
+      ', an algorithm for solving finite Markov decision processes, adapted to account for adversarial ghost behavior. We had to design the ',
+    stateTerm: 'state representation',
+    stateEnd:
+      ' to capture all the information needed to predict the outcome of any combination of moves. Each state contained the positions of Pac-Man and both ghosts, the locations of the remaining power pellets, and the time left to eat ghosts.',
+    rule: 'We started by marking states where the ghosts had already caught Pac-Man as unsafe. For each possible Pac-Man move, we checked whether the ghosts could respond by forcing an unsafe state. If they could do so for every move, we marked the starting state unsafe too.',
+    choice:
+      'The filter checks the first move against every possible response by the ghost team. Even one unsafe response rules out the move.',
+    right: 'Move right',
+    down: 'Move down',
+    player: 'Pac-Man',
+    ghosts: 'Ghosts',
+    pellet: 'Power pellet',
+    responses: 'Ghost moves',
+    diagram: 'Arrows show the proposed moves of Pac-Man and both ghosts at the junction.',
+    trap: 'The ghosts close in. Next turn, they can catch Pac-Man either way.',
+    lucky: 'The filter blocks moving right because the ghosts could trap Pac-Man.',
+    escape: 'All four responses are safe. The filter lets Pac-Man move down.',
+    safe: 'Safe outcomes',
+    runs: 'For each combination of Pac-Man and ghost strategies, we ran 1,000 trials from random safe states in the same small maze shown above. Pac-Man survived by avoiding capture for 100 turns and won by eating both ghosts within that time. We counted every win as a survival, even if the game ended early.',
+    optimal: 'Optimal ghosts',
+    greedy: 'Greedy ghosts',
+    strategy: 'Strategy',
+    survive: 'Pac-Man survives',
+    win: 'Pac-Man wins',
+    policy: 'Survival policy',
+    penalty: 'A* + penalty',
+    reachable: 'A* + reachable set',
+    filtered: 'A* + safety filter',
+    baselines:
+      'We compared the survival policy and filtered A* with two baselines. One baseline added 100 to the A* score for unsafe states. The other excluded the ghosts’ ',
+    reachableTerm: 'forward-reachable sets',
+    reachableEnd: ', the positions they could reach within a fixed number of turns.',
+    result:
+      'A* plans a route to the nearest power pellet when a ghost is close. While the ghosts are vulnerable, A* targets the nearest ghost instead.',
+    outcome:
+      'Against optimal ghosts, Pac-Man survived all 1,000 trials with the survival policy (without the A* targeting) and all 1,000 with filtered A*. The filter overruled A* on 14.3% of turns. The ghosts caught Pac-Man 193 times with the penalty baseline and 231 times with forward-reachable sets.',
+    loop: 'In one trial, the survival policy kept Pac-Man moving between these two states. Both guaranteed survival, so getting closer to the pellet offered no advantage and both teams made no further progress.',
+    stalemate: 'Stalemate',
+    source: 'C++ solver, safety filter, and evaluation scripts',
+    report: 'Game rules, safety guarantees, and experimental results',
+    guarantee:
+      'We repeated this process until no new states were marked unsafe. From any remaining state, Pac-Man can survive indefinitely, even if he never wins.',
+    example:
+      'In this demo, one power pellet is three steps right, the other four steps down. Pac-Man and both ghosts move at once. Each ghost can go left or right.',
+    opponents:
+      'We tested all four strategies against two ghost teams. Optimal ghosts coordinate to trap Pac-Man. Greedy ghosts independently take the shortest path to Pac-Man.',
+    why: 'The difference was in wins: filtered A* won 519 games (51.9%) and the survival policy won 10 (1.0%). When several moves were equally safe, A* could choose the one that brought Pac-Man closer to a power pellet or a vulnerable ghost.',
   },
   astar: {
     title: 'Rapid A-Star for Simulated Swarms',
@@ -74,7 +137,6 @@ const messages = {
       'The top route now ties the middle one on energy, but finishes farther from the goal.',
     thirdBottom:
       'The lower route uses the least energy, but the obstacle still adds 10 to its score.',
-    algorithm: 'Algorithm',
     search:
       'A shorter route can use more energy. Even in a hover, the rotors push air down to support the drone. In forward flight, it also tilts to counter drag.',
     plan: 'A drone can coast or accelerate in eight directions every 0.1 seconds. That gives nearly 3.5 billion paths per second. I kept A* searches short to react to moving obstacles.',

@@ -7,6 +7,7 @@ const labels = {
   handle: '@logflash',
   email: 'ian [at] ianlh [dot] com',
   glyphflux: 'Glyphflux',
+  pacmanRepo: 'logflash/pacman-optimal-dev',
   astarRepo: 'logflash/UAV-Swarm-A-Star',
   seconds: 's',
   meters: 'm',

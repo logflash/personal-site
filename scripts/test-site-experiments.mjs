@@ -102,13 +102,44 @@ function timetablePosition(list) {
 }
 
 async function checkToolPages(page, locale, width) {
-  for (const id of ['navmemo', 'mojilint', 'glyphflux', 'pacbot', 'solar', 'pqueue', 'astar']) {
+  for (const id of [
+    'navmemo',
+    'mojilint',
+    'glyphflux',
+    'pacbot',
+    'solar',
+    'pqueue',
+    'astar',
+    'safety',
+  ]) {
     await page.locator(`.project [data-font-morph="${id}-title"]`).click()
     await page.waitForURL(`${baseUrl}/${locale}/projects/${id}`)
     await page.locator('.tool-demo').first().waitFor()
     await settled(page)
     const length = await page.evaluate(() => history.length)
-    if (id === 'astar') {
+    if (id === 'safety') {
+      const demo = page.locator('.safety-example')
+      const height = await demo.evaluate((el) => el.offsetHeight)
+      for (const move of [0, 1]) {
+        await demo.locator('button').nth(move).click()
+        for (const reply of [0, 1, 2, 3]) {
+          await demo.locator('.safety-controls button').nth(reply).click()
+          assert.equal(await demo.locator('strong').innerText(), move ? '4 / 4' : '3 / 4')
+          const shown = demo.locator('.safety-caption > div').nth(move ? 2 : reply ? 1 : 0)
+          assert.equal(await shown.getAttribute('aria-hidden'), 'false')
+          assert.equal(await demo.evaluate((el) => el.offsetHeight), height)
+        }
+      }
+      const results = page.locator('.safety-results')
+      assert.match(await results.locator('td').last().innerText(), /51[.,]9/)
+      await results.locator('button').last().click()
+      assert.match(await results.locator('td').last().innerText(), /100[.,]0/)
+      const playback = page.locator('.safety-loop button')
+      await playback.scrollIntoViewIfNeeded()
+      const label = await playback.innerText()
+      await playback.click()
+      assert.notEqual(await playback.innerText(), label)
+    } else if (id === 'astar') {
       const flight = page.locator('.flight')
       await flight.locator('button').last().click()
       assert.equal(await flight.locator('input').inputValue(), '30')

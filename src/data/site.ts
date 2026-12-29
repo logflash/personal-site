@@ -46,6 +46,7 @@ export const morphRoutes = [
     to: to!,
     transition: transition!,
   })),
+  { from: '/$locale/projects', to: '/$locale/projects/safety', transition: 'safety-title' },
   { from: '/$locale/projects', to: '/$locale/projects/astar', transition: 'astar-title' },
   { from: '/$locale/projects', to: '/$locale/projects/glyphflux', transition: 'glyphflux-title' },
   { from: '/$locale/projects', to: '/$locale/projects/navmemo', transition: 'navmemo-title' },
@@ -73,11 +74,11 @@ const resumeNavItems: NavItem[] = [
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
-  if (page === 'astar')
+  if (page === 'safety' || page === 'astar')
     return [
       { id: 'projects', label: ui.navigation.projects, returnTo: '/$locale/projects' },
-      { id: 'algorithm', label: ui.astar.algorithm },
-      { id: 'performance', label: ui.pqueue.performance },
+      { id: 'approach', label: ui.navigation.approach },
+      { id: 'evaluation', label: ui.navigation.evaluation },
       { id: 'code', label: ui.slides.code },
     ]
   if (page === 'pqueue')

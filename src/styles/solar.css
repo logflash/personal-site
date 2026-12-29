@@ -178,11 +178,11 @@
 }
 .solar-methods {
   display: grid;
-  gap: 12px;
-  margin-top: 1em;
+  gap: var(--paragraph-gap);
+  margin-top: var(--paragraph-gap);
 }
 .solar-methods h4 {
-  margin: 0 0 3px;
+  margin: 0;
   font: inherit;
   font-weight: 600;
   color: var(--fg);
@@ -235,7 +235,7 @@
   margin-top: 24px;
 }
 .solar-page .solar-result {
-  margin-top: 14px;
+  margin-top: var(--paragraph-gap);
 }
 .solar-page .repo-body .item-name {
   overflow-wrap: anywhere;

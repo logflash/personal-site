@@ -1,3 +1,4 @@
+[data-transition-heading='safety-title'],
 [data-transition-heading='astar-title'],
 [data-transition-heading='pqueue-title'],
 [data-transition-heading='solar-title'],
@@ -7,6 +8,12 @@
 [data-transition-heading='glyphflux-title'],
 [data-transition-heading='mojilint-title'] {
   --font-morph-sans-weight: 600;
+}
+.walkthrough {
+  --paragraph-gap: 14px;
+}
+.walkthrough h4 + p {
+  margin-top: var(--paragraph-gap);
 }
 .walkthrough p,
 .walkthrough ul {

@@ -4,7 +4,7 @@
   --crash: light-dark(#bd3527, #ff8779);
 }
 .swarm-page .section > * + p {
-  margin-top: 14px;
+  margin-top: var(--paragraph-gap);
 }
 .swarm-page .tool-demo {
   font-size: 13px;
@@ -100,7 +100,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px;
+  column-gap: clamp(16px, 8%, 28px);
 }
 .flight-rates i {
   height: 9px;
@@ -127,10 +127,7 @@
 .swarm-page h4 {
   font: inherit;
   font-weight: 600;
-  margin: 22px 0 0;
-}
-.swarm-page .section > h4 + p {
-  margin-top: 4px;
+  margin: var(--paragraph-gap) 0 0;
 }
 .swarm-page .flight-caption {
   display: grid;
@@ -148,8 +145,7 @@
   width: min(100%, 430px);
   margin: 6px auto;
 }
-.force-key,
-.tree-calc {
+.force-key {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
@@ -263,6 +259,9 @@
   outline-offset: 2px;
 }
 .tree-calc {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
   border-top: 1px solid var(--line);
   font: 13px var(--font-mono);
   padding: 14px 6px 8px;

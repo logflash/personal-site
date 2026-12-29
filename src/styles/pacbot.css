@@ -165,7 +165,7 @@
   font-size: 14px;
 }
 .pac-node h4 {
-  margin: 0 0 5px;
+  margin: 0;
   color: var(--fg);
   font: 600 15px/1.4 var(--font-sans);
 }
@@ -175,7 +175,7 @@
 .pac-path {
   display: flex;
   gap: 16px;
-  margin-top: 8px;
+  margin-top: var(--paragraph-gap);
   align-items: center;
 }
 .pac-path svg {

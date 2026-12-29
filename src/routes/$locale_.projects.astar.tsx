@@ -27,7 +27,7 @@ function AstarPage() {
         <p>
           <Copy text={copy.intro} />
         </p>
-        <Section id="algorithm" source={copy.algorithm}>
+        <Section id="approach" source={ui.navigation.approach}>
           <p>
             <Copy text={copy.experiment} />
           </p>
@@ -72,7 +72,7 @@ function AstarPage() {
           </p>
           <SearchTree />
         </Section>
-        <Section id="performance" source={ui.pqueue.performance}>
+        <Section id="evaluation" source={ui.navigation.evaluation}>
           <p>
             <Copy text={copy.tests} />
           </p>
