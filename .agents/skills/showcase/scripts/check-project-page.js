@@ -44,6 +44,15 @@ assert(
 
 function inspectLayout(checkWords) {
   const warnings = []
+  for (const p of document.querySelectorAll(
+    'main .walkthrough > p + p, main .walkthrough .section > p + p',
+  )) {
+    const before = p.previousElementSibling.getBoundingClientRect()
+    const after = p.getBoundingClientRect()
+    if (!before.height || !after.height || after.top < before.top) continue
+    if (after.top - before.bottom < 1)
+      warnings.push('Check paragraph spacing before "' + p.innerText.slice(0, 50) + '"')
+  }
   if (checkWords) {
     for (const p of document.querySelectorAll('main p')) {
       const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT)

@@ -2,12 +2,14 @@
 
 ## Run the page
 
+Read each resource link as a visitor would. Check that its icon, badge and description match the actual destination. Some shared components default to a document type. Use an ordinary inline link if the component cannot represent the resource accurately.
+
 Use a current local preview of this checkout. Reuse the user's running server when available. Otherwise follow [the startup order](integration.md#glyphflux) after applying translations. Normal startup is `corepack pnpm run dev --port 5174`. Check the actual port and the server response. Give the user the working URL, including a LAN address only if requested. Leave their server running.
 
 From the site root, replace the slug and origin below. The optional final argument is a Playwright Chromium channel, defaulting to installed Chrome. For Edge use `msedge`.
 
 ```sh
-node .agents/skills/showcase/scripts/check-project-page.js pqueue http://localhost:5174
+node .agents/skills/showcase/scripts/check-project-page.js YOUR_SLUG http://localhost:5174
 ```
 
 The checker expects the existing literal card, route and `<slug>-title` conventions. It uses fresh browser contexts in English, Spanish and Japanese, at 1440px and 360px. It checks card entry, desktop morph events, title equality, section anchors and navigation, both themes, horizontal overflow, local resource cards, filtered return, Back, Forward, and a locale change. Narrow runs use touch emulation and reduced motion. Investigate errors. If an intentional new pattern differs from the checker, verify it independently and explain the gap.
@@ -29,10 +31,12 @@ For a substantial new page use two independent, read-only reviewers when delegat
 
 **Clarity reviewer**
 
-> First read the page as an engineer unfamiliar with this work. Explain the task, contribution, mechanism and takeaway in your own words. Identify the first point where you had to guess. Then compare the claims against the report, code or other supplied evidence. Challenge attribution, missing setup, quantities, causal claims, unexplained terms, redundant conclusions and unclear transitions. Quote the exact trouble spot and give a concise correction with supporting evidence. Would a reader understand why the design decisions mattered?
+> Read the page before opening the source materials. Explain the task, contribution, mechanism and takeaway in your own words. What could you now predict about a different input or condition? Point to the part of the page that supports that prediction. Identify the first point where you had to guess. Then compare the claims against the report, code or other supplied evidence. Challenge attribution, missing setup, quantities, causal claims, unexplained terms, redundant conclusions and unclear transitions. Quote the trouble spot and give a concise correction with supporting evidence.
 
 **UX reviewer**
 
-> Inspect the source materials and two comparable project pages. Open the rendered page at desktop and mobile widths, operate the controls, and inspect intermediate and final frames. What did the figure teach you? Where did you hesitate? Be critical of geometry, accuracy, clipping, visual hierarchy, orphan lines, font sizes, interaction cues, layout shifts, accessibility, themes and localization. Cite the viewport, locale and steps for each issue. Does this feel like the same author, and would it help an engineer understand the work?
+> Start with the rendered page. What does the initial view communicate? Follow one example through the interaction. Point to the exact visual evidence that explains the design decision and the evidence that shows its effect. What did you have to reconstruct mentally? If you could read the result but missed why it happened, identify the missing relationship. Then compare with the supplied sources and two existing pages. Check desktop and mobile widths, intermediate and final frames, geometry, clipping, hierarchy, orphans, typography, interaction cues, layout shifts, accessibility, themes and localization. Cite viewport, locale and reproduction steps. Does this feel like the same author?
+
+Treat a missing explanation of the main contribution as a substantive finding even when the numbers, styling and controls are correct. Repair the specific gap and repeat the reading test. Avoid adding a diagram merely to satisfy a reviewer if a simpler revision conveys the same information.
 
 Resolve substantive issues and ask the same reviewers to examine the affected parts again. Recheck translations and relevant tests after changes. Keep supported user decisions when a reviewer merely prefers different wording. Stop once there are no material unresolved findings and both reviewers find the result satisfactory. If evidence, access or a user decision prevents resolution, report the remaining disagreement or blocker precisely. Do not claim independent approval without receiving it.

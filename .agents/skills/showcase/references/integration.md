@@ -4,7 +4,7 @@ Use the repository root, Corepack and the pinned pnpm. Read the current scripts 
 
 ## Follow a neighbor
 
-Search for a similar slug across `src/`, `scripts/` and `glyphflux.config.json`. For example, follow `hart-mac` from card to route, section navigation, morph and browser tests. Check both slug and component name. Do not copy page-specific fixes blindly.
+Trace a comparable project from its card to its route, section navigation, morph and browser tests. Search for both its slug and its component names across `src/`, `scripts/` and `glyphflux.config.json`. Check which parts are shared before borrowing a pattern.
 
 1. **Card.** In `src/content/mdx/Projects.mdx`, keep the year, order, topic, title, description, languages, colors and repository URL of an existing card. Set `to="/$locale/projects/<slug>"` and `transition="<slug>-title"`. For a brand-new project, use the right year and one existing topic. Check `src/lib/projectRepositories.ts`, star tests, list counts and chronological order. Keep the GitHub URL for stars even when navigation is internal.
 2. **Title.** In a sibling MDX file use `TransitionHeading` with exactly the same transition, `returnTo="/$locale/projects"`, `returnLabel="Projects"` and the card's full `translatedName` as `translatedLabel`. Keep the same meaning and rendered title at both ends in every locale.
