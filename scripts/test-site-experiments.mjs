@@ -71,7 +71,7 @@ async function checkProjectLinks(locale) {
       )
     }
     assert.equal(
-      await page.locator('a[href="https://github.com/logflash/hart-mac"]:visible').count(),
+      await page.locator(`a.project[href="/${locale}/projects/hart-mac"]:visible`).count(),
       topic === 'systems' || topic === 'tooling' ? 0 : 1,
     )
     assert.equal(
@@ -598,6 +598,7 @@ try {
         assert.equal(await page.locator('.project:visible').count(), count)
         assert.equal(await firstYearGap(), expectedGap)
         assert.equal(await filters.nth(index).getAttribute('aria-pressed'), 'true')
+        assert.equal(await page.evaluate(() => history.length), initialLength + index)
         assert.match(await page.locator('.project-count').innerText(), new RegExp(`${count} / 14`))
         for (const group of await page.locator('.project-group:visible').all())
           assert.ok(await group.locator('.project:visible').count())
@@ -611,7 +612,7 @@ try {
         () =>
           document.querySelector('.project-filters button').getAttribute('aria-pressed') === 'true',
       )
-      assert.equal(await page.evaluate(() => history.length), initialLength)
+      assert.equal(await page.evaluate(() => history.length), initialLength + 4)
       assert.equal(await page.locator('.project:visible').count(), 14)
       await accessible(page, `${locale} ${width} projects`)
       if (locale === 'en' && width === 1440)

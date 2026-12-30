@@ -48,12 +48,73 @@ async function checkProjectReturns(width) {
     await page.waitForURL(base + path)
     await settled(page)
   }
+  for (const hash of ['#projects', '#main-content']) {
+    const path = '/en/projects' + hash
+    await page.goto(base + path)
+    await settled(page)
+    await page.evaluate(() => scrollTo({ top: 65, behavior: 'instant' }))
+    const animated = await page.evaluateHandle(() => {
+      let started = false
+      const observer = new MutationObserver(() => {
+        started = true
+      })
+      observer.observe(document.body, { attributeFilter: ['data-section-scrolling'] })
+      return () => {
+        observer.disconnect()
+        return started
+      }
+    })
+    await page.locator('button[data-project-topic="tooling"]').click()
+    await visit('/en/projects?topic=tooling')
+    assert.equal(await animated.evaluate((read) => read()), false, 'Filtering skips hash animation')
+    await animated.dispose()
+    assert.equal(await position(), 0)
+    await page.goBack()
+    await visit(path)
+    assert.ok(Math.abs((await position()) - 65) < 2, 'Back restores the fragment and position')
+    await page.goForward()
+    await visit('/en/projects?topic=tooling')
+    assert.equal(await position(), 0)
+  }
   await page.goto(base + '/en/projects')
   await settled(page)
+  // Returning from a detail seeds the list position once. A new filter
+  // starts at the top even when the old position is beyond the shorter list.
+  await page.evaluate(() => scrollTo({ top: 1200, behavior: 'instant' }))
+  const originalY = await position()
+  await navigate(page, '/en/projects/solar')
+  await action.evaluate((link) => link.click())
+  await visit('/en/projects')
+  assert.ok(Math.abs((await position()) - originalY) < 2, 'Return restores the unfiltered list')
+  await page.evaluate(() => scrollTo({ top: 65, behavior: 'instant' }))
+  const listLength = await page.evaluate(() => history.length)
   await page.locator('button[data-project-topic="tooling"]').click()
   let locale = 'en'
   const list = () => '/' + locale + '/projects?topic=tooling'
   await visit(list())
+  assert.equal(await position(), 0, 'Filtering must not reapply the original return position')
+  assert.equal(await page.evaluate(() => history.length), listLength + 1)
+  await page.evaluate(() => scrollTo({ top: 80, behavior: 'instant' }))
+  await page.goBack()
+  await visit('/en/projects')
+  assert.ok(Math.abs((await position()) - 65) < 2, 'Back restores the unfiltered list position')
+  await page.goForward()
+  await visit(list())
+  assert.ok(Math.abs((await position()) - 80) < 2, 'Forward restores the filtered list position')
+  await navigate(page, '/en/projects/mojilint')
+  await page.goBack()
+  await visit(list())
+  await page.locator('button[data-project-topic="systems"]').click()
+  await visit('/en/projects?topic=systems')
+  assert.equal(await position(), 0)
+  assert.equal(
+    await page.evaluate(() => window.navigation.canGoForward),
+    false,
+    'Changing filters after Back discards the previous detail page',
+  )
+  await page.goBack()
+  await visit(list())
+  assert.ok(Math.abs((await position()) - 80) < 2, 'Back restores Tooling after a filter change')
   for (const [index, slug] of [
     'mojilint',
     'glyphflux',
@@ -64,7 +125,8 @@ async function checkProjectReturns(width) {
     const detail = () => '/' + locale + '/projects/' + slug
     const y = 45 + index * 28
     await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y)
-    const length = await page.evaluate(() => history.length)
+    // history.length also counts Forward entries that the new navigation replaces.
+    const entryIndex = await page.evaluate(() => history.state.__TSR_index)
     await navigate(page, detail())
     if (index === 1) {
       await page.reload()
@@ -79,7 +141,10 @@ async function checkProjectReturns(width) {
     assert.equal(await action.getAttribute('href'), list())
     await action.evaluate((link) => link.click())
     await visit(list())
-    assert.equal(await page.evaluate(() => history.length), length + (index === 2 ? 3 : 2))
+    assert.equal(
+      await page.evaluate(() => history.state.__TSR_index),
+      entryIndex + (index === 2 ? 3 : 2),
+    )
     assert.ok(Math.abs((await position()) - y) < 2, slug + ' returns to its list position')
     await page.evaluate(() => scrollTo({ top: 19, behavior: 'instant' }))
     await page.goBack()
@@ -462,11 +527,17 @@ try {
     )
     await page.goBack()
     await settled(page)
+    assert.equal(page.url(), base + '/ja/projects')
+    await page.goBack()
+    await settled(page)
     assert.equal(page.url(), `${base}/ja`)
     assert.ok(
       Math.abs((await graph.evaluate((element) => element.scrollLeft)) - graphX) < 2,
       'Back restores graph horizontal scroll',
     )
+    await page.goForward()
+    await settled(page)
+    assert.equal(page.url(), base + '/ja/projects')
     await page.goForward()
     await settled(page)
     assert.equal(page.url(), base + '/ja/projects?topic=tooling')

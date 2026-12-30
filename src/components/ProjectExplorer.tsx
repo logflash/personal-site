@@ -35,9 +35,6 @@ export function ProjectExplorer({ children }: { children: ReactElement | ReactEl
     if (next === topic) return
     void navigate({
       search: (previous) => ({ ...previous, topic: next === 'all' ? undefined : next }),
-      replace: true,
-      hash: true,
-      state: true,
       resetScroll: false,
       hashScrollIntoView: false,
     })

@@ -53,6 +53,10 @@ function move(position: ReadingPosition, behavior: 'smooth' | 'instant') {
 
 export function usePageMemory() {
   const router = useRouter()
+  // Navmemo asks both questions during onBeforeNavigate, while the
+  // resolved location still describes the page we're leaving.
+  const sameTopic = () =>
+    router.state.resolvedLocation?.search.topic === router.latestLocation.search.topic
   useLayoutEffect(
     () =>
       connectTanStack(router, memory, {
@@ -64,8 +68,10 @@ export function usePageMemory() {
           const locale = localeFromPath(to)
           return !!locale && pathnameForLocale(from, locale) === to
         },
+        // A filter change starts at the top instantly, even when it clears a fragment.
+        preserveSearch: sameTopic,
         restoreFrom: (state) => state.restoreFrom,
-        animateHash: (hash) => hash !== 'main-content',
+        animateHash: (hash) => hash !== 'main-content' && sameTopic(),
         topHash: 'home',
         onHashChange: () => window.dispatchEvent(new HashChangeEvent('hashchange')),
         transient: () =>
