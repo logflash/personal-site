@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Showcase a project'
+  short_description: 'Build a localized, interactive personal-site project page'
+  default_prompt: 'Use $showcase to turn these project materials into a project page that fits my site.'
