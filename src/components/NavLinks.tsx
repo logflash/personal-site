@@ -115,6 +115,7 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
           <Link
             key={id}
             to="."
+            search
             state
             hashScrollIntoView={false}
             hash={id}
@@ -129,6 +130,7 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
           <Link
             key={id}
             to="."
+            search
             hashScrollIntoView={false}
             hash={id === 'home' ? undefined : id}
             activeOptions={{ includeHash: true }}

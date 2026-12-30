@@ -76,6 +76,17 @@ async function checkProjectReturns(width) {
     await visit('/en/projects?topic=tooling')
     assert.equal(await position(), 0)
   }
+  const filtered = '/en/projects?topic=tooling'
+  await page.locator('.skip-link').evaluate((link) => link.click())
+  await visit(filtered + '#main-content')
+  await page.goBack()
+  await visit(filtered)
+  await page.goForward()
+  await visit(filtered + '#main-content')
+  assert.equal(
+    await page.locator('button[data-project-topic="tooling"]').getAttribute('aria-pressed'),
+    'true',
+  )
   await page.goto(base + '/en/projects')
   await settled(page)
   // Returning from a detail seeds the list position once. A new filter

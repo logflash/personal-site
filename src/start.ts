@@ -27,8 +27,16 @@ const securityMiddleware = createMiddleware().server(async ({ request, next }) =
     })
   }
 
-  // Keep the unlisted shortcut out of page markup and the client route manifest.
   const pathname = new URL(request.url).pathname
+  // Only missing build assets reach SSR. Never redirect them to a locale.
+  if (pathname.startsWith('/assets/')) {
+    return new Response(null, {
+      status: 404,
+      headers: { ...securityHeaders, 'Cache-Control': 'no-store' },
+    })
+  }
+
+  // Keep the unlisted shortcut out of page markup and the client route manifest.
   if (pathname === '/emerald' || pathname === '/emerald/') {
     return new Response(emeraldHtml(nonce), {
       headers: {

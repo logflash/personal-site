@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { GTReplayerBundle } from 'gt-rrweb/replay'
 
-export type RecordingRuntimeStatus = 'idle' | 'loading' | 'preparing' | 'recording'
+export type RecordingRuntimeStatus = 'idle' | 'preparing' | 'recording'
 
 export interface RecordingRequest {
   id: number

@@ -15,6 +15,15 @@ for (const [name, engine, options] of [
         viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
         hasTouch: touch,
       })
+      // WebKit upgrades even localhost subresources to HTTPS. The local
+      // production preview only speaks HTTP.
+      if (engine === webkit && /^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(base)) {
+        await context.route(base + '/**', async (route) => {
+          if (!route.request().isNavigationRequest()) return route.continue()
+          const response = await route.fetch({ maxRetries: 2 })
+          await route.fulfill({ response, headers: previewHeaders(response) })
+        })
+      }
       // The image bytes and noindex headers are checked separately; this suite
       // exercises native popup handling without repeatedly downloading 19 MB.
       await context.route('**/headshot.png', (route) =>
@@ -123,9 +132,26 @@ for (const [name, engine, options] of [
         button: 0,
         buttons: 1,
       }
+      // A short press warms the download. A full second press must still
+      // work while that same request is blocked on a slow connection.
+      const runtime = /\/RecordingRuntime[.-]/
+      const pending = page.waitForRequest(runtime)
+      const gate = Promise.withResolvers()
+      await page.route(
+        runtime,
+        async (route) => {
+          await gate.promise
+          await route.continue()
+        },
+        { times: 1 },
+      )
+      await avatar().dispatchEvent('pointerdown', pointer)
+      await pending
+      await avatar().dispatchEvent('pointerup', { ...pointer, buttons: 0 })
       await avatar().dispatchEvent('pointerdown', pointer)
       await page.waitForTimeout(1150)
       await avatar().dispatchEvent('pointerup', { ...pointer, buttons: 0 })
+      gate.resolve()
       await page
         .getByRole('button', { name: 'Stop recording', exact: true })
         .waitFor({ state: 'visible', timeout: 30_000 })
@@ -142,6 +168,13 @@ for (const [name, engine, options] of [
       }
       assert.equal(context.pages().length, 1, 'replay suppresses the repository shortcut')
       assert.deepEqual(errors, [])
+      if (touch && recorderRequests.some((url) => url.includes('/assets/'))) {
+        await checkStaleRecorder(context, pointer)
+        if (name === 'Chrome') {
+          await checkStaleRecorder(context, pointer, 'persistent')
+          await checkStaleRecorder(context, pointer, 'current')
+        }
+      }
       console.log(
         name,
         touch ? 'touch' : 'desktop + compact desktop',
@@ -152,4 +185,75 @@ for (const [name, engine, options] of [
   } finally {
     await browser.close()
   }
+}
+
+function previewHeaders(response) {
+  const headers = response.headers()
+  const csp = 'content-security-policy'
+  if (headers[csp] && /^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(base)) {
+    headers[csp] = headers[csp].replace('upgrade-insecure-requests', '')
+  }
+  return headers
+}
+
+async function checkStaleRecorder(context, pointer, mode = 'upgrade') {
+  const page = await context.newPage()
+  page.setDefaultTimeout(12000)
+  const url = base + '/en/projects?topic=tooling'
+  let documents = 0
+  let checks = 0
+  const requests = []
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++
+    if (/\/RecordingRuntime[.-]/.test(request.url())) requests.push(request.url())
+  })
+  // Serve a prior build on the first visit. The page itself stays current
+  // on reload and supplies the real, differently named recorder chunk.
+  await page.route(url, async (route) => {
+    if (documents > 1 && mode !== 'persistent') return route.fallback()
+    const response = await route.fetch({ maxRetries: 2 })
+    const body = (await response.text()).replaceAll('/assets/', '/assets/prior/')
+    await route.fulfill({ response, body, headers: previewHeaders(response) })
+  })
+  await page.route(base + '/assets/prior/**', async (route) => {
+    const request = route.request()
+    if (request.method() === 'HEAD') {
+      checks++
+      if (mode !== 'current') return route.continue()
+    }
+    if (request.url().includes('/RecordingRuntime-')) return route.continue()
+    const upstream = request.url().replace('/assets/prior/', '/assets/')
+    const response = await route.fetch({ url: upstream, maxRetries: 2 })
+    if (!upstream.includes('/index-') || request.method() === 'HEAD')
+      return route.fulfill({ response })
+    const body = (await response.text()).replaceAll(
+      /RecordingRuntime-[\w-]+\.js/g,
+      'RecordingRuntime-obsolete.js',
+    )
+    await route.fulfill({ response, body })
+  })
+  await page.goto(url, { waitUntil: 'networkidle' })
+  const avatar = page.locator('.avatar-hold:visible')
+  const failure = page.waitForResponse(/\/RecordingRuntime-obsolete\.js$/)
+  await avatar.dispatchEvent('pointerdown', pointer)
+  await page.waitForTimeout(300)
+  await avatar.dispatchEvent('pointerup', { ...pointer, buttons: 0 })
+  assert.equal((await failure).status(), 404)
+  assert.equal(checks, 0)
+  assert.equal(documents, 1)
+  const failed =
+    mode === 'upgrade'
+      ? null
+      : page.waitForEvent('console', (message) =>
+          message.text().includes('Unable to load the recording runtime'),
+        )
+  await avatar.dispatchEvent('pointerdown', pointer)
+  if (failed) await failed
+  else await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
+  assert.equal(documents, mode === 'current' ? 1 : 2)
+  assert.equal(checks, 1)
+  assert.equal(page.url(), url)
+  if (mode === 'upgrade') assert.notEqual(requests[0], requests.at(-1))
+  assert.equal(await page.evaluate(() => history.state.recorderRetry), undefined)
+  await page.close()
 }

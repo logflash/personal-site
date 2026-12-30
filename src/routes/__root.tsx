@@ -13,7 +13,13 @@ import {
   type RecordingRuntimeControls,
   type RecordingRuntimeStatus,
 } from '../hooks/useRecordingRuntime'
-import { DEFAULT_LOCALE, localeFromPath, pathnameForLocale } from '../lib/localePath'
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  localeFromPath,
+  pathnameForLocale,
+} from '../lib/localePath'
+import { consumeRecorderRetry, reloadStaleRecorder } from '../lib/recorderRecovery'
 import { preferredLocale } from '../lib/preferredLocale'
 import {
   CONTRIBUTION_SCROLL_CUE_STORAGE_KEY,
@@ -236,6 +242,13 @@ export const Route = createRootRoute({
   shellComponent: RootDocument,
 })
 
+// The browser shares in-flight imports. Warming the chunk must never reserve
+// the recorder or trigger recovery if the pointer is released early.
+const loadRecorder = () => import('../components/RecordingRuntime')
+function prepareRecorder() {
+  void loadRecorder().catch(() => {})
+}
+
 function RootDocument({ children }: { children: ReactNode }) {
   useRouteFocus()
   usePageMemory()
@@ -250,15 +263,13 @@ function RootDocument({ children }: { children: ReactNode }) {
   const [runtime, setRuntime] = useState<RecordingRuntimeComponent | null>(null)
   const [recorderStatus, setRecorderStatus] = useState<RecordingRuntimeStatus>('idle')
   const [recordingRequest, setRecordingRequest] = useState<RecordingRequest | null>(null)
-  const runtimeRef = useRef<RecordingRuntimeComponent | null>(null)
-  const runtimeLoadRef = useRef<Promise<void> | null>(null)
   const nextRequestId = useRef(0)
   // Reserve synchronously. A pending avatar hold or file read can finish
   // before React has committed the other player's disabled controls.
   const busy = useRef(false)
   const status = demo ? 'demo' : replay ? 'replay' : recorderStatus
   useLayoutEffect(() => {
-    busy.current = status !== 'idle' && status !== 'loading'
+    busy.current = status !== 'idle'
   }, [status])
   const beginDemo = useCallback(() => {
     if (busy.current) return false
@@ -276,33 +287,28 @@ function RootDocument({ children }: { children: ReactNode }) {
     setReplay(bundle)
   }, [])
 
-  // Start fetching on pointer-down so the one-second hold normally hides the
-  // network cost. A completed hold remains queued if the chunk is still loading.
-  const prepareRecorder = useCallback(() => {
-    if (busy.current || runtimeRef.current || runtimeLoadRef.current) return
-    setRecorderStatus('loading')
-    runtimeLoadRef.current = import('../components/RecordingRuntime')
-      .then(({ RecordingRuntime }) => {
-        runtimeRef.current = RecordingRuntime
-        setRuntime(() => RecordingRuntime)
-      })
-      .catch((error: unknown) => {
-        runtimeLoadRef.current = null
-        setRecorderStatus('idle')
-        console.error('Unable to load the recording runtime', error)
-      })
+  const startRecording = useCallback(async (locales: string[], retry = true) => {
+    if (busy.current) return
+    busy.current = true
+    setRecorderStatus('preparing')
+    const entry = history.state?.__TSR_key
+    try {
+      const { RecordingRuntime } = await loadRecorder()
+      setRuntime(() => RecordingRuntime)
+      setRecordingRequest({ id: ++nextRequestId.current, locales })
+    } catch (error) {
+      if (retry && (await reloadStaleRecorder(entry))) return
+      busy.current = false
+      setRecorderStatus('idle')
+      console.error('Unable to load the recording runtime', error)
+    }
   }, [])
 
-  const startRecording = useCallback(
-    (locales: string[]) => {
-      if (busy.current) return
-      prepareRecorder()
-      busy.current = true
-      setRecorderStatus('preparing')
-      setRecordingRequest({ id: ++nextRequestId.current, locales })
-    },
-    [prepareRecorder],
-  )
+  useLayoutEffect(() => {
+    if (consumeRecorderRetry()) {
+      void startRecording([locale, ...SUPPORTED_LOCALES.filter((item) => item !== locale)], false)
+    }
+  }, [locale, startRecording])
 
   const recorderControls = useMemo<RecordingRuntimeControls>(
     () => ({
@@ -313,7 +319,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       endDemo,
       openReplay,
     }),
-    [prepareRecorder, status, startRecording, beginDemo, endDemo, openReplay],
+    [status, startRecording, beginDemo, endDemo, openReplay],
   )
   const RecordingRuntime = runtime
 
