@@ -620,12 +620,15 @@ try {
 
       await page.goto(`${baseUrl}/${locale}/publications#cgm`, { waitUntil: 'networkidle' })
       const preprint = page.locator('#cgm[open]')
-      const pdfLink = preprint.locator('a[href="/preprints/cgm_clf.pdf"]')
-      assert.match(await pdfLink.getAttribute('rel'), /\bnofollow\b/)
+      const cgmUrl = 'https://arxiv.org/abs/2612.43702v1'
+      assert.equal(await preprint.locator('a').getAttribute('href'), cgmUrl)
+      await preprint.locator('.publication-actions button').first().click()
+      assert.ok((await page.evaluate(() => window.__copied)).endsWith(cgmUrl))
       await preprint.locator('.publication-actions button').nth(1).click()
       const cgmBibtex = await page.evaluate(() => window.__copied)
       assert.match(cgmBibtex, /^@misc\{henriques2026cgm,/)
-      assert.match(cgmBibtex, /note = \{Preprint\}/)
+      assert.ok(cgmBibtex.includes('eprint = {2612.43702v1}'))
+      assert.ok(cgmBibtex.includes(cgmUrl))
       assert.equal(cgmBibtex.match(/ and /g).length, 11)
       await accessible(page, `${locale} ${width} preprint`)
       await page.goto(`${baseUrl}/${locale}/publications#sweetdeep`, { waitUntil: 'networkidle' })

@@ -441,7 +441,6 @@ function PublicationEntry({
 }) {
   const gt = useTranslate()
   const entry = useRememberedDisclosure(`publication:${publicationId ?? name}`)
-  const preprint = url.startsWith('/preprints/')
   useLayoutEffect(() => {
     if (!publicationId) return
     const reveal = () => {
@@ -475,7 +474,7 @@ function PublicationEntry({
         <p className="resume-copy-paragraph" data-_gt-hash={translationHash(description)}>
           {gt(description)}
         </p>
-        <a href={url} target="_blank" rel={preprint ? 'nofollow noreferrer' : 'noreferrer'}>
+        <a href={url} target="_blank" rel="noreferrer">
           <span data-_gt-hash={translationHash(translatedLabel)}>{gt(translatedLabel)}</span> ↗
         </a>
         {publicationId && <PublicationTools publicationId={publicationId} authors={authors} />}

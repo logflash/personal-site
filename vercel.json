@@ -6,10 +6,6 @@
   "outputDirectory": "dist/client",
   "headers": [
     {
-      "source": "/preprints/cgm_clf.pdf",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
-    },
-    {
       "source": "/headshot.png",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },

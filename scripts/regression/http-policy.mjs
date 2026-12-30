@@ -14,11 +14,6 @@ const expectedHeaders = {
 }
 
 export async function assertHttpPolicy() {
-  const preprint = await fetch(`${baseUrl}/preprints/cgm_clf.pdf`, { method: 'HEAD' })
-  assert.equal(preprint.status, 200)
-  assert.equal(preprint.headers.get('content-type'), 'application/pdf')
-  assert.equal(preprint.headers.get('x-robots-tag'), 'noindex, nofollow')
-
   const first = await fetch(`${baseUrl}/en`)
   assert.equal(first.status, 200)
   const html = await first.text()

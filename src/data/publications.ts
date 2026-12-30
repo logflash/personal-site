@@ -1,5 +1,3 @@
-import { SITE_URL } from '../lib/seo'
-
 // Keep citations in the publication's language, independent of site locale.
 // Authors are supplied by Publications.mdx in given-name / family-name order.
 function citationAuthors(authors: readonly string[]): string {
@@ -11,17 +9,20 @@ function citationAuthors(authors: readonly string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')}, & ${names.at(-1)}` : (names[0] ?? '')
 }
 
-const cgmUrl = `${SITE_URL}/preprints/cgm_clf.pdf`
+const cgmUrl = 'https://arxiv.org/abs/2612.43702v1'
 
 export const publications = {
   cgm: {
     citation: (authors: readonly string[]) =>
-      `${citationAuthors(authors)} (2026). Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring [Preprint]. ${cgmUrl}`,
+      `${citationAuthors(authors)} (2026). Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring. arXiv. ${cgmUrl}`,
     bibtex: (authors: readonly string[]) => `@misc{henriques2026cgm,
   title = {Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring},
   author = {${authors.join(' and ')}},
   year = {2026},
-  note = {Preprint},
+  eprint = {2612.43702v1},
+  archivePrefix = {arXiv},
+  primaryClass = {q-bio.QM},
+  doi = {10.48550/arXiv.2612.43702},
   url = {${cgmUrl}}
 }`,
   },
