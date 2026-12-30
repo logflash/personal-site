@@ -17,6 +17,19 @@ pnpm build      # production build (dist/) + typecheck
 pnpm start      # serve the production build locally
 ```
 
+## Heading transitions
+
+Edit titles and translations in the usual source files. After adding, renaming,
+or removing a morph, run `pnpm glyphflux cache diff` to preview outline changes
+and `pnpm morphs:refresh` to update both `glyphflux.outlines/` and
+`glyphflux.registrations.json`. On a fresh checkout, build the CLI first with
+`corepack pnpm --filter glyphflux build`.
+
+The outline index maps each title to one losslessly compressed file. The
+registration table shares alignment results across titles. Commit the generated
+changes with the source edit. Normal builds recompute missing entries without
+modifying these files.
+
 ## Resume
 
 Edit wording in `src/content/mdx/Resume.mdx` and PDF layout in `resume/*.typ`.

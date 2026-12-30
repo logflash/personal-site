@@ -18,7 +18,7 @@ function pairBodies(key, outlines, morph) {
     outlines,
     sdfMorphs: morph ? { [key]: morph } : {},
   })
-  if (Buffer.byteLength(body) < 3_000_000) return [body]
+  if (Buffer.byteLength(body) < 3_000_000) return [Buffer.from(body)]
   const glyphs = Object.entries(morph?.glyphs ?? {})
   if (glyphs.length < 2) throw new Error(`Glyphflux pair cannot be split: ${key}`)
   const mid = Math.ceil(glyphs.length / 2)
@@ -30,7 +30,18 @@ function pairBodies(key, outlines, morph) {
 
 // Repackage the compiler output without changing its geometry or resolution.
 // Each response belongs to a single text/font pair.
-export async function splitGlyphfluxManifests(root = process.cwd()) {
+export function splitManifest(manifest) {
+  if (manifest.version !== 2) throw new Error('Unsupported Glyphflux manifest')
+  const keys = new Set([...Object.keys(manifest.outlines), ...Object.keys(manifest.sdfMorphs)])
+  const pairs = new Map()
+  for (const key of [...keys].sort()) {
+    const outlines = key in manifest.outlines ? { [key]: manifest.outlines[key] } : {}
+    pairs.set(key, pairBodies(key, outlines, manifest.sdfMorphs[key]))
+  }
+  return pairs
+}
+
+export async function splitGlyphfluxManifests(root = process.cwd(), compiled) {
   const config = JSON.parse(await readFile(resolve(root, 'glyphflux.config.json'), 'utf8'))
   const output = resolve(root, 'public/glyphflux')
   const byKey = {}
@@ -44,16 +55,19 @@ export async function splitGlyphfluxManifests(root = process.cwd()) {
     )
     const homeTitles = new Set(homeLabels.map((key) => catalog[key]))
     preloads[locale] = []
-    const input = resolve(root, config.output.manifests.replaceAll('[locale]', locale))
-    const manifest = JSON.parse(await readFile(input, 'utf8'))
-    if (manifest.version !== 2) throw new Error(`Unsupported Glyphflux manifest: ${input}`)
+    const pairs = compiled
+      ? compiled.get(locale)
+      : splitManifest(
+          JSON.parse(
+            await readFile(
+              resolve(root, config.output.manifests.replaceAll('[locale]', locale)),
+              'utf8',
+            ),
+          ),
+        )
     const urls = new Set()
-    const keys = [
-      ...new Set([...Object.keys(manifest.outlines), ...Object.keys(manifest.sdfMorphs)]),
-    ]
-    for (const key of keys.sort()) {
-      const outlines = key in manifest.outlines ? { [key]: manifest.outlines[key] } : {}
-      const parts = pairBodies(key, outlines, manifest.sdfMorphs[key]).map((body) => {
+    for (const [key, bodies] of pairs) {
+      const parts = bodies.map((body) => {
         const hash = createHash('sha256').update(body).digest('hex')
         const filename = `${hash}.json`
         files.set(filename, body)

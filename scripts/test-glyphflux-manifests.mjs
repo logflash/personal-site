@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import ts from 'typescript'
+import { buildGlyphflux } from '../repos/glyphflux/dist/build/index.mjs'
+import { loadRegistrations, registrationKey } from './morph-registrations.js'
 import { splitGlyphfluxManifests } from './split-glyphflux-manifests.js'
 
 async function importTypeScript(path) {
@@ -14,8 +16,13 @@ async function importTypeScript(path) {
 
 const indexPath = 'src/generated/glyphfluxManifests.ts'
 const before = await readFile(indexPath, 'utf8')
-await splitGlyphfluxManifests()
-assert.equal(await readFile(indexPath, 'utf8'), before, 'rebuilding must preserve URLs and order')
+// Only the reference build writes whole locale manifests. Check the actual
+// production chunks before rebuilding them through the file-based splitter.
+const known = await loadRegistrations()
+await buildGlyphflux({
+  outlineCache: 'glyphflux.outlines',
+  cacheRegistration: (pair, compute) => known.get(registrationKey(pair)) ?? compute(),
+})
 const {
   glyphfluxManifestByKey: byKey,
   glyphfluxManifestUrlsByLocale: byLocale,
@@ -64,6 +71,8 @@ assert.deepEqual(
   'do not ship stale chunks or the old large locale bundles',
 )
 
+await splitGlyphfluxManifests()
+assert.equal(await readFile(indexPath, 'utf8'), before, 'rebuilding must preserve URLs and order')
 const longKey = Object.keys(byKey).find((k) => byKey[k].length > 1)
 if (longKey) {
   const parts = []

@@ -13,7 +13,7 @@ const env = { ...process.env }
 const queue = []
 let active = 0
 async function run(command, priority = false) {
-  if (active >= limit)
+  if (active >= limit || queue.length)
     await new Promise((resolve) => (priority ? queue.unshift(resolve) : queue.push(resolve)))
   active++
   const start = performance.now()
@@ -29,7 +29,8 @@ async function run(command, priority = false) {
     console.log(`[build] ${command} ${((performance.now() - start) / 1000).toFixed(2)}s`)
   } finally {
     active--
-    queue.shift()?.()
+    // Let the dependent compiler enter the queue before starting a deck.
+    if (queue.length) setImmediate(() => queue.shift()?.())
   }
 }
 

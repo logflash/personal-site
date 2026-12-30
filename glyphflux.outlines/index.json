@@ -1,0 +1,177 @@
+{
+  "checksum": "6cf46e5f7bc258298a2cc55855f51eda821f4c917d9bdc7193fd0604a56ca79d",
+  "entries": {
+    "A-Star rápido para enjambres simulados": {
+      "file": "734b55b789da9e4fc7d42437d190634098b7758438148a40a76b15ebd790af1d",
+      "input": "7d73543f409ac7b2c79c38b4c194a0a7122dc08a68bcb0c9450b8ae9d85e90da"
+    },
+    "Acelerador de colas de prioridad": {
+      "file": "65850aff8e5721aee215ee1309760472bcf4c8742c0e24d959a263d3a41b0870",
+      "input": "d1daff2516a10486e34659e5273e88ff52f036300ca1060916752c972e4d43e6"
+    },
+    "Behavior Cloning Interpretability": {
+      "file": "c2699a9d8804dd288f73dde18f685464c101443be97c6727bc3762472372a73a",
+      "input": "c32f0b0e86b0d3cbb1671db244a3a8624f91ee292069a866a8fb40855add265a"
+    },
+    "Currículum": {
+      "file": "8be229255cbc04a81a4648f25dd9155714c42d7f688b9ce47e7fb7b44d8ba8a8",
+      "input": "4bcc47b7e4146afd385238b2decffdb73cd6e892aa4aefd8efcb1d38aa051bc2"
+    },
+    "Decodificación de escenas mediante fMRI": {
+      "file": "099584c84cd4a10729bddbe5d9f83e40fec5df64188e440af2ea936fee3f211a",
+      "input": "0d8b1e468a00ee8b9f45fcd608f16b3fe7e51f23d0dfdff5a42d4c35ec1bdc01"
+    },
+    "Generación de imágenes en Mac": {
+      "file": "f8ea0d3fb03ec62da507a8e255658edc4a5b1f92e86f1c1e372a5d8a7d9859e1",
+      "input": "6b51d051329ec5389886493be86ac2534acb5b557ed5210709073e335234a5d7"
+    },
+    "Glyphflux": {
+      "file": "a9ce6cf0e521e1871475d759a3e8eb6fea42d23db43925399a6f06dd447ec6ae",
+      "input": "9c05020874634007a0e22555becf0f2756660210e0f6356c89ad35d2066528cf"
+    },
+    "Image Generation on Mac": {
+      "file": "782bd291d0c03a3660c2baec142f6b13f653838c7f1f81fe9660dda5311a4e15",
+      "input": "325bc2751b27ae3e42b04556a1beba48ad1c2db7f73b053dd5e70a1c3189771a"
+    },
+    "Infraestructura Pacbot": {
+      "file": "0b84644fa4f811c85522d95d8d6ab8567e1606b0c4aa8133973d7c818f1a4158",
+      "input": "a6d3eecde6dc7f641bb907a77cc37e79a558baf6eadd1cf63209d48b501a9947"
+    },
+    "Interpretabilidad de la clonación de comportamiento": {
+      "file": "6aefe5d9082830ac62fcd02ee6901188b7a1ecd08ac85f1164ed7bbd070d0198",
+      "input": "a9db4ea86753cc1a33f37d50816e0c2535c7cdc615d0f3216d6f8610a8c9f987"
+    },
+    "Iteración de valores de seguridad para Pac-Man": {
+      "file": "384c57bad19febe500d927537615482b2037f62fac1e5cf64491b285a0bc60b1",
+      "input": "27fb1b47a2fbebab519a0926f9350b289260e788704531c3a295065e71ad1a67"
+    },
+    "Macでの画像生成": {
+      "file": "1984b32b3b42d754e5e4f797e39d95e62a9ba3bea0b0346b295934cdbd820723",
+      "input": "e13383f7a8688ef9641219aca5f02b7d689e8c956cfb9de6538afbb09a571aa4"
+    },
+    "Mojilint": {
+      "file": "859dcfa0bcfdfe3d9103ad9d475cb906beaf1f9ea964e7dd1ba9a211ee28e325",
+      "input": "9de61a3339714aa267fed68ddceb2618c9174f253179821215d1e698c359ca36"
+    },
+    "Navmemo": {
+      "file": "16eba1921be0c867cfab17f778f602185fc1140182f4597e9625d3d392ed7861",
+      "input": "5d0c0379792c1741f6f7d5257963fc5a7f410e149d5d9cb5a9046cbb06b56fcb"
+    },
+    "Pacbot Infrastructure": {
+      "file": "d4b2abc698f02da04f3895b381b514409f4a3281067e11bd9dea1f39a49f63a2",
+      "input": "c9cdc5de0be43e8d5132845132fc6f228bd79545e1275836ae0917164fc1917c"
+    },
+    "Planificación por difusión con timeskip": {
+      "file": "cd7cbc13da540200407a4d66a3b939b5eeeeb91c5f6d5f2fe850be44f94939c3",
+      "input": "0b84f7647fabd10c2a2142e2f79482b682d6ce220a7438eb95449229ba75ea6c"
+    },
+    "Presentaciones": {
+      "file": "75087f901ab058c30972c4bf7e0f5d3c6def76e0c6d39a6bf348ad699508c651",
+      "input": "3bb85ddbfd2beaba818e691e43edb9bcf5a59d45479c91dc8ebd6ee22d6ccc51"
+    },
+    "Priority Queue Accelerator": {
+      "file": "2aaf742feefde01e1cfb3e847bdcb2c7e8c959c5c2d90ee87755ab55829bc238",
+      "input": "e0492f249abec9618c6280b7755318e3472c1c55428d450433eb1d68bc6d9a3e"
+    },
+    "Projects": {
+      "file": "22d4ebc139e757d653507fbb4b71d6d1ff8a45b04c21814b8e36440febfcdbaa",
+      "input": "f25b4d9bc69964af3f6f93a5059b8ad129ee40cae20df224a1af6e46bf22b51c"
+    },
+    "Proyectos": {
+      "file": "8b6cadcf442f44d3c58adeeae011545e27c9608ef503ac03a88cde6e98da0337",
+      "input": "7f76458deb8db49242f6559e3e931137cb95a5a63078d12f4f99de966662f1e8"
+    },
+    "Publicaciones": {
+      "file": "2d82dab51355acda897aa022b5356362e93d730a0a336ba1900503d07906ca5f",
+      "input": "629b3e3e910198f05442d2cefda891e5bb5b81646b32b294d1d6854b481b9443"
+    },
+    "Publications": {
+      "file": "9caed6587791fcdcbc3701c0d15a8aae56d96d31beb871b7b958a75a861fc13e",
+      "input": "ba73ccc3476c97c3717b54ac3da04a4e56596f393dc20da0d7826d3d7a17b5db"
+    },
+    "Rapid A-Star for Simulated Swarms": {
+      "file": "67a6f932a27171d38c0d69e08924db294477969c817f61c4e104cf2ea88bdafe",
+      "input": "dbdb46e0167e7ba7d5dec196dd0930d96eb77a363fc4f12619e75b6e4006395a"
+    },
+    "Regulador de carga solar": {
+      "file": "f241c6a170912864e8351e842b5edbda18608d72e7ff3f947f33521f4a9507d9",
+      "input": "47cb40ef907858903d1dd62e0401e7ddc890196f0944ce01a9bb06bcb7cdeb86"
+    },
+    "Resume": {
+      "file": "64c123a66f80caceca03ba3333cac90240dfc9ce28b5f04979b696b917ba063f",
+      "input": "b1e83c8e1614137c85cbca33b51aa729a0e64ada76469a70669d5c615c589b16"
+    },
+    "Safety Value Iteration for Pac-Man": {
+      "file": "7f118990c40dbadcc2bd5c396cd670cd473fda49e0f98fc29abe64438d0576c5",
+      "input": "def42131d3de05068546cb0f4a5773b91bea39040910837ee1abf9934fe0838f"
+    },
+    "Slideshows": {
+      "file": "b38ab7993d4fc50a1cb95fbb60d8df9a24b76aab42a817154afc3540a680f2ff",
+      "input": "7c689073ab78f3f3b9be0a24bf96f87a11547d706269fed5aba2c61d9e1d34ad"
+    },
+    "Solar Charging Controller": {
+      "file": "6e359ab46e39fb620caade0df6a1306e9ee7af7600515543344720975a96bdf2",
+      "input": "640076d40d6a3258662465ad36b4783707924f427ba24f26fcae2fa2b1be900b"
+    },
+    "Timeskip Diffusion Planning": {
+      "file": "f8d2f9fdfd743faa8bfc6d14272b7ae10a1c469e314dd737dcac7ce734a17f89",
+      "input": "33e5d0183639d140eb5b84439fb488d01746480ff10d5130fac19c0c5fb87d9d"
+    },
+    "fMRI Scene Decoding": {
+      "file": "cdc3f6154396c2e6f9207ed9f5ed8cedd104ebc5b782f93d69189439fabe3b30",
+      "input": "c4c686d77f34b950e2a60fd838eeae51cd4d2e4d210c97d8f341fabcea361380"
+    },
+    "fMRIによる情景デコーディング": {
+      "file": "769f77d53d3c6ec89bbe99bdaafcbe71499bf5cc0dabcd80c686149d8cc82028",
+      "input": "b066711c48535ba25720feb3434fe2782d79fc8a1bf4574a41eaa3bd14f1deb1"
+    },
+    "gt-rrweb": {
+      "file": "dcd44ca6478250023b0a22b91fa0c3ba98e2dca4c0ce9e47a95ba61ca57c9bc1",
+      "input": "6a1e1fbcc421f0c7ca187fc6e6e34e9e1d908b4d01ab98957303c87caa876628"
+    },
+    "ソーラー充電コントローラー": {
+      "file": "44e5faa78b0a5ddc2e04f6bcaedaed686df144e55586a1637950a5516032de36",
+      "input": "5521e025aaf90884ac631fcfbb6dc3a346a0b32f9a2065ee10c16e9894455d1f"
+    },
+    "タイムスキップ拡散プランニング": {
+      "file": "15cc2f5b23e6c43b26c41105be7251d353b51435b694c9c5c29dccd4badc85eb",
+      "input": "2f207d1464a920cd3b15cf6c542b77c6290f101b5186c59568de218a5ce41037"
+    },
+    "パックボットの競技基盤": {
+      "file": "29603a0de25203507406edde4ff28c668773ef2d1a16ac6feaa5b4028c32f46e",
+      "input": "32f3ff49e1c69f190ed5e62f8db8cd8eead67013aefbc57f9057cdc9312b45e9"
+    },
+    "パックマンの安全性価値反復": {
+      "file": "6273b22e90a370b5b2666bece5b64bed1c84c53075c9ff5da13272e8964ef5fb",
+      "input": "5ea8ebc72370576546f3fc3035745aabd23cb783260019ab33600c1563b6a20c"
+    },
+    "プロジェクト": {
+      "file": "c18126c69dc9d18d99d50985a3c3f7dc0ad3390b86db8606eabc08be609ef670",
+      "input": "e80bcd56480de71c9f4b1174d759e5bd18debd7451006d3d39e7715a0c764546"
+    },
+    "優先キューアクセラレータ": {
+      "file": "4bf359b311ceadc9af99b43b6febdd7f0c6f73ba6be6cc5c6b77d69664ede992",
+      "input": "e38c2b622824837a1496f4b04cf651f6b3e9814f3ae3f65a48b19982cbbcc261"
+    },
+    "履歴書": {
+      "file": "63f5fedd6e8dbd577aea4979308c68bac655eac7260107f0a5ec71d984a5e59a",
+      "input": "720bcbcbf757e3a6db966729fa305d67ed054255e07be1f215342d40e8077119"
+    },
+    "発表論文": {
+      "file": "a4c3eed49b1710b5c488b623a19977f8a2e4222ed2156b5b9bd0f9b2aa52a9f3",
+      "input": "be59d1420aad274e1f21c71358149273fa2f10e57a3d4e8ea2b5a45c791b6ba3"
+    },
+    "発表資料": {
+      "file": "6d7f973111955716418bbbea421452f4769603e77967a31e92865b9319b54496",
+      "input": "c2047a242e4059374129756ce636d0064a8d95a81f4d799f827732095c12fc6c"
+    },
+    "群飛行の高速エースター法": {
+      "file": "bf24d01c0352745fde943199eb171d04769f71d6477d90b7b46fa78b264894cf",
+      "input": "4ad01f89ed04f3c8141e0802e1ec2de24e9df6e3ef84f5f5a7fd2c114803ca14"
+    },
+    "行動クローニングの解釈可能性": {
+      "file": "5c4cb8125dad53e88b746ebb121afaffcdac2689554ec63fbed0fd6a8cb98064",
+      "input": "3709abe65024f295ded010f583c675afb2dd98e51bf262ff0af2e53acf5b6a45"
+    }
+  }
+}

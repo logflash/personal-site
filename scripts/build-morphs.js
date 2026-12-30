@@ -1,151 +1,167 @@
 import { createHash } from 'node:crypto'
-import { readFile, writeFile, mkdir, rm, mkdtemp, readdir } from 'node:fs/promises'
-import { availableParallelism } from 'node:os'
-import { basename, join } from 'node:path'
-import { Worker, workerData, isMainThread } from 'node:worker_threads'
+import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { brotliCompress, brotliDecompressSync, constants } from 'node:zlib'
+import { promisify } from 'node:util'
 import {
   buildGlyphflux,
+  compileGlyphflux,
   discoverGlyphfluxText,
   loadGlyphfluxConfig,
 } from '../repos/glyphflux/dist/build/index.mjs'
-import { stableStringify } from '../repos/glyphflux/dist/compiler/index.mjs'
-import { splitGlyphfluxManifests } from './split-glyphflux-manifests.js'
+import { splitGlyphfluxManifests, splitManifest } from './split-glyphflux-manifests.js'
+import { loadRegistrations, registrationKey, saveRegistrations } from './morph-registrations.js'
 
+const compress = promisify(brotliCompress)
 const loaded = await loadGlyphfluxConfig()
 const { config } = loaded
 const locales = [config.defaultLocale, ...config.locales]
-const manifest = (pattern, locale) => pattern.replaceAll('[locale]', locale)
-const cacheDir = join(process.env.PUBLISH_BUILD_CACHE ?? 'node_modules/.cache', 'site-morphs')
+const defaultCache = process.env.VERCEL === '1' ? '.vercel/cache' : 'node_modules/.cache'
+const cacheDir = join(process.env.PUBLISH_BUILD_CACHE ?? defaultCache, 'site-morphs')
 const digest = (data) => createHash('sha256').update(data).digest('hex')
+const refresh = process.argv.includes('--refresh')
+
+const known = await loadRegistrations()
+
+async function build() {
+  const used = new Map()
+  let misses = 0
+  const manifests = await compileGlyphflux({
+    outlineCache: 'glyphflux.outlines',
+    cacheRegistration(pair, compute) {
+      const key = registrationKey(pair)
+      let regions = used.get(key) ?? known.get(key)
+      if (!regions) {
+        regions = compute()
+        misses++
+      }
+      used.set(key, regions)
+      return regions
+    },
+  })
+  if (refresh) await saveRegistrations(used)
+  console.log(`Glyphflux registrations: ${used.size - misses} reused, ${misses} computed`)
+  const pairs = new Map()
+  for (const [locale, manifest] of manifests) {
+    pairs.set(locale, splitManifest(manifest))
+    manifests.delete(locale)
+  }
+  return pairs
+}
 
 // Cache the compiler's inputs, not the entire website. Rediscover the headings
 // on each build so added and deleted documents participate in validation.
 async function compilerKey() {
   const { sources } = await discoverGlyphfluxText(loaded)
+  // Match the compiler's value lookup, including duplicate English matches.
+  // An unrelated description edit must not evict every compiled heading.
+  const catalogs = await Promise.all(
+    locales.map(async (locale) =>
+      JSON.parse(await readFile(config.catalogs.path.replaceAll('[locale]', locale), 'utf8')),
+    ),
+  )
+  const headings = Object.keys(catalogs[0])
+    .filter((key) => sources.includes(catalogs[0][key]))
+    .sort()
+    .map((key) => [key, ...catalogs.map((catalog) => catalog[key])])
   const dist = 'repos/glyphflux/dist'
   const files = [
     'scripts/build-morphs.js',
+    'scripts/split-glyphflux-manifests.js',
+    'scripts/morph-registrations.js',
     'glyphflux.config.json',
     'pnpm-lock.yaml',
     ...Object.values(config.fonts)
       .flat()
       .map((f) => (typeof f === 'string' ? f : f.file)),
-    ...locales.map((locale) => config.catalogs.path.replaceAll('[locale]', locale)),
     ...(await readdir(dist, { recursive: true }))
       .filter((f) => /\.[cm]?js$/.test(f))
       .sort()
       .map((f) => join(dist, f)),
   ]
   const hashes = await Promise.all(files.map(async (f) => [f, digest(await readFile(f))]))
-  return digest(JSON.stringify([process.versions, process.platform, process.arch, sources, hashes]))
+  return digest(
+    JSON.stringify([
+      process.versions,
+      process.platform,
+      process.arch,
+      sources,
+      headings,
+      hashes,
+      [...known],
+    ]),
+  )
 }
 
+// Cache the finished chunks, grouped by locale for compression. Only the
+// small table of byte lengths is JSON. Warm builds never parse glyph data.
 async function restore(key) {
-  let bytes
+  const pairs = new Map()
   try {
     const index = JSON.parse(await readFile(join(cacheDir, 'index.json'), 'utf8'))
-    if (index?.key !== key) return false
-    bytes = await Promise.all(locales.map((locale) => readFile(join(cacheDir, locale + '.json'))))
-    if (!bytes.every((data, i) => digest(data) === index.hashes?.[i])) return false
+    if (index?.key !== key) return
+    for (const [i, locale] of locales.entries()) {
+      const packed = await readFile(join(cacheDir, locale + '.br'))
+      const entry = index.hashes?.[i]
+      if (digest(packed) !== entry?.packed) return
+      const data = brotliDecompressSync(packed)
+      if (digest(data) !== entry.raw) return
+      const end = data.indexOf(10)
+      const sizes = JSON.parse(data.toString('utf8', 0, end))
+      let offset = end + 1
+      const group = new Map()
+      for (const [id, lengths] of sizes) {
+        group.set(
+          id,
+          lengths.map((length) => {
+            const part = data.subarray(offset, offset + length)
+            offset += length
+            return part
+          }),
+        )
+      }
+      if (offset !== data.length) return
+      pairs.set(locale, group)
+    }
   } catch (error) {
-    if (error.code === 'ENOENT' || error instanceof SyntaxError) return false
+    if (error.code === 'ENOENT' || error instanceof SyntaxError) return
     throw error
   }
-  await mkdir('tmp/glyphflux', { recursive: true })
-  for (const [i, locale] of locales.entries())
-    await writeFile(manifest(config.output.manifests, locale), bytes[i])
-  console.log('Reused verified Glyphflux manifests')
-  return true
+  console.log('Reused verified Glyphflux chunks')
+  return pairs
 }
 
-async function save(key) {
+async function save(key, pairs) {
   await mkdir(cacheDir, { recursive: true })
   const hashes = []
   for (const locale of locales) {
-    const data = await readFile(manifest(config.output.manifests, locale))
-    hashes.push(digest(data))
-    await writeFile(join(cacheDir, locale + '.json'), data)
+    const group = pairs.get(locale)
+    const sizes = Array.from(group, ([id, parts]) => [id, parts.map((part) => part.length)])
+    const data = Buffer.concat([
+      Buffer.from(JSON.stringify(sizes) + '\n'),
+      ...[...group.values()].flat(),
+    ])
+    const packed = await compress(data, {
+      params: {
+        [constants.BROTLI_PARAM_QUALITY]: 3,
+        [constants.BROTLI_PARAM_LGWIN]: 24,
+      },
+    })
+    hashes.push({ raw: digest(data), packed: digest(packed) })
+    await writeFile(join(cacheDir, locale + '.br'), packed)
   }
   await writeFile(join(cacheDir, 'index.json'), JSON.stringify({ key, hashes }))
 }
 
-function compile(data) {
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL(import.meta.url), { workerData: data })
-    worker.once('error', reject)
-    worker.once('exit', (code) =>
-      code ? reject(new Error(`Glyphflux worker exited ${code}`)) : resolve(),
-    )
-  })
-}
-
-async function parallel(groups) {
-  await mkdir('tmp/glyphflux', { recursive: true })
-  const dir = await mkdtemp('tmp/glyphflux/build-')
-  const outputs = groups.map((_, i) => `${dir}/${i}-[locale].json`)
-  try {
-    const results = await Promise.allSettled(
-      groups.map((morphs, i) => compile({ morphs, manifests: outputs[i], index: i, dir })),
-    )
-    for (const result of results) if (result.status === 'rejected') throw result.reason
-    for (const locale of locales) {
-      const merged = { version: 2, outlines: {}, sdfMorphs: {} }
-      for (const path of outputs) {
-        const part = JSON.parse(await readFile(manifest(path, locale), 'utf8'))
-        if (part.version !== 2) throw new Error('Unexpected Glyphflux manifest version')
-        Object.assign(merged.outlines, part.outlines)
-        Object.assign(merged.sdfMorphs, part.sdfMorphs)
-      }
-      await writeFile(manifest(config.output.manifests, locale), stableStringify(merged) + '\n')
-    }
-  } finally {
-    await rm(dir, { recursive: true, force: true })
-  }
-}
-
-if (!isMainThread) {
-  // Glyphflux resolves all paths relative to the configuration file.
-  const { morphs, manifests, index, dir } = workerData
-  const file = `.glyphflux-${basename(dir)}-${index}.local`
-  await writeFile(file, JSON.stringify({ ...config, morphs, output: { manifests } }), {
-    flag: 'wx',
-  })
-  try {
-    await buildGlyphflux({ config: file })
-  } finally {
-    await rm(file)
-  }
-} else if (config.output.runtimeModule || !config.catalogs) {
+if (config.output.runtimeModule || !config.catalogs) {
   await buildGlyphflux()
   await splitGlyphfluxManifests()
 } else {
-  // Each instance pair owns disjoint manifest keys. Keep all locales together
-  // so shared strings use exactly the same language and shaping as the CLI.
-  const variants = (instance) =>
-    instance.weights.flatMap((weight) =>
-      instance.opticalSizes.map((size) => ({
-        ...instance,
-        weights: [weight],
-        opticalSizes: [size],
-      })),
-    )
-  const pairs = config.morphs.flatMap((m) =>
-    variants(m.source).flatMap((source) =>
-      variants(m.target).map((target) => ({ ...m, source, target })),
-    ),
-  )
-  // Leave capacity for the other build stages. On two cores the single
-  // compiler avoids duplicate font parsing and serialization across workers.
-  const jobs = Math.min(availableParallelism(), Number(process.env.SITE_BUILD_JOBS ?? 6))
-  const count = Math.min(4, Math.max(1, jobs - 1), pairs.length)
-  const key = await compilerKey()
-  if (!(await restore(key))) {
-    if (count < 2) await buildGlyphflux()
-    else
-      await parallel(
-        Array.from({ length: count }, (_, i) => pairs.filter((_, j) => j % count === i)),
-      )
-    await save(key)
-  }
-  await splitGlyphfluxManifests()
+  const key = refresh ? undefined : await compilerKey()
+  const cached = key && (await restore(key))
+  const pairs = cached ?? (await build())
+  await Promise.all([
+    splitGlyphfluxManifests(process.cwd(), pairs),
+    key && !cached && save(key, pairs),
+  ])
 }
