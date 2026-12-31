@@ -8,6 +8,8 @@ import { extname, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 const PORT = process.env.PORT ?? 3000
+const previewHost = process.env.PREVIEW_HOST
+const origin = `http://${previewHost ?? 'localhost'}:${PORT}`
 const CLIENT_DIR = resolve('dist/client')
 const MIME = {
   '.js': 'text/javascript',
@@ -76,20 +78,25 @@ createServer(async (req, res) => {
         return
       }
     }
-    const request = new Request(`http://localhost:${PORT}${req.url}`, {
+    const request = new Request(origin + req.url, {
       method: req.method,
       headers: req.headers,
     })
     const response = await handler.fetch(request)
-    send(
-      req,
-      res,
-      response.status,
-      Object.fromEntries(response.headers),
-      Buffer.from(await response.arrayBuffer()),
-    )
+    const headers = Object.fromEntries(response.headers)
+    if (previewHost) {
+      // The local HTTP preview has no TLS listener for upgraded asset requests.
+      delete headers['strict-transport-security']
+      if (headers['content-security-policy']) {
+        headers['content-security-policy'] = headers['content-security-policy']
+          .split(';')
+          .filter((directive) => directive.trim() !== 'upgrade-insecure-requests')
+          .join(';')
+      }
+    }
+    send(req, res, response.status, headers, Buffer.from(await response.arrayBuffer()))
   } catch (error) {
     res.writeHead(500)
     res.end(String(error))
   }
-}).listen(PORT, () => console.log(`serving production build on http://localhost:${PORT}`))
+}).listen(Number(PORT), previewHost, () => console.log(`serving production build on ${origin}`))
