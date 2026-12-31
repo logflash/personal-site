@@ -5,6 +5,7 @@ import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { invariant, exampleLanguages } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useTranslate } from '../lib/i18n'
+import { afterMorph } from '../lib/afterMorph'
 import { useRememberedState } from '../hooks/usePageMemory'
 import { memory } from '../lib/pageMemory'
 import { Copy } from './Copy'
@@ -31,32 +32,65 @@ function Languages({ language, choose }: Example) {
   )
 }
 
+const previewPage = 3
 function SlidePreview({ url, page }: { url: string; page: number }) {
   const [pdf, setPdf] = useState<{ url: string; doc: PDFDocumentProxy }>()
+  // These are the existing 1440px PDF.js renders. Don't download the PDF or
+  // start a PDF worker unless the reader visits a different slide.
+  const preview = url.replace('slidesgo.pdf', 'slide-3.webp')
+  const [missing, setMissing] = useState('')
+  const showPreview = page === previewPage && missing !== preview
+  // Wait for Navmemo's layout effect before committing even the first image.
   const [image, setImage] = useState('')
+  const pdfUrl = !showPreview || pdf?.url === url ? url : undefined
   const [failed, setFailed] = useState(false)
   const gt = useTranslate()
   useEffect(() => {
+    if (!showPreview) return
+    setFailed(false)
+    if (image === preview) return
+    let active = true
+    const next = new Image()
+    next.src = preview
+    next.decode().then(
+      () => {
+        if (active) setImage(preview)
+      },
+      () => {
+        if (active) setMissing(preview)
+      },
+    )
+    return () => {
+      active = false
+    }
+  }, [showPreview, image, preview])
+  useEffect(() => {
+    if (!pdfUrl) return
     let active = true,
       task: PDFDocumentLoadingTask | undefined
     async function open() {
       const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist')
       if (!active) return
       GlobalWorkerOptions.workerSrc = workerUrl
-      task = getDocument({ url })
+      task = getDocument({ url: pdfUrl })
       const doc = await task.promise
       if (active) setPdf({ url, doc })
     }
-    open().catch(() => {
-      if (active) setFailed(true)
-    })
+    const cancel = afterMorph(
+      () =>
+        void open().catch(() => {
+          if (active) setFailed(true)
+        }),
+    )
     return () => {
+      cancel()
       active = false
+      setPdf(undefined)
       void task?.destroy()
     }
-  }, [url])
+  }, [url, pdfUrl])
   useEffect(() => {
-    if (pdf?.url !== url) return
+    if (showPreview || pdf?.url !== url) return
     let active = true,
       task: RenderTask | undefined
     setFailed(false)
@@ -84,7 +118,7 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
       active = false
       task?.cancel()
     }
-  }, [page, pdf, url])
+  }, [page, pdf, url, showPreview])
   return (
     <div className="gt-slide">
       {failed ? (
@@ -98,7 +132,7 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
 
 export function Slides(props: Example) {
   const gt = useTranslate()
-  const [page, select] = useRememberedState('gt:slide', 3)
+  const [page, select] = useRememberedState('gt:slide', previewPage)
   const url = '/gt-contributions/slides/' + props.language + '/slidesgo.pdf'
   const count = 14
   return (
@@ -353,10 +387,14 @@ function Player({ language, clip }: { language: string; clip: Clip }) {
       previous?.destroy()
       setLoaded(item)
     }
-    load().catch(() => {
-      if (!abort.signal.aborted) setError(true)
-    })
+    const cancel = afterMorph(
+      () =>
+        void load().catch(() => {
+          if (!abort.signal.aborted) setError(true)
+        }),
+    )
     return () => {
+      cancel()
       abort.abort()
       pending?.destroy()
     }

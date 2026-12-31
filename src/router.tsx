@@ -1,6 +1,6 @@
 import { createRouter } from '@tanstack/react-router'
 import { createIsomorphicFn, getGlobalStartContext } from '@tanstack/react-start'
-import { localeFromPath, pathnameForLocale } from './lib/localePath'
+import { historyLocale, localeFromPath, pathnameForLocale } from './lib/localePath'
 import { CSP_NONCE_META_SELECTOR } from './lib/security'
 import { routeTree } from './routeTree.gen'
 
@@ -11,7 +11,7 @@ const getCspNonce = createIsomorphicFn()
 // Normalize traversals before the router reads them, without emitting a
 // second REPLACE navigation or changing the destination's key and state.
 function localizeHistory() {
-  const locale = document.documentElement.lang
+  const locale = historyLocale()
   const previous = localeFromPath(location.pathname)
   if (!previous || !locale || locale === previous) return
   const path = pathnameForLocale(location.pathname, locale)

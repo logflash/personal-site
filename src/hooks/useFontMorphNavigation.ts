@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type MouseEvent } from 'react'
 import { useRouter } from '@tanstack/react-router'
 import { beginFontMorph, prepareFontMorph } from '../lib/fontMorph'
+import { afterMorph } from '../lib/afterMorph'
 import { localeFromPath } from '../lib/localePath'
 import { morphRoutes } from '../data/site'
 import {
@@ -80,15 +81,20 @@ function useResolvedFontMorphNavigation(resolveKey: KeyResolver, remember?: () =
   }, [resolveKey])
 
   useEffect(() => {
-    // Decode the build-generated correspondence for this font pair as soon
-    // as the initial page is interactive. Unknown text is prepared in a worker;
-    // neither path can add OpenType parsing to the main-thread click path.
-    if ('requestIdleCallback' in window) {
-      const idleId = window.requestIdleCallback(prepare, { timeout: 1_500 })
-      return () => window.cancelIdleCallback(idleId)
+    let cancel: () => void
+    const whenIdle = () => {
+      cancel = afterMorph(prepare)
     }
-    const timeoutId = globalThis.setTimeout(prepare, 250)
-    return () => globalThis.clearTimeout(timeoutId)
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(whenIdle, { timeout: 1_500 })
+      cancel = () => window.cancelIdleCallback(id)
+    } else {
+      const id = globalThis.setTimeout(whenIdle, 250)
+      cancel = () => globalThis.clearTimeout(id)
+    }
+    return () => {
+      cancel()
+    }
   }, [prepare])
 
   return useMemo(

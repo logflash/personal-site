@@ -44,6 +44,7 @@ repos/glyphflux/demo/public/generated/
 !scripts/test-interactions.mjs
 !scripts/test-clipboard.mjs
 !scripts/test-font-endpoints.mjs
+!scripts/test-morph-canvas.mjs
 !scripts/test-glyphflux-manifests.mjs
 !scripts/test-contribution-scroll.mjs
 !scripts/test-page-memory.mjs

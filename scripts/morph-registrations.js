@@ -3,10 +3,14 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { stableStringify } from '../repos/glyphflux/dist/compiler/index.mjs'
 
 const path = 'glyphflux.registrations.json'
-// These two modules implement the search and the renderer it evaluates.
+// Track the search and all pixel math used by its reference renderer.
 // Ignore checkout line endings so the table is portable to Vercel.
 const engine = createHash('sha256')
-for (const file of ['compiler/sdfCorrespondence.ts', 'sdf-runtime/index.ts']) {
+for (const file of [
+  'compiler/sdfCorrespondence.ts',
+  'sdf-runtime/index.ts',
+  'sdf-runtime/math.ts',
+]) {
   const code = await readFile('repos/glyphflux/src/' + file, 'utf8')
   engine.update(code.replaceAll('\r\n', '\n')).update('\0')
 }

@@ -1,18 +1,20 @@
-import type { FontMorphPreparedLoadRequest, FontMorphPreparedSdfManifest } from 'glyphflux'
+import type { FontMorphPreparedLoadRequest, FontMorphLoadedSdfManifest } from 'glyphflux'
 
 export function createPreparedGlyphfluxLoader(
   byKey: Readonly<Record<string, readonly string[]>>,
   byText: Readonly<Record<string, readonly string[]>>,
   fetchManifest: typeof fetch = fetch,
+  parse: (response: Response) => Promise<FontMorphLoadedSdfManifest> = (response) =>
+    response.json(),
 ) {
-  const requests = new Map<string, Promise<FontMorphPreparedSdfManifest>>()
+  const requests = new Map<string, Promise<FontMorphLoadedSdfManifest>>()
   const load = (url: string) => {
     let pending = requests.get(url)
     if (!pending) {
       pending = fetchManifest(url).then(async (response) => {
         if (!response.ok)
           throw new Error(`Unable to load prepared Glyphflux data: ${response.status}`)
-        return (await response.json()) as FontMorphPreparedSdfManifest
+        return parse(response)
       })
       requests.set(url, pending)
       // A document switch can cancel preparation. Allow a later attempt to retry.
@@ -27,9 +29,9 @@ export function createPreparedGlyphfluxLoader(
       ? [...new Set([...(byKey[request.key] ?? []), ...(byKey[request.reverseKey] ?? [])])]
       : byText[text]
     if (!urls.length) return undefined
-    return Promise.all(urls.map(load)).then((manifests): FontMorphPreparedSdfManifest => {
+    return Promise.all(urls.map(load)).then((manifests): FontMorphLoadedSdfManifest => {
       if (manifests.length === 1) return manifests[0]
-      const joined: FontMorphPreparedSdfManifest = { version: 2, outlines: {}, sdfMorphs: {} }
+      const joined: FontMorphLoadedSdfManifest = { version: 2, outlines: {}, sdfMorphs: {} }
       for (const part of manifests) {
         Object.assign(joined.outlines, part.outlines)
         for (const [key, morph] of Object.entries(part.sdfMorphs)) {
