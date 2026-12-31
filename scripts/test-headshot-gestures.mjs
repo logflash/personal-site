@@ -124,7 +124,11 @@ for (const [name, engine, options] of [
 
       // A real held gesture still starts gt-rrweb. Synthetic pointer events
       // let the same hold test run in all browser engines.
-      await page.goto(`${base}/en`, { waitUntil: 'networkidle' })
+      if (!touch) await page.setViewportSize({ width: 1440, height: 740 })
+      const section = touch ? 'experience' : 'skills'
+      await page.goto(`${base}/en/resume#${section}`, { waitUntil: 'networkidle' })
+      const originalY = await page.evaluate(() => scrollY)
+      assert.ok(originalY > 0)
       const pointer = {
         pointerId: 1,
         pointerType: touch ? 'touch' : 'mouse',
@@ -156,17 +160,28 @@ for (const [name, engine, options] of [
         .getByRole('button', { name: 'Stop recording', exact: true })
         .waitFor({ state: 'visible', timeout: 30_000 })
       assert.equal(context.pages().length, 1, 'holding must not open the photo')
-      await press()
-      await press()
-      await press()
+      const framedY = await page.locator('.content').evaluate((column, y) => {
+        return [column.scrollTop, Math.min(y, column.scrollHeight - column.clientHeight)]
+      }, originalY)
+      assert.ok(Math.abs(framedY[0] - framedY[1]) < 2)
+      // Simulate the old player asset disappearing after capture started.
+      await page.route(/\/ReplayOverlay[.-]/, (route) => route.fulfill({ status: 404 }))
+      // Avoid Playwright scrolling the mobile footer into view.
+      for (let i = 0; i < 3; i++) {
+        await copyright.dispatchEvent('pointerdown', pointer)
+        await copyright.dispatchEvent('pointerup', { ...pointer, buttons: 0 })
+      }
       assert.equal(context.pages().length, 1, 'recording suppresses the repository shortcut')
       await page.getByRole('button', { name: 'Stop recording', exact: true }).click()
-      await page.locator('.replay-overlay').waitFor()
+      await page.locator('.replay-overlay #player iframe').waitFor()
       for (let i = 0; i < 3; i++) {
         await copyright.dispatchEvent('pointerdown', pointer)
         await copyright.dispatchEvent('pointerup', { ...pointer, buttons: 0 })
       }
       assert.equal(context.pages().length, 1, 'replay suppresses the repository shortcut')
+      await page.locator('.replay-close').click()
+      assert.equal(page.url(), base + '/en/resume#' + section)
+      assert.ok(Math.abs((await page.evaluate(() => scrollY)) - originalY) < 2)
       assert.deepEqual(errors, [])
       if (touch && recorderRequests.some((url) => url.includes('/assets/'))) {
         await checkStaleRecorder(context, pointer)

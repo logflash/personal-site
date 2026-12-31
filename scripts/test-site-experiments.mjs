@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
 import { checkSolarWiring } from './regression/solar-wiring.mjs'
+import { switchLocaleInPlace } from './regression/locale.mjs'
 
 const baseUrl = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5174'
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
@@ -833,16 +834,28 @@ try {
   await demo.locator('.record-stop').waitFor()
   const forecast = demo.frameLocator('.forecast-frame')
   await forecast.getByText('Tokyo').click()
+  const toggle = page.locator('.theme-toggle:visible')
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
+  const original = await theme()
+  await toggle.click()
+  assert.notEqual(await theme(), original)
+  assert.equal(await forecast.locator('html').getAttribute('data-theme'), await theme())
+  await toggle.click()
+  await switchLocaleInPlace(page, 'ja')
+  await demo.locator('.record-stop').waitFor()
+  assert.equal(await forecast.locator('.forecast-temp').innerText(), '19°')
   await forecast.getByText('°F').click()
   assert.ok(await page.locator('.identity-tools button').first().isDisabled())
   await record.click()
-  await demo.locator('#flags button.active[data-loc="en"]').waitFor()
-  await demo.locator('#flags button[data-loc="ja"]').click()
+  await demo.locator('#flags button.active[data-loc="ja"]').waitFor()
   await page.waitForFunction(() => {
     const doc = document.querySelector('.walkthrough-demo iframe')?.contentDocument
     return doc?.body?.innerText.includes('小雨') && doc.body.innerText.includes('66°')
   })
   assert.equal(await page.evaluate(() => typeof window.gtRecorder), 'undefined')
+  await switchLocaleInPlace(page, 'en')
+  await demo.locator('#flags button.active[data-loc="en"]').waitFor()
+  await demo.locator('#flags button[data-loc="ja"]').click()
   await demo.locator('.forecast-close').click()
 
   // A whole-site capture must see only the passive forecast.

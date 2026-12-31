@@ -5,12 +5,10 @@ import { Walkthrough } from '../components/Walkthrough'
 import Heading from '../content/mdx/Walkthrough.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
-import { useLocale } from '../lib/i18n'
 
 export const Route = createFileRoute('/$locale_/projects/gt-rrweb')({ component: WalkthroughPage })
 const copy = ui.walkthrough
 function WalkthroughPage() {
-  const locale = useLocale()
   return (
     <ToolPage
       page="gt-rrweb"
@@ -37,7 +35,7 @@ function WalkthroughPage() {
         </>
       }
     >
-      <Walkthrough key={locale} />
+      <Walkthrough />
     </ToolPage>
   )
 }

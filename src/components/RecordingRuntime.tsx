@@ -1,11 +1,12 @@
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { stopSectionScroll } from '../lib/sectionScroll'
+import { syncScrollControls } from '../lib/pageScroll'
 import { record } from '@rrweb/record'
 import { harvestMessages } from '../lib/harvest'
 import { GT_EVENT, GTRecorder, useRecorder } from 'gt-rrweb'
 import type { HarvestOptions, RecorderBundle } from 'gt-rrweb'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { RecordingRequest, RecordingRuntimeStatus } from '../hooks/useRecordingRuntime'
 import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
 import loadTranslations from '../loadTranslations'
@@ -24,7 +25,7 @@ const MOBILE_FRAME = { aspect: MOBILE_ASPECT } as const
 // capture frame. The aspect is supplied by ResponsiveRecorder and remains
 // fixed for the entire recording.
 function CaptureScale({ aspect }: { aspect: number }) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const update = () => {
       const frameWidth = Math.min(0.94 * window.innerWidth, (window.innerHeight - 144) * aspect)
       document.documentElement.style.setProperty(
@@ -33,13 +34,30 @@ function CaptureScale({ aspect }: { aspect: number }) {
       )
       document.documentElement.style.setProperty('--gt-capture-height-ratio', String(1 / aspect))
     }
+    // Keep the framed layout through both sides of rrweb's snapshot.
+    // Switching to fixed positioning otherwise discards the window offset.
+    stopSectionScroll()
+    const top = window.scrollY
+    const entry = history.state?.__TSR_key
     update()
+    document.documentElement.classList.add('site-capture')
+    const column = document.querySelector('.content')
+    column?.scrollTo({ top, behavior: 'instant' })
+    const framedTop = column?.scrollTop
+    syncScrollControls()
     window.addEventListener('resize', update)
     return () => {
       stopSectionScroll()
+      // A taller capture viewport may have clamped the original offset.
+      const current = document.querySelector('.content')
+      const unchanged = entry === history.state?.__TSR_key && current?.scrollTop === framedTop
+      const finalTop = unchanged ? top : (current?.scrollTop ?? 0)
+      document.documentElement.classList.remove('site-capture')
       window.removeEventListener('resize', update)
       document.documentElement.style.removeProperty('--gt-capture-scale')
       document.documentElement.style.removeProperty('--gt-capture-height-ratio')
+      window.scrollTo({ top: finalTop, behavior: 'instant' })
+      syncScrollControls()
     }
   }, [aspect])
 
@@ -79,7 +97,7 @@ function ResponsiveRecorder({ onComplete }: { onComplete: (bundle: RecorderBundl
         }}
         onComplete={onComplete}
       />
-      <CaptureScale aspect={aspect} />
+      {status !== 'idle' && <CaptureScale aspect={aspect} />}
     </>
   )
 }

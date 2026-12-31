@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import type { GTReplayerBundle } from 'gt-rrweb/replay'
 import ui from '../content/ui/labels'
 import { useRecordingRuntime } from '../hooks/useRecordingRuntime'
-import { useLocale, useTranslate } from '../lib/i18n'
+import { TranslationProvider, useTranslationContext, useTranslate } from '../lib/i18n'
 import { SUPPORTED_LOCALES } from '../lib/localePath'
 import { installForecastFrame } from '../lib/forecastFrame'
 import { translationHash } from '../lib/translationHash'
@@ -18,7 +18,9 @@ const copy = ui.walkthrough
 export function Walkthrough() {
   const gt = useTranslate()
   const forecast = useForecast()
-  const locale = useLocale()
+  const language = useTranslationContext()
+  // One source catalog per recording, even if the host changes languages.
+  const [source, setSource] = useState(language)
   const { status, beginDemo, endDemo } = useRecordingRuntime()
   const [session, setSession] = useState<Session>('idle')
   const [failed, setFailed] = useState(false)
@@ -42,16 +44,22 @@ export function Walkthrough() {
     // reconstructs HTML5 without writing a legacy quirks-mode document.
     if (!doc.doctype)
       doc.insertBefore(doc.implementation.createDocumentType('html', '', ''), doc.documentElement)
-    doc.documentElement.lang = locale
-    doc.documentElement.dataset.theme = document.documentElement.dataset.theme
+    doc.documentElement.lang = source.locale
+    const syncTheme = () => {
+      doc.documentElement.dataset.theme = document.documentElement.dataset.theme
+    }
+    syncTheme()
+    const observer = new MutationObserver(syncTheme)
+    observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
     doc.body.style.margin = '0'
     setTarget(doc.body)
     return () => {
+      observer.disconnect()
       stop.current?.()
       stop.current = null
       setTarget(null)
     }
-  }, [capturing, locale])
+  }, [capturing, source.locale])
 
   useLayoutEffect(() => {
     if (!target) return
@@ -78,14 +86,14 @@ export function Walkthrough() {
     const events = stop.current()
     stop.current = null
     setSession('preparing')
-    const locales = [locale, ...SUPPORTED_LOCALES.filter((l) => l !== locale)]
+    const locales = [source.locale, ...SUPPORTED_LOCALES.filter((l) => l !== source.locale)]
     try {
       const [{ harvestLocales }, { GTReplayer }] = await Promise.all([
         import('gt-rrweb/harvest'),
         import('gt-rrweb/replay'),
       ])
       const overlay = await harvestLocales(events, locales, {
-        sourceLocale: locale,
+        sourceLocale: source.locale,
         loadTranslations,
       })
       setSession({ Player: GTReplayer, bundle: { events, locales, overlay } })
@@ -108,14 +116,16 @@ export function Walkthrough() {
           style={{ height: 'calc(var(--forecast-height) + var(--player-controls))' }}
           bundle={session.bundle}
           frameTitle={gt(ui.recording.replay)}
-          initialLocale={locale}
+          initialLocale={language.locale}
         />
       ) : capturing ? (
         <div className="rr-block">
           <iframe ref={frame} title={gt(copy.forecast)} className="forecast-frame" />
           {target &&
             createPortal(
-              <Forecast forecast={forecast} disabled={session !== 'recording'} />,
+              <TranslationProvider {...source}>
+                <Forecast forecast={forecast} disabled={session !== 'recording'} />
+              </TranslationProvider>,
               target,
             )}
         </div>
@@ -127,15 +137,12 @@ export function Walkthrough() {
         className="colophon-record"
         disabled={blocked || session === 'loading' || session === 'preparing'}
         onClick={() => {
-          if (playing) {
-            setSession('loading')
-            return
-          }
           if (session === 'recording') {
             void finish()
             return
           }
-          if (beginDemo()) {
+          if (playing || beginDemo()) {
+            setSource(language)
             setFailed(false)
             setSession('loading')
           }

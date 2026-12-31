@@ -68,7 +68,7 @@ export function useRouteFocus() {
         : undefined
       const target =
         origin ??
-        document.querySelector<HTMLElement>('main h1, main h2') ??
+        document.querySelector<HTMLElement>('main h1') ??
         document.querySelector<HTMLElement>('main')
       if (!target) return
       if (!origin) target.tabIndex = -1

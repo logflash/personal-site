@@ -5,9 +5,8 @@ import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import { useTranslate } from '../lib/i18n'
 import { parseRecording } from '../lib/recordingDrop'
 
-const ReplayOverlay = lazy(() =>
-  import('./ReplayOverlay').then((module) => ({ default: module.ReplayOverlay })),
-)
+export const loadReplay = () => import('./ReplayOverlay')
+const ReplayOverlay = lazy(() => loadReplay().then((module) => ({ default: module.ReplayOverlay })))
 
 export function LazyReplayOverlay({
   bundle,

@@ -21,7 +21,7 @@ export function TranslationProvider({
   return <TranslationContext.Provider value={value}>{children}</TranslationContext.Provider>
 }
 
-function useTranslationContext() {
+export function useTranslationContext() {
   const value = useContext(TranslationContext)
   if (!value) throw new Error('Translation hooks must be used inside TranslationProvider')
   return value

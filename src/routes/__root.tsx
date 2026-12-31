@@ -5,7 +5,7 @@ import { Analytics } from '@vercel/analytics/react'
 import type { GTReplayerBundle } from 'gt-rrweb/replay'
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
-import { LazyReplayOverlay } from '../components/LazyReplayOverlay'
+import { LazyReplayOverlay, loadReplay } from '../components/LazyReplayOverlay'
 import { NotFoundPage } from '../components/NotFoundPage'
 import {
   RecordingRuntimeContext,
@@ -29,7 +29,7 @@ import { requestBypassesCache } from '../lib/contributionSession'
 import { CSP_NONCE_META_SELECTOR, TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
 import { personStructuredData } from '../lib/seo'
 import { TranslationProvider } from '../lib/i18n'
-import { loadPageTranslations } from '../loadTranslations'
+import loadTranslations, { loadPageTranslations } from '../loadTranslations'
 import '../styles/global.css'
 import { FONT_MORPH_CAUSE_STORAGE_KEY } from '../lib/fontMorphCause'
 import { useRouteFocus } from '../hooks/useRouteFocus'
@@ -293,7 +293,13 @@ function RootDocument({ children }: { children: ReactNode }) {
     setRecorderStatus('preparing')
     const entry = history.state?.__TSR_key
     try {
-      const { RecordingRuntime } = await loadRecorder()
+      // Resolve both ends before capture. Once events exist, a deployment
+      // must not force a reload to fetch the player or its dictionaries.
+      const [{ RecordingRuntime }] = await Promise.all([
+        loadRecorder(),
+        loadReplay(),
+        ...locales.map(loadTranslations),
+      ])
       setRuntime(() => RecordingRuntime)
       setRecordingRequest({ id: ++nextRequestId.current, locales })
     } catch (error) {

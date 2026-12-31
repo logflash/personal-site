@@ -48,6 +48,14 @@ async function checkProjectReturns(width) {
     await page.waitForURL(base + path)
     await settled(page)
   }
+  await page.goto(base + '/en/resume')
+  await settled(page)
+  await action.press('Enter')
+  await visit('/en')
+  await page.locator('main:focus').waitFor()
+  await page.keyboard.press('Tab')
+  await page.waitForTimeout(350)
+  assert.equal(await position(), 0, 'Keyboard return to Home must not skip to Contact')
   for (const hash of ['#projects', '#main-content']) {
     const path = '/en/projects' + hash
     await page.goto(base + path)
