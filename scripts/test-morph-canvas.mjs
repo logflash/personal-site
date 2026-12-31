@@ -121,6 +121,9 @@ async function delayedTurn() {
     window.bad = 0
     const post = Worker.prototype.postMessage
     Worker.prototype.postMessage = function (packet, ...args) {
+      if (packet.input?.frame && window.bits === 3) {
+        scrollBy({ top: 90, behavior: 'instant' })
+      }
       if (packet.input?.fields && !this.hooked) {
         this.hooked = true
         const next = this.onmessage
@@ -145,6 +148,7 @@ async function delayedTurn() {
   await p.goto(base + '/en', { waitUntil: 'networkidle', timeout: 60000 })
   await p.locator('.quick-links [data-font-morph="projects-title"]').tap()
   await p.waitForFunction(() => window.held)
+  assert.ok(await p.evaluate(() => scrollY > 80))
   await p.goBack()
   await p.waitForFunction(() => window.turns.length >= 2 && window.bits >= 7)
   await p.evaluate(() => window.release())
@@ -156,19 +160,98 @@ async function delayedTurn() {
     heldWidth: window.held.width,
     directions: window.turns.slice(1).map((turn) => turn.to),
     velocity: window.turns[1].motion.phaseVelocity,
+    vertical: window.turns[1].motion.velocity.top,
   }))
   assert.equal(result.stalePaints, 0)
   assert.equal(result.heldWidth, 0)
   assert.deepEqual(result.directions, [0, 1])
   assert.ok(result.velocity > 0)
+  assert.ok(Math.abs(result.vertical) < 10, 'Scroll delta leaked into spring velocity')
   assert.equal(await p.locator('.font-morph-blend-root').count(), 0)
   await p.close()
   console.log('Delayed frame discarded across spring reversals.')
 }
 
+async function scrollDuringMorph() {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2.625,
+    hasTouch: true,
+  })
+  await p.addInitScript(() => {
+    const read = CanvasRenderingContext2D.prototype.getImageData
+    window.reads = 0
+    window.jobs = 0
+    CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+      if (window.jobs) window.reads++
+      return read.apply(this, args)
+    }
+    const post = Worker.prototype.postMessage
+    Worker.prototype.postMessage = function (message, ...args) {
+      const frame = message.input?.frame
+      if (frame) {
+        window.jobs++
+        if (frame.outlineProgress < 0.55) {
+          scrollBy({ top: 2, behavior: 'instant' })
+        } else if (!window.shift) {
+          // Hold a late frame across a scroll. Both the displayed bitmap and
+          // its replacement should move with the nearly settled heading.
+          const next = this.onmessage
+          this.onmessage = (event) => {
+            if (event.data.id !== message.id) return next(event)
+            this.onmessage = next
+            const canvas = document.querySelector('canvas.font-morph-layer')
+            const top = canvas.getBoundingClientRect().top
+            const before = scrollY
+            scrollBy({ top: 32, behavior: 'instant' })
+            // No scroll event or animation callback has run yet. The browser
+            // must be able to move this layer while JavaScript is busy.
+            const immediate = canvas.getBoundingClientRect().top - top
+            requestAnimationFrame(() => {
+              const moved = scrollY - before
+              const held = canvas.getBoundingClientRect().top - top
+              next(event)
+              setTimeout(() => {
+                const offset =
+                  canvas.getBoundingClientRect().top -
+                  (frame.y * innerHeight) / Math.round(innerHeight * frame.ratio)
+                window.shift = { moved, immediate, held, offset }
+              }, 0)
+            })
+          }
+        }
+      }
+      return post.call(this, message, ...args)
+    }
+  })
+  await p.goto(base + '/ja', { waitUntil: 'networkidle', timeout: 60000 })
+  await p.locator('.quick-links [data-font-morph="projects-title"]').tap()
+  await p.waitForFunction(
+    () => window.jobs && !document.documentElement.hasAttribute('data-font-morph-active'),
+  )
+  const stats = await p.evaluate(() => ({
+    reads: window.reads,
+    jobs: window.jobs,
+    shift: window.shift,
+  }))
+  console.log('Scroll during worker frames', stats)
+  assert.equal(stats.reads, 0, 'Scrolling triggered synchronous pixel calibration')
+  assert.ok(
+    Math.abs(stats.shift.immediate + stats.shift.moved) < 1,
+    'The heading waited for JavaScript before following the page',
+  )
+  assert.ok(
+    Math.abs(stats.shift.held + stats.shift.moved) < 4,
+    'Displayed bitmap froze during scroll',
+  )
+  assert.ok(stats.shift?.moved > 20 && Math.abs(stats.shift.offset + stats.shift.moved) < 4)
+  await p.close()
+}
+
 const base = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:4242'
 const browser = await chromium.launch({ channel: process.env.TEST_BROWSER ?? 'chrome' })
 try {
+  await scrollDuringMorph()
   await delayedTurn()
   for (const [locale, width, dpr] of [
     ['en', 390, 3],

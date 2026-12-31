@@ -30,7 +30,7 @@ import { SectionHeading } from './SectionHeading'
 import { ProjectStarsContext } from './ProjectStarsContext'
 import { CollapseLabel, DisclosureCloseButton, DisclosureLabel } from './DisclosureLabel'
 import { TransitionPageHeading, UndoIcon } from './TransitionPageHeading'
-import { ProjectExplorer, ProjectGroup, type ProjectTopic } from './ProjectExplorer'
+import { ProjectExplorer, ProjectGroup, ProjectPreload, type ProjectTopic } from './ProjectExplorer'
 import { PublicationTools } from './PublicationTools'
 import { PublicationAuthors } from './PublicationAuthors'
 import { NamePronunciation } from './NamePronunciation'
@@ -977,7 +977,7 @@ function ProjectLink({
     <Link
       to={to}
       params={{ locale }}
-      preload="viewport"
+      preload={useContext(ProjectPreload)}
       {...props}
       {...handlers}
       state={{ ...handlers.state, projectOrigin }}

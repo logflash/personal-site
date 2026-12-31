@@ -83,15 +83,22 @@ function useResolvedFontMorphNavigation(resolveKey: KeyResolver, remember?: () =
   useEffect(() => {
     let cancel: () => void
     const whenIdle = () => {
-      cancel = afterMorph(prepare)
+      if (document.documentElement.hasAttribute('data-font-morph-active')) {
+        cancel = afterMorph(schedule)
+      } else {
+        prepare()
+      }
     }
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(whenIdle, { timeout: 1_500 })
-      cancel = () => window.cancelIdleCallback(id)
-    } else {
-      const id = globalThis.setTimeout(whenIdle, 250)
-      cancel = () => globalThis.clearTimeout(id)
+    function schedule() {
+      if ('requestIdleCallback' in window) {
+        const id = window.requestIdleCallback(whenIdle, { timeout: 1_500 })
+        cancel = () => window.cancelIdleCallback(id)
+      } else {
+        const id = globalThis.setTimeout(whenIdle, 250)
+        cancel = () => globalThis.clearTimeout(id)
+      }
     }
+    schedule()
     return () => {
       cancel()
     }

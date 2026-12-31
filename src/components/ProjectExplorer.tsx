@@ -1,6 +1,15 @@
 import type { InvariantText } from '../lib/displayText'
 import ui from '../content/ui/labels'
-import { Children, createContext, isValidElement, useContext, type ReactElement } from 'react'
+import {
+  Children,
+  createContext,
+  isValidElement,
+  useContext,
+  useEffect,
+  useState,
+  type ReactElement,
+} from 'react'
+import { afterMorph } from '../lib/afterMorph'
 import { getRouteApi } from '@tanstack/react-router'
 import { useTranslate } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
@@ -23,12 +32,24 @@ export function validateProjectSearch(search: Record<string, unknown>) {
 
 const projectsRoute = getRouteApi('/$locale_/projects')
 const TopicContext = createContext('all')
+export const ProjectPreload = createContext<'intent' | 'viewport'>('viewport')
 type ProjectElement = ReactElement<{ topic: ProjectTopic }>
 const matches = (project: ProjectElement, topic: string) =>
   topic === 'all' || project.props.topic === topic
 
 export function ProjectExplorer({ children }: { children: ReactElement | ReactElement[] }) {
   const gt = useTranslate()
+  // Several cards can enter the viewport together while the title moves.
+  // Keep explicit intent responsive, then preload the visible routes.
+  const [preload, setPreload] = useState<'intent' | 'viewport'>(() =>
+    typeof document !== 'undefined' &&
+    document.documentElement.hasAttribute('data-font-morph-active')
+      ? 'intent'
+      : 'viewport',
+  )
+  useEffect(() => {
+    if (preload === 'intent') return afterMorph(() => setPreload('viewport'))
+  }, [preload])
   const { topic = 'all' } = projectsRoute.useSearch()
   const navigate = projectsRoute.useNavigate()
   const setTopic = (next: Topic) => {
@@ -72,7 +93,7 @@ export function ProjectExplorer({ children }: { children: ReactElement | ReactEl
           </span>{' '}
           · {count} / {projects.length}
         </p>
-        {children}
+        <ProjectPreload.Provider value={preload}>{children}</ProjectPreload.Provider>
       </div>
     </TopicContext.Provider>
   )
