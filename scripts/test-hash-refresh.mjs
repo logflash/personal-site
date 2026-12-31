@@ -60,8 +60,8 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : ['chro
           route.request().url().includes('/logos/resume/')
         ) {
           const delay = delayUntil - Date.now()
-          // Logos deliberately arrive after fonts and hydration, particularly
-          // the large SCPS PNG. Geometry-only checks miss these empty boxes.
+          // Delay logos until after fonts and hydration. Geometry-only checks
+          // miss empty image boxes with reserved dimensions.
           const imageDelay = type === 'image' ? 600 : 0
           if (delay + imageDelay > 0)
             await new Promise((resolve) => setTimeout(resolve, delay + imageDelay))
