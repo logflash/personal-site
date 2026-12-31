@@ -586,7 +586,7 @@ const messages = {
       'I fill in the four translations. Mojilint saves them to es.json and ja.json. Try switching languages.',
   },
   gt: {
-    contributions: 'View contributions',
+    contributions: 'Explore selected contributions',
     slides: 'Google Slides',
     lottie: 'Lottie',
     replay: 'gt-rrweb',
