@@ -14,7 +14,8 @@
   gap: 8px;
   align-items: center;
   margin-top: 24px;
-  margin-bottom: 38px;
+  /* The card edge has none of the intro's leading above its first line. */
+  margin-bottom: calc(var(--section-gap, 32px) + 6px);
   font-size: 14px;
   font-weight: 500;
   flex-wrap: wrap;

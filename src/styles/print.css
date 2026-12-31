@@ -38,7 +38,8 @@
   }
 
   main {
-    padding: 12mm;
+    --section-gap: 12mm;
+    padding: var(--section-gap) 12mm;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }

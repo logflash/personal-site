@@ -19,7 +19,16 @@ try {
     const control = page.locator('.sidebar .identity-tools button').first()
     await control.focus()
     assert.ok(await control.isVisible())
-    const checkFooter = async () => {
+    const checkSectionSpacing = async () => {
+      const home = await page.locator('main').evaluate((main) => {
+        const top = main.querySelector('#home').getBoundingClientRect().top
+        const bottom = main.querySelector('.quick-links').getBoundingClientRect().bottom
+        return [
+          top - main.getBoundingClientRect().top,
+          main.querySelector('#contact').getBoundingClientRect().top - bottom,
+        ]
+      })
+      assert.ok(home[0] > 0 && Math.abs(home[0] + 6 - home[1]) < 1, 'even home spacing: ' + home)
       const gaps = await page.locator('.contact + .copyright-mobile').evaluate((footer) => {
         const contact = footer.previousElementSibling
         return [
@@ -29,7 +38,9 @@ try {
         ]
       })
       assert.ok(
-        gaps[0] > 0 && gaps.every((gap) => gap === gaps[0]),
+        Math.abs(home[0] - gaps[0]) < 1 &&
+          Math.abs(gaps[1] - gaps[0] - 5) < 1 &&
+          gaps[2] === gaps[0],
         'even contact and copyright spacing: ' + gaps,
       )
     }
@@ -38,7 +49,7 @@ try {
       [844, 390],
     ]) {
       await page.setViewportSize({ width, height })
-      await checkFooter()
+      await checkSectionSpacing()
       for (const divider of await page.locator('.contact, .copyright-mobile').all()) {
         const box = await divider.boundingBox()
         assert.equal(box.x, 22)
@@ -48,7 +59,7 @@ try {
     await page.emulateMedia({ media: 'print' })
     for (const width of [1440, 780]) {
       await page.setViewportSize({ width, height: 1000 })
-      await checkFooter()
+      await checkSectionSpacing()
       const helpers = await page.locator('.skip-link, .identity-tools').evaluateAll((elements) =>
         elements.map((element) => ({
           display: getComputedStyle(element).display,
