@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-29 -13.123 234 234">
+  <!-- https://foundationscps.org/wp-content/uploads/2019/08/SHS-Corporate-Sponsorship-Levels-TURF-PROJECT.pdf -->
+  <!-- Interlocking S marks and two feathers, redrawn from the SHS athletics crest. -->
+  <path stroke="#000" stroke-width="6" fill="#999" d="M28 12 55 2h74l22 11-8 19h-30l5-15-4-4H62l-3 2-8 21 3 4h57l25 10-12 32-32 13H25L2 83l10-25h30l-6 19 3 3h53l4-2 8-22-3-3H43L17 41Z"/>
+  <path stroke="#999" stroke-width="4" fill-rule="evenodd" d="M51 72 78 61h73l22 11-8 20h-30l4-15-3-4H84l-4 3-7 20 3 3h57l25 10-12 33-32 13H47l-23-12 10-26h30l-6 19 3 3h53l4-2 8-21-3-4H65l-25-11Z"/>
+  <path fill="#999" stroke="#000" stroke-width="3" d="m104 55-8 22-4 3H81l-5 14h16l32-13 8-22"/>
+  <path fill="#fff" stroke="#111" stroke-width="2.5" d="M92 108c-16 11-34 14-46 29l2 3-4-1c-9 14-12 30 1 40 3-10 9-17 14-24l9-11-5 13 5 6-9 2c-4 28 5 37 18 42l5-36 3 1 15-25-5-6 7 1q11-18 5-36Z"/>
+  <path fill="#888" d="M40 149q3 5 13 0l4 8-12 20q-9-8-5-28M60 171l12-3 9 10-5 27q-19-10-16-34"/>
+  <path fill="none" stroke="#111" stroke-width="2.4" d="M97 108q-9 13-32 28l-22 16m56-40q-15 15-47 39l4 8m46-49c-8 22-25 32-33 58l-9 3m46-62c-5 27-29 42-32 61l7 8"/>
+  <path fill="#fff" d="m43 169 2-16 4-1Zm28 28-4-20 4-4Z"/>
+</svg>

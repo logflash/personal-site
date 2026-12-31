@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 
 const root = new URL('../', import.meta.url)
 const inputs = [
@@ -15,7 +15,11 @@ const inputs = [
 
 export async function resumeInputHash(locale = 'en') {
   const hash = createHash('sha256')
-  for (const path of [...inputs, 'src/_gt/en.json', `src/_gt/${locale}.json`]) {
+  const icons = (await readdir(new URL('resume/assets/', root)))
+    .filter((file) => file.endsWith('.svg'))
+    .sort()
+    .map((file) => 'resume/assets/' + file)
+  for (const path of [...inputs, ...icons, 'src/_gt/en.json', `src/_gt/${locale}.json`]) {
     hash
       .update(path)
       .update('\0')

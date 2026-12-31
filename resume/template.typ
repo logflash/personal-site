@@ -19,12 +19,32 @@
   body
 }
 
-// Small original raster marks, extracted losslessly from the supplied PDF.
-#let icon(name, width: 7.4pt) = box(baseline: 0pt,
-  pdf.artifact(image("assets/" + name + ".png", width: width)))
+// Set each mark like an inline glyph. Trim the SVG's horizontal whitespace
+// and give the contact glyphs a small, uniform side bearing. School marks
+// share a fixed advance and align to the right so names start together.
+#let icon(name, school: false) = context {
+  let width = 7.4pt
+  let (left, right) = (
+    phone: (0.93pt, 0.72pt),
+    github: (0.97pt, 0.96pt),
+    mit: (0pt, 0.71pt),
+    princeton: (0pt, 0.29pt),
+    ucf: (0pt, 0.95pt),
+    seminole: (0pt, 0.94pt),
+  ).at(name, default: (0pt, 0pt))
+  let bearing = 0.02em
+  let inset = if school {
+    (left: right, right: -right)
+  } else {
+    (left: bearing - left, right: bearing - right)
+  }
+  let mark = image("assets/" + name + ".svg", width: width)
+  let dy = (measure(mark).height - measure([H]).height) / 2
+  box(inset: inset, baseline: 0pt, pdf.artifact(move(dy: dy, mark)))
+}
 
-#let contact(icon-name, body) = [#icon(icon-name) #body]
-#let separator = [#h(4pt)|#h(4pt)]
+#let contact(name, body) = [#icon(name) #body]
+#let separator = [#h(0.45em)|#h(0.45em)]
 #let ulink(destination, body) = link(destination,
   underline(stroke: 0.48pt, offset: 0.72pt, body))
 
@@ -48,9 +68,13 @@
 #let school(name, date, degree, gpa, logo: none) = {
   block(above: 3pt, sticky: true, {
     dated([
-      #if logo == "princeton" {
-        link("https://www.princeton.edu/", icon(logo)); h(2pt)
-      } else if logo != none { icon(logo); h(2pt) }
+      #if logo != none {
+        let mark = icon(logo, school: true)
+        if logo == "princeton" {
+          link("https://www.princeton.edu/", mark)
+        } else { mark }
+        h(2pt)
+      }
       #underline(strong(name))
     ], emph(strong(date)))
     v(4.548pt)

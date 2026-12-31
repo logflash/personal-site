@@ -125,5 +125,8 @@ if (process.argv.includes('--watch')) {
   watch(join(root, 'resume'), (_event, filename) => {
     if (filename?.toString().endsWith('.typ')) schedule()
   })
-  console.log('Watching résumé MDX, GT catalogs and Typst layouts; pin resume/main.typ in Tinymist')
+  watch(join(root, 'resume/assets'), schedule)
+  console.log(
+    'Watching résumé MDX, GT catalogs, icons, and Typst layouts. Pin resume/main.typ in Tinymist.',
+  )
 }

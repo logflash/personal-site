@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -2.738 210 240">
+  <!-- Shield, chevron, open book and scroll, simplified for the small print size. -->
+  <path d="M105 1Q76 49 30 29C23 111 50 170 105 208c55-38 82-97 75-179Q134 49 105 1Z"/>
+  <path fill="#aaa" d="M34 84h142q-3 29-15 54l-56-56-56 56Q37 113 34 84Zm27 75 44-44 44 44q-16 24-44 44-28-20-44-44Z"/>
+  <path fill="#fff" stroke="#000" stroke-width="3" d="M72 36h66v38H72Z M76 32q15-5 29 0 14-5 29 0v38q-15-5-29 0-14-5-29 0ZM105 32v38"/>
+  <path fill="none" stroke="#000" stroke-width="3" d="M81 41h18m-17 8h16m-15 8h14m14-16h18m-17 8h16m-15 8h14"/>
+  <path fill="none" stroke="#555" stroke-width="4" d="M27 162q-7-14-11 0-4 17 14 33l-13 3 6 18-10 4q24 12 49 4 43 15 86 0 25 8 49-4l-10-4 6-18-13-3q18-16 14-33-4-14-11 0M30 195q75 49 150 0"/>
+</svg>
