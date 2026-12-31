@@ -91,6 +91,23 @@ const replies = [
   [51, 57],
   [49, 57],
 ] as const
+
+function GhostArrow({ right }: { right: boolean }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+      <path
+        d="M2 8h12m-4-4 4 4-4 4"
+        transform={right ? undefined : 'translate(16 0) scale(-1 1)'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function Junction() {
   const [move, setMove] = useRememberedState('safety:move', 0)
   const [pair, setPair] = useRememberedState('safety:reply', 0)
@@ -122,8 +139,15 @@ export function Junction() {
           <Copy text={c.responses} />
           <div className="tool-switch">
             {replies.map(([a, b], i) => (
-              <button type="button" key={i} aria-pressed={pair === i} onClick={() => setPair(i)}>
-                {a === 51 ? '→' : '←'} {b === 55 ? '←' : '→'}
+              <button
+                type="button"
+                key={i}
+                aria-label={`${a === 51 ? '→' : '←'} ${b === 55 ? '←' : '→'}`}
+                aria-pressed={pair === i}
+                onClick={() => setPair(i)}
+              >
+                <GhostArrow right={a === 51} />
+                <GhostArrow right={b === 57} />
               </button>
             ))}
           </div>

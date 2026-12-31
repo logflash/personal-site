@@ -264,6 +264,21 @@ async function checkToolPages(page, locale, width) {
       }
     } else if (id === 'safety') {
       const demo = page.locator('.safety-example')
+      const sizes = await demo.locator('.safety-controls button').evaluateAll((buttons) => {
+        const measure = () =>
+          buttons.flatMap((button) =>
+            Array.from(button.querySelectorAll('svg'), (icon) => {
+              const { width, height } = icon.getBoundingClientRect()
+              return [width, height]
+            }),
+          )
+        const original = measure()
+        for (const button of buttons) button.style.fontSize = '85%'
+        const scaled = measure()
+        for (const button of buttons) button.style.removeProperty('font-size')
+        return [...original, ...scaled]
+      })
+      assert.deepEqual(sizes, Array(16).fill([16, 16]))
       const height = await demo.evaluate((el) => el.offsetHeight)
       for (const move of [0, 1]) {
         await demo.locator('button').nth(move).click()
