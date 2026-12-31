@@ -1,0 +1,4 @@
+interface:
+  display_name: 'Audit the site'
+  short_description: 'Find, reproduce, and optionally fix site regressions'
+  default_prompt: 'Use $audit to check the site for reproducible bugs, especially where a demo contradicts its claims.'
