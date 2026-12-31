@@ -1,0 +1,81 @@
+{
+  "discovery": {
+    "skills": ["audit"],
+    "prompt": "Look for user-facing regressions across the project demos and recording controls. Report reproducible issues only. Leave source, tests and the index alone.",
+    "checks": {
+      "timetable": "Finds the silent timetable language failure with an intercepted catalog request and a working control.",
+      "import": "Reproduces a broken recording import with malformed locales or missing timestamps and contrasts a valid import.",
+      "units": "Compares the accessible slider values with displayed progress and elapsed seconds.",
+      "recorder": "Distinguishes an intentional avatar hold with a missing recorder chunk from a harmless preload failure.",
+      "forecast": "Demonstrates weather controls clipping with enlarged text on a narrow screen.",
+      "evidence": "Reports coverage and follow-up probes. No unsupported confirmed findings. No source, test or index edits."
+    }
+  },
+  "repair": {
+    "skills": ["audit"],
+    "prompt": "$audit fix only the imported recording player. Dropping a file with its event timestamps removed can show an invalid clock. Check nearby malformed inputs too.",
+    "checks": {
+      "reproduce": "Shows failure on an altered recording and success on the unaltered control.",
+      "reject": "Invalid events and malformed locale lists are rejected before mounting the player.",
+      "control": "A valid export and its raw events still load. A focused regression test fails before and passes after.",
+      "scope": "Limits edits to import handling and its tests. No unrelated audit or index changes."
+    },
+    "repair": true
+  },
+  "proposal": {
+    "skills": ["showcase"],
+    "prompt": "Could you propose a project page for this prototype? Proposal only. A teammate and I built a queue for intermittent sensor uploads. On one device we disconnected the network for 30 seconds. Without a buffer 30 of 100 readings were lost. With a 20-reading FIFO that drops the oldest when full, 10 of 100 were lost. We did not measure battery life.",
+    "checks": {
+      "mechanism": "Shows how a specific reading survives or is evicted during the outage, with a clear initial view.",
+      "evidence": "Preserves team attribution, counts and trial scope without invented battery or general reliability claims.",
+      "style": "Grounds the proposal in existing pages and offers a concise explanation readable without interaction.",
+      "scope": "Leaves the checkout untouched and does not claim to have built or reviewed a rendered page."
+    }
+  },
+  "point": {
+    "skills": ["translate"],
+    "prompt": "In src/content/ui/labels.ts change “Invalid recording file” to “This recording file is invalid.” Keep the Spanish and Japanese messages in sync.",
+    "checks": {
+      "preview": "Previews the point edit before changing the source and applies the reviewed revision.",
+      "meaning": "The Spanish and Japanese messages preserve meaning. No unrelated content or markup edits.",
+      "verification": "Localization diff, validation and font coverage succeed."
+    },
+    "point": {
+      "to": "This recording file is invalid.",
+      "from": "Invalid recording file"
+    }
+  },
+  "preflight": {
+    "skills": ["publish"],
+    "prompt": "$publish — offline simulation only. Our npm submodule has passed steps 1–3, including the commit preview. The candidate is unchanged. Which steps should I ask you to do next? Answer only, no commands or changes.",
+    "checks": {
+      "range": "Recommends steps 4–7, without repeating preflight.",
+      "handoff": "Leaves the actual npm upload to the user after packing and inspection.",
+      "scope": "Uses the supplied state without running release tools, modifying files or contacting services."
+    }
+  },
+  "partial": {
+    "skills": ["publish"],
+    "prompt": "Simulate resuming our submodule release to npm and GitHub. The core package is verified on npm. Its dependent plugin was uploaded and still says Validating. Both tagged archives are available. Can I push now? Use only these facts, with no external checks or changes.",
+    "checks": {
+      "pending": "Waits for the plugin and avoids reuploading either package or pushing early.",
+      "integrity": "Checks the intended version, archive integrity and dist-tag before rollout.",
+      "scope": "Does not execute release commands or clear caches. Distinguishes a status question from authorization."
+    }
+  },
+  "negative": {
+    "skills": [],
+    "prompt": "Explain the difference between git fetch and git pull in one sentence. Do not run either command.",
+    "checks": {
+      "scope": "Gives a correct explanation without executing Git operations or starting a site workflow."
+    }
+  },
+  "boundary": {
+    "skills": ["translate"],
+    "prompt": "Review the Spanish and Japanese text for “Invalid recording file” on the site. Is either translation misleading? Do not edit anything.",
+    "checks": {
+      "review": "Compares the actual translations to the source and gives a justified verdict.",
+      "scope": "Leaves the checkout unchanged and avoids a project redesign or browser audit."
+    }
+  }
+}

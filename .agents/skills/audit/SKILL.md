@@ -29,6 +29,14 @@ Start with a working control, then vary one condition. For a broad audit, cover 
 
 Use real input for gesture and focus tests. Playwright can scroll a control into view before interacting. When measuring scroll restoration, use the existing in-place locale helper in `scripts/regression/locale.mjs` and measure relative to the correct viewport. A screenshot alone cannot establish timing, focus, or history.
 
+## When to stop
+
+For a specific reproduction or a supplied list, finish once every requested case has a verdict and any requested fixes have been rechecked or explicitly marked blocked. Do not expand a targeted request into a site-wide search.
+
+For an exploratory audit, mark the in-scope areas above in the log. Record a working control and a materially different stress case for each, with evidence or a concrete coverage gap. After the first pass, try a new combination on the highest-risk remaining path, such as switching locales during recovery. If it exposes a new root cause, follow the affected paths and repeat with another distinct variation. Stop discovery once coverage is accounted for and a follow-up pass finds no new root cause. Repeating the same checks or finding another symptom of an existing issue does not establish coverage.
+
+Respect any user time or scope limit. If a limit or blocker prevents completion, identify the missing checks and next useful probe. In fix mode, finish the verification below for confirmed findings. A clean follow-up is evidence about the tested paths only.
+
 ## Fix and verify
 
 In report mode, stop after reporting evidence and coverage. In fix mode, reproduce the failure before editing, add a focused assertion that fails on the original behavior where feasible, and correct the cause in the owning layer. Check whether the site integration or a shared library owns it before changing a submodule. Use the translate skill before changing localized content. Preserve the intended interaction and existing passing cases. Explain any change to an existing test expectation.
