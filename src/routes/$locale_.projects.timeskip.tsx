@@ -20,7 +20,7 @@ function TimeskipPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="timeskip" mainClassName="resume-page">
-      <title>{`${gt(c.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough timeskip-page" data-project-topic="ml-robotics">
         <p>

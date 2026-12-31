@@ -144,6 +144,17 @@
     '. action';
 }
 
+.resume-company {
+  display: inline-block;
+  max-width: 100%;
+}
+
+@media print {
+  .resume-contributions {
+    display: none;
+  }
+}
+
 .resume-entry-title {
   grid-area: title;
   color: var(--fg);

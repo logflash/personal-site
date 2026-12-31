@@ -11,6 +11,7 @@ const PORT = process.env.PORT ?? 3000
 const CLIENT_DIR = resolve('dist/client')
 const MIME = {
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
   '.css': 'text/css',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',

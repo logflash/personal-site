@@ -22,7 +22,7 @@ function InterpPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="interp" mainClassName="resume-page">
-      <title>{`${gt(c.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough interp-page" data-project-topic="ml-robotics">
         <p>

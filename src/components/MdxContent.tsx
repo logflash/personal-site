@@ -34,6 +34,7 @@ import { ProjectExplorer, ProjectGroup, type ProjectTopic } from './ProjectExplo
 import { PublicationTools } from './PublicationTools'
 import { PublicationAuthors } from './PublicationAuthors'
 import { NamePronunciation } from './NamePronunciation'
+import { Copy } from './Copy'
 import { readValue } from '../lib/pageMemory'
 import {
   useProjectOrigin,
@@ -228,7 +229,7 @@ function TransitionHeading({
   translatedLabel,
 }: {
   transition: string
-  returnTo: '/$locale' | '/$locale/projects'
+  returnTo: '/$locale' | '/$locale/projects' | '/$locale/resume'
   returnLabel: SourceText
   translatedLabel: SourceText
 }) {
@@ -246,7 +247,7 @@ function TransitionHeading({
           className="heading-control transition-page-heading-action-control"
           to={returnTo}
           params={{ locale }}
-          {...(returnTo === '/$locale/projects' && projectReturn)}
+          {...(returnTo !== '/$locale' && projectReturn)}
           title={gt(returnLabel)}
           aria-label={gt(returnLabel)}
           {...handlers}
@@ -615,6 +616,10 @@ function resumeSkillColor(label: string, language: boolean) {
 
 function ResumeEntry({
   logo,
+  translatedName,
+  translatedLabel,
+  transition,
+  to,
   title,
   date,
   fact,
@@ -623,6 +628,10 @@ function ResumeEntry({
   children,
 }: {
   logo: string
+  translatedName?: SourceText
+  translatedLabel?: SourceText
+  transition?: string
+  to?: PageDestination
   title: SourceText
   date: SourceText
   fact: SourceText
@@ -648,8 +657,21 @@ function ResumeEntry({
           <span
             className={`resume-entry-facts${gpa ? ' resume-entry-facts-with-gpa' : ''}${!languageChips ? ' resume-entry-facts-with-action' : ''}`}
           >
-            <strong className="resume-entry-title" data-_gt-hash={translationHash(title)}>
-              {gt(title)}
+            <strong className="resume-entry-title">
+              {translatedName && translatedLabel && transition ? (
+                <>
+                  <Copy text={translatedName} />{' '}
+                  <span
+                    className="resume-company"
+                    data-font-morph={transition}
+                    data-_gt-hash={translationHash(translatedLabel)}
+                  >
+                    {gt(translatedLabel)}
+                  </span>
+                </>
+              ) : (
+                <Copy text={title} />
+              )}
             </strong>
             <em className="resume-entry-date" data-_gt-hash={translationHash(date)}>
               {gt(date)}
@@ -683,6 +705,13 @@ function ResumeEntry({
       </summary>
       <div className="resume-entry-details">
         {children}
+        {to && transition && (
+          <ProjectLink to={to} transition={transition} className="resume-contributions">
+            <>
+              <Copy text={ui.gt.contributions} /> →
+            </>
+          </ProjectLink>
+        )}
         <DisclosureCloseButton />
       </div>
     </details>

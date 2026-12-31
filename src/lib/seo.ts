@@ -23,7 +23,7 @@ function localized(catalog: Catalog, source: SourceText) {
 }
 
 export function pageTitle(catalog: Catalog, page: 'resume' | 'projects' | 'publications') {
-  return (localized(catalog, ui.navigation[page]) + ' — ' + profile.name) as LocalizedText
+  return (localized(catalog, ui.navigation[page]) + ' – ' + profile.name) as LocalizedText
 }
 
 const OG_LOCALES: Record<string, string> = {

@@ -57,7 +57,8 @@ function staticAttribute(node, name, sourcePath) {
 
 function collectTransition(node, transitions, sourcePath) {
   const project = node.name === 'Project' && node.attributes.some((a) => a.name === 'transition')
-  const role = project ? 'sources' : TRANSITION_ROLES[node.name]
+  const job = node.name === 'ResumeEntry' && node.attributes.some((a) => a.name === 'transition')
+  const role = project || job ? 'sources' : TRANSITION_ROLES[node.name]
   if (!role) return
   const transition = staticAttribute(node, 'transition', sourcePath)
   const label = staticAttribute(node, project ? 'translatedName' : 'translatedLabel', sourcePath)

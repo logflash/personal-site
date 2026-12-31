@@ -41,6 +41,7 @@ const pageLinks: NavItem[] = [
 ]
 
 export const morphRoutes = [
+  { from: '/$locale/resume', to: '/$locale/resume/general-translation', transition: 'gt-title' },
   ...pageLinks.map(({ to, transition }) => ({
     from: '/$locale',
     to: to!,
@@ -78,6 +79,13 @@ const resumeNavItems: NavItem[] = [
 export function pageNavItems(pathname: string): NavItem[] | undefined {
   const page = pathname.replace(/\/$/, '').split('/').at(-1)
   if (page === 'resume') return resumeNavItems
+  if (page === 'general-translation')
+    return [
+      { id: 'resume', label: ui.navigation.resume, returnTo: '/$locale/resume' },
+      { id: 'slides', label: ui.gt.slides },
+      { id: 'lottie', label: ui.gt.lottie },
+      { id: 'replay', label: ui.gt.replay },
+    ]
   if (
     page === 'safety' ||
     page === 'astar' ||

@@ -21,7 +21,7 @@ function PriorityQueuePage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="pqueue" mainClassName="resume-page">
-      <title>{`${gt(copy.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(copy.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough heap-page" data-project-topic="systems">
         <p>

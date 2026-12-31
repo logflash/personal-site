@@ -102,6 +102,39 @@ function timetablePosition(list) {
   }
 }
 
+async function checkLottieSeeking(page) {
+  await page.goto(`${baseUrl}/en/resume/general-translation#lottie`)
+  const slider = page.locator('#lottie input')
+  await page.waitForSelector('#lottie input:enabled')
+  const thumb = page.locator('#lottie .gt-range i')
+  assert.equal(await slider.inputValue(), '650')
+  await slider.press('Home')
+  assert.equal(await thumb.evaluate((el) => el.style.left), '0%')
+  const chart = page.locator('.gt-chart')
+  await slider.fill('421')
+  const direct = await chart.screenshot()
+  for (const value of ['1000', '0', '975', '12', '421']) await slider.fill(value)
+  assert.ok(direct.equals(await chart.screenshot()), 'Seeking changed the same Lottie frame')
+
+  const old = await chart.locator(':scope > div').elementHandle()
+  await page.locator('#lottie button[lang="ja"]').click()
+  await slider.fill('782')
+  await page.waitForFunction((el) => !el.isConnected, old)
+  assert.equal(await slider.inputValue(), '782')
+  assert.equal(await thumb.evaluate((el) => el.style.left), '78.2%')
+  const toggle = page.locator('#lottie .gt-transport button')
+  const track = () =>
+    slider.evaluate((el) => {
+      const { left, width } = el.getBoundingClientRect()
+      return [left, width]
+    })
+  const paused = await track()
+  await toggle.click()
+  assert.deepEqual(await track(), paused)
+  await toggle.click()
+  assert.deepEqual(await track(), paused)
+}
+
 async function checkToolPages(page, locale, width) {
   for (const id of [
     'navmemo',
@@ -626,6 +659,7 @@ try {
       if (locale === 'en' && width === 1440)
         await page.screenshot({ path: '.gt-experiment-projects.png', fullPage: true })
       await checkToolPages(page, locale, width)
+      if (locale === 'en' && width === 320) await checkLottieSeeking(page)
 
       await page.goto(`${baseUrl}/${locale}/publications#cgm`, { waitUntil: 'networkidle' })
       const preprint = page.locator('#cgm[open]')

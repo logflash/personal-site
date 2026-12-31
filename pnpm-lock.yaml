@@ -40,6 +40,9 @@ importers:
       '@vercel/functions':
         specifier: 3.10.5
         version: 3.10.5(ws@8.21.3)
+      fflate:
+        specifier: 0.8.3
+        version: 0.8.3
       glyphflux:
         specifier: workspace:^0.4.0
         version: link:repos/glyphflux
@@ -52,6 +55,9 @@ importers:
       gt-rrweb:
         specifier: workspace:*
         version: link:repos/gt-rrweb
+      lottie-web:
+        specifier: 5.13.0
+        version: 5.13.0
       react:
         specifier: ^19.1.0
         version: 19.2.8
@@ -4305,6 +4311,9 @@ packages:
 
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
+
+  lottie-web@5.13.0:
+    resolution: {integrity: sha512-+gfBXl6sxXMPe8tKQm7qzLnUy5DUPJPKIyRHwtpCpyUEYjHYRJC/5gjUvdkuO2c3JllrPtHXH5UJJK8LRYl5yQ==}
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
@@ -10400,6 +10409,8 @@ snapshots:
   lodash.startcase@4.4.0: {}
 
   longest-streak@3.1.0: {}
+
+  lottie-web@5.13.0: {}
 
   lru-cache@5.1.1:
     dependencies:

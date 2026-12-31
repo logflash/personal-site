@@ -13,6 +13,12 @@
       "sources": [
         {
           "kind": "element",
+          "name": "ResumeEntry",
+          "attributes": { "transition": "gt-title" },
+          "textAttribute": "translatedLabel"
+        },
+        {
+          "kind": "element",
           "name": "TransitionLink",
           "textAttribute": "translatedLabel"
         },

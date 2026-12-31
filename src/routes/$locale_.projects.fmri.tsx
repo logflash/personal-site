@@ -20,7 +20,7 @@ function FmriPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="fmri" mainClassName="resume-page">
-      <title>{`${gt(c.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough fmri-page" data-project-topic="ml-robotics">
         <p>

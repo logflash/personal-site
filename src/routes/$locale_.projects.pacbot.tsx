@@ -44,7 +44,7 @@ function PacbotPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="pacbot" mainClassName="resume-page">
-      <title>{`${gt(copy.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(copy.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough">
         <p>

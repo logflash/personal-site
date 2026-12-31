@@ -86,7 +86,7 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
               key={id}
               className="resume-home-nav-link"
               to={item.returnTo ?? '/$locale'}
-              {...(item.returnTo === '/$locale/projects' && projectReturn)}
+              {...(item.returnTo && projectReturn)}
               activeOptions={{ exact: true }}
               params={{ locale }}
               {...activeMorphHandlers}

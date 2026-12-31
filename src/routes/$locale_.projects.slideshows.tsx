@@ -99,7 +99,7 @@ function SlideshowsPage() {
   const gt = useTranslate()
   return (
     <SiteShell page="slideshows" mainClassName="resume-page">
-      <title>{`${gt(ui.navigation.slideshows)} — ${invariant.name}`}</title>
+      <title>{`${gt(ui.navigation.slideshows)} – ${invariant.name}`}</title>
       <meta name="robots" content="noindex,nofollow" />
       <Heading components={pageMdxComponents} />
       <div className="resume-copy slide-gallery">

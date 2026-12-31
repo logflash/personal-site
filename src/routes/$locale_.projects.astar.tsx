@@ -21,7 +21,7 @@ function AstarPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="astar" mainClassName="resume-page">
-      <title>{`${gt(copy.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(copy.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough swarm-page" data-project-topic="ml-robotics">
         <p>

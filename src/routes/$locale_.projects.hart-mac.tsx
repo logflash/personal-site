@@ -19,7 +19,7 @@ function HartPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="hart-mac" mainClassName="resume-page">
-      <title>{`${gt(c.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough hart-page" data-project-topic="ml-robotics">
         <p>

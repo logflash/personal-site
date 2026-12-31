@@ -23,7 +23,7 @@ function SolarPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="solar" mainClassName="resume-page">
-      <title>{`${gt(copy.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(copy.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough solar-page" data-project-topic="systems">
         <p>

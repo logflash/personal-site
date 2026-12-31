@@ -20,7 +20,7 @@ function SafetyPage() {
   useDeepLinkScroll()
   return (
     <SiteShell page="safety" mainClassName="resume-page">
-      <title>{`${gt(c.title)} — ${invariant.name}`}</title>
+      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough safety-page" data-project-topic="ml-robotics">
         <p>

@@ -59,7 +59,7 @@ export function ToolPage({
   useDeepLinkScroll()
   return (
     <SiteShell page={page} mainClassName="resume-page">
-      <title>{`${name} — ${invariant.name}`}</title>
+      <title>{`${name} – ${invariant.name}`}</title>
       {heading}
       <div className="resume-copy walkthrough">
         <p>

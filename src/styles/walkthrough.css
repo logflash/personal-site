@@ -2,6 +2,7 @@
 [data-transition-heading='fmri-title']:lang(ja) .transition-page-title {
   font-family: 'Noto Serif JP', serif;
 }
+[data-transition-heading='gt-title'],
 [data-transition-heading='hart-mac-title'],
 [data-transition-heading='interp-title'],
 [data-transition-heading='fmri-title'],

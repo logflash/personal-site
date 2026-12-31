@@ -3,6 +3,10 @@ import type { InvariantText } from '../../lib/displayText'
 // Proper names, identifiers and fixed notation shared by every locale.
 const labels = {
   name: 'Ian Henriques',
+  gt: 'General Translation',
+  databricks: 'Databricks',
+  mongodb: 'MongoDB',
+  ramp: 'Ramp',
   firstName: 'Ian',
   handle: '@logflash',
   email: 'ian [at] ianlh [dot] com',
@@ -188,4 +192,10 @@ export const languageNames = {
   en: 'English',
   es: 'Español',
   ja: '日本語',
+} as unknown as Record<string, InvariantText>
+
+export const exampleLanguages = {
+  ...languageNames,
+  de: 'Deutsch',
+  zh: '中文',
 } as unknown as Record<string, InvariantText>
