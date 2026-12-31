@@ -526,6 +526,7 @@ const messages = {
       'Try the mini browser below. Expand a train’s stops and switch languages, or open a train and use the back arrow. Watch which train stays in view and which stops stay open.',
     forward: 'Forward',
     browser: 'Train browser',
+    unavailable: 'Couldn’t load that language. Please try again.',
     translated:
       'The timetable changed languages. The same departures and open stops stayed in view.',
     session: 'Optional session storage keeps your place across reloads in the same tab.',
@@ -648,6 +649,7 @@ const messages = {
     close: 'Close replay',
     loading: 'Loading replay',
     unavailable: 'Couldn’t load the replay.',
+    startFailed: 'Couldn’t start recording. Please try again.',
     retry: 'Try again',
   },
   publication: {

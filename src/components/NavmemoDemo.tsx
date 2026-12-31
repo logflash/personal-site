@@ -92,6 +92,7 @@ export function NavmemoDemo() {
   const locale = useLocale()
   const [language, setLanguage] = useState<{ locale: string; translations: PageCatalog }>()
   const [pinned, setPinned] = useRememberedState('timetable:locale', '')
+  const [languageFailed, setLanguageFailed] = useState(false)
   const request = useRef(0)
   useLayoutEffect(() => {
     const id = ++request.current
@@ -105,7 +106,9 @@ export function NavmemoDemo() {
         if (id === request.current) setLanguage({ locale: pinned, translations })
       },
       () => {
-        if (id === request.current) setPinned('')
+        if (id !== request.current) return
+        setLanguageFailed(true)
+        setPinned('')
       },
     )
   }, [pinned, language])
@@ -195,6 +198,7 @@ export function NavmemoDemo() {
   }, [current, language, locale, reset])
 
   function visit(next: Browser) {
+    setLanguageFailed(false)
     // The extra train persists in history, but its announcement only belongs
     // to the first detour and the first return to the timetable.
     if (!added && next.added) setNotice('added')
@@ -219,8 +223,9 @@ export function NavmemoDemo() {
   async function switchLanguage(next: string) {
     const id = ++request.current
     const translations = await loadPageTranslations(next).catch(() => null)
-    if (!translations) return
     if (id !== request.current) return
+    setLanguageFailed(!translations)
+    if (!translations) return
     const snapshot = latest.current()
     setSaved(JSON.stringify(snapshot))
     setPinned(next)
@@ -377,7 +382,9 @@ export function NavmemoDemo() {
         )}
       </div>
       <div className="tool-notes" role="status">
-        {train ? (
+        {languageFailed ? (
+          <Copy text={copy.unavailable} />
+        ) : train ? (
           <div>
             {notice === 'added' && (
               <>

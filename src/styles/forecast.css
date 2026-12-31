@@ -24,7 +24,7 @@
   align-items: center;
   justify-content: center;
   height: var(--forecast-height, 100vh);
-  gap: 16px;
+  gap: clamp(4px, 44px - 2em, 16px);
   color: var(--text);
   background: var(--sky);
   font:
@@ -34,12 +34,21 @@
     sans-serif;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  line-height: max(1.15em, 21px);
 }
 [data-theme='dark'] .forecast {
   --sky: #191727;
   --surface: #302b48;
   --text: #eeeaf9;
   --edge: #514c68;
+}
+.forecast-tabs {
+  display: flex;
+  max-width: 100%;
+}
+.forecast-tabs button {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .forecast button {
   font: inherit;
@@ -48,7 +57,7 @@
   background: transparent;
   border-radius: 6px;
   border: 1px solid transparent;
-  padding: 5px 15px;
+  padding: 5px clamp(3px, 29px - 1em, 15px);
   -webkit-tap-highlight-color: rgba(141, 109, 231, 0.25);
 }
 .forecast button:disabled {
@@ -64,6 +73,7 @@
 }
 .forecast-units button {
   font-size: 13px;
+  line-height: 1.5;
   padding: 3px 14px;
 }
 .forecast-now {
@@ -85,7 +95,7 @@
 }
 @media (max-width: 350px) {
   .forecast button {
-    padding-inline: 9px;
+    padding-inline: clamp(3px, 23px - 1em, 9px);
   }
   .forecast-now {
     gap: 10px;

@@ -9,6 +9,7 @@ export function GlyphfluxDemo() {
   const gt = useTranslate()
   const word = gt(ui.navigation.projects)
   const [progress, setProgress] = useState(0)
+  const percent = Math.round(progress / 10)
   const frame = useRef(0)
   const track = useRef<HTMLDivElement>(null)
   useEffect(() => mountSpecimen(track.current!), [word])
@@ -64,12 +65,13 @@ export function GlyphfluxDemo() {
           min={0}
           max={1000}
           value={progress}
+          aria-valuetext={percent + '%'}
           onChange={(event) => {
             cancelAnimationFrame(frame.current)
             setProgress(event.currentTarget.valueAsNumber)
           }}
         />
-        <output>{Math.round(progress / 10)}%</output>
+        <output>{percent}%</output>
       </label>
       <div className="tool-switch">
         {[ui.tools.sans, ui.tools.serif].map((text, index) => (

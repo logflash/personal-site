@@ -34,6 +34,7 @@ export function FlightReplay() {
   const locale = useLocale()
   const [mode, setMode] = useRememberedState('astar:run', 1)
   const [frame, setFrame] = useRememberedState('astar:frame', 17)
+  const time = formatNumber(locale, frame / 10, 1)
   const [playing, setPlaying] = useState(false)
   const crashed = mode === 0 && frame >= crossing
   const end = frame === last || crashed
@@ -131,10 +132,11 @@ export function FlightReplay() {
           min={0}
           max={last}
           value={frame}
+          aria-valuetext={time + ' ' + invariant.seconds}
           onChange={(e) => seek(e.currentTarget.valueAsNumber)}
         />
         <span>
-          {formatNumber(locale, frame / 10, 1)} {invariant.seconds}
+          {time} {invariant.seconds}
         </span>
       </div>
       <div className="flight-caption">
@@ -294,6 +296,7 @@ export function FlightModel() {
           min="0"
           max="20"
           value={speed}
+          aria-valuetext={speed + ' ' + invariant.speedUnit}
           onChange={(e) => setSpeed(e.currentTarget.valueAsNumber)}
         />
         <span>

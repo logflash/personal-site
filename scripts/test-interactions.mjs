@@ -1,5 +1,6 @@
 // Run against the production build. Asset failures target Vite's hashed chunks.
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { after, test } from 'node:test'
 import { chromium } from 'playwright-core'
 import { switchLocaleInPlace } from './regression/locale.mjs'
@@ -61,6 +62,23 @@ test('a missing player can retry the imported file and partial recordings are re
   const download = page.waitForEvent('download')
   await page.locator('#downloadJson').click()
   const file = await (await download).path()
+  const bundle = JSON.parse(await readFile(file, 'utf8'))
+  for (const invalid of [
+    { ...bundle, locales: {} },
+    bundle.events.map(({ timestamp: _, ...event }) => event),
+  ]) {
+    const probe = await visit(t, '/en')
+    await probe
+      .locator('.identity-tools input')
+      .first()
+      .setInputFiles({
+        name: 'broken.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(JSON.stringify(invalid)),
+      })
+    await probe.getByText('Invalid recording file', { exact: true }).first().waitFor()
+    assert.equal(await probe.locator('.replay-overlay').count(), 0)
+  }
   const imported = await visit(t, '/en')
   const input = imported.locator('.identity-tools input').first()
   await input.setInputFiles({
@@ -279,6 +297,33 @@ test('landscape controls, graph summary, browser shortcuts and modified Home cli
     ),
   )
 })
+test('slider values announce the displayed percentage, time and speed', async (t) => {
+  const page = await visit(t, '/es/projects/glyphflux')
+  const range = page.locator('.glyph-range input')
+  await range.fill('850')
+  assert.equal(await range.getAttribute('aria-valuetext'), '85%')
+  await page.goto(base + '/es/projects/astar', { waitUntil: 'networkidle' })
+  for (const input of await page.locator('.flight-clock input').all()) {
+    await input.press('End')
+    const label = await input.getAttribute('aria-valuetext')
+    assert.ok(label)
+    assert.ok((await input.locator('..').innerText()).includes(label))
+  }
+})
+test('weather controls fit with enlarged city and condition text', async (t) => {
+  const page = await visit(t, '/es/projects/gt-rrweb', 320, 600)
+  await page.locator('.forecast').evaluate((el) => (el.style.fontSize = '28px'))
+  const fits = (el) => {
+    const box = el.getBoundingClientRect()
+    return [...el.querySelectorAll('button')].every((button) => {
+      const r = button.getBoundingClientRect()
+      return (
+        r.top >= box.top && r.bottom <= box.bottom && r.left >= box.left && r.right <= box.right
+      )
+    })
+  }
+  assert.ok(await page.locator('.forecast').evaluate(fits))
+})
 test('language changes during a Glyphflux animation retain the target', async (t) => {
   const page = await visit(t, '/es/projects/glyphflux')
   await page.locator('.glyph-demo button').last().click()
@@ -290,8 +335,15 @@ test('language changes during a Glyphflux animation retain the target', async (t
 })
 test('a pinned timetable language, stops and the selected row survive navigation', async (t) => {
   const page = await visit(t, '/en/projects/navmemo', 390)
+  const restore = await blockAsset(page, 'ja')
+  await page.locator('.train-toolbar select').selectOption('ja')
+  const error = page.locator('.timetable [role=status]').filter({ hasText: 'Couldn’t load' })
+  await error.waitFor()
+  assert.equal(await page.locator('.train-toolbar select').inputValue(), 'en')
+  await restore()
   await page.locator('.train-toolbar select').selectOption('ja')
   await page.locator('[data-train-language=ja]').waitFor()
+  await error.waitFor({ state: 'hidden' })
   const list = page.locator('.train-list')
   await list.evaluate((el) => (el.scrollTop = 0))
   const train = list.locator('[data-departure="20"]')

@@ -238,6 +238,7 @@ async function checkStaleRecorder(context, pointer, mode = 'upgrade') {
   await page.waitForTimeout(300)
   await avatar.dispatchEvent('pointerup', { ...pointer, buttons: 0 })
   assert.equal((await failure).status(), 404)
+  assert.equal(await page.locator('.recording-failure').count(), 0)
   assert.equal(checks, 0)
   assert.equal(documents, 1)
   const failed =
@@ -247,8 +248,10 @@ async function checkStaleRecorder(context, pointer, mode = 'upgrade') {
           message.text().includes('Unable to load the recording runtime'),
         )
   await avatar.dispatchEvent('pointerdown', pointer)
-  if (failed) await failed
-  else await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
+  if (failed) {
+    await failed
+    await page.getByRole('alert').filter({ hasText: 'Couldn’t start recording' }).waitFor()
+  } else await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
   assert.equal(documents, mode === 'current' ? 1 : 2)
   assert.equal(checks, 1)
   assert.equal(page.url(), url)

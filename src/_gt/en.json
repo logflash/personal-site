@@ -148,6 +148,7 @@
   "2eee26e1ee85189c": "Papers and published research.",
   "2efb61f432294e3b": "I wanted to know whether I could decode the setting outside the nine regions I’d chosen. To search the entire cortex, I grouped the Schaefer atlas’s 400 parcels by name across both hemispheres. I tested each of the 60 groups separately. The 18 groups that exceeded chance after correction for multiple comparisons appear in blue. More saturated blue indicates higher accuracy.",
   "2f2d504957f455e5": "Collision",
+  "2f77aff8ac71bc67": "Couldn’t start recording. Please try again.",
   "306be5f2966dc371": "Probe R²",
   "309cc02c8cd9dcca": "Input to each scale",
   "3148ea7de4a77d86": "A* + penalty",
@@ -805,5 +806,6 @@
   "fef08315c3307439": "We timed 16 prompts after warming up the model on a 16 GB M4 Mac mini. Pruning slowed down our initial MPS port because caching the results forced the Mac to swap more data to disk.",
   "ff1436ee698e6db1": "The toolbar’s back arrow revisits the timetable. The link above the route adds a new visit to history. Both restore the scroll position and open stops.",
   "ff1941a78c277dd8": "less",
-  "ff4eaa1db5ac5731": "diffusion planner"
+  "ff4eaa1db5ac5731": "diffusion planner",
+  "ffee72bb6b3e8bfd": "Couldn’t load that language. Please try again."
 }

@@ -21,7 +21,10 @@ function isEventStream(events: unknown): events is GTReplayerBundle['events'] {
       (event) =>
         !!event &&
         typeof event === 'object' &&
-        typeof (event as { type?: unknown }).type === 'number',
+        Number.isInteger(event.type) &&
+        Number.isFinite(event.timestamp) &&
+        event.data !== null &&
+        typeof event.data === 'object',
     )
   )
 }
@@ -35,7 +38,13 @@ export function parseRecording(text: string): GTReplayerBundle | null {
   }
   if (isEventStream(parsed)) return { events: parsed }
   if (parsed && typeof parsed === 'object') {
-    const bundle = parsed as { events?: unknown }
+    const bundle = parsed as Partial<GTReplayerBundle>
+    if (
+      bundle.locales !== undefined &&
+      (!Array.isArray(bundle.locales) ||
+        !bundle.locales.every((locale) => typeof locale === 'string' && locale.trim()))
+    )
+      return null
     if (isEventStream(bundle.events)) return parsed as GTReplayerBundle
   }
   return null

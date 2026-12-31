@@ -1,4 +1,17 @@
 /* ---- Recording overlay ---- */
+.recording-failure {
+  position: fixed;
+  inset: auto 12px 24px;
+  z-index: 1000;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--fg);
+  background: var(--bg);
+  pointer-events: none;
+}
 
 /* gt-rrweb's capture overlay (frame, REC badge, stop button) ships with a
    hardcoded red and exposes only inline styles plus the rr-block class, so

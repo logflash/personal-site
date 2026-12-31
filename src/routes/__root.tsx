@@ -3,7 +3,9 @@ import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { Analytics } from '@vercel/analytics/react'
 import type { GTReplayerBundle } from 'gt-rrweb/replay'
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Copy } from '../components/Copy'
+import ui from '../content/ui/labels'
 import type { ReactElement, ReactNode } from 'react'
 import { LazyReplayOverlay, loadReplay } from '../components/LazyReplayOverlay'
 import { NotFoundPage } from '../components/NotFoundPage'
@@ -260,6 +262,7 @@ function RootDocument({ children }: { children: ReactNode }) {
   const { locale, translations, resetContributionCue } = Route.useLoaderData()
   const [replay, setReplay] = useState<GTReplayerBundle | null>(null)
   const [demo, setDemo] = useState(false)
+  const [recordingFailed, setRecordingFailed] = useState(false)
   const [runtime, setRuntime] = useState<RecordingRuntimeComponent | null>(null)
   const [recorderStatus, setRecorderStatus] = useState<RecordingRuntimeStatus>('idle')
   const [recordingRequest, setRecordingRequest] = useState<RecordingRequest | null>(null)
@@ -268,6 +271,15 @@ function RootDocument({ children }: { children: ReactNode }) {
   // before React has committed the other player's disabled controls.
   const busy = useRef(false)
   const status = demo ? 'demo' : replay ? 'replay' : recorderStatus
+  useEffect(() => {
+    if (!recordingFailed) return
+    if (status !== 'idle') {
+      setRecordingFailed(false)
+      return
+    }
+    const timer = window.setTimeout(() => setRecordingFailed(false), 6000)
+    return () => window.clearTimeout(timer)
+  }, [recordingFailed, status])
   useLayoutEffect(() => {
     busy.current = status !== 'idle'
   }, [status])
@@ -306,6 +318,7 @@ function RootDocument({ children }: { children: ReactNode }) {
       if (retry && (await reloadStaleRecorder(entry))) return
       busy.current = false
       setRecorderStatus('idle')
+      setRecordingFailed(true)
       console.error('Unable to load the recording runtime', error)
     }
   }, [])
@@ -358,6 +371,11 @@ function RootDocument({ children }: { children: ReactNode }) {
           <RecordingRuntimeContext.Provider value={recorderControls}>
             {/* TanStack types this slot as ReactNode and supplies its route element. */}
             {children as ReactElement}
+            {recordingFailed && status === 'idle' && (
+              <div className="recording-failure" role="alert">
+                <Copy text={ui.recording.startFailed} />
+              </div>
+            )}
             {RecordingRuntime ? (
               <RecordingRuntime
                 request={recordingRequest}

@@ -148,6 +148,7 @@
   "2eee26e1ee85189c": "Artículos y trabajos de investigación publicados.",
   "2efb61f432294e3b": "Quería saber si podía identificar el lugar de la escena a partir de la actividad fuera de las nueve regiones que había elegido. Para explorar toda la corteza, agrupé por nombre las 400 parcelas de ambos hemisferios del atlas de Schaefer. Evalué cada uno de los 60 grupos por separado. Los 18 que superaron el azar tras corregir por comparaciones múltiples aparecen en azul. Un azul más intenso indica mayor precisión.",
   "2f2d504957f455e5": "Colisión",
+  "2f77aff8ac71bc67": "No se pudo iniciar la grabación. Inténtalo de nuevo.",
   "306be5f2966dc371": "R² de la sonda",
   "309cc02c8cd9dcca": "Entrada de cada escala",
   "3148ea7de4a77d86": "A* + penalización",
@@ -805,5 +806,6 @@
   "fef08315c3307439": "Medimos el tiempo de generación con 16 textos tras calentar el modelo en un Mac mini M4 de 16 GB. La poda ralentizó la primera versión de MPS porque guardar los resultados en caché obligó al Mac a transferir más datos al disco.",
   "ff1436ee698e6db1": "La flecha atrás de la barra vuelve al horario. El enlace sobre la ruta añade una visita al historial. Ambos conservan la posición y las listas de paradas abiertas.",
   "ff1941a78c277dd8": "menos",
-  "ff4eaa1db5ac5731": "planificador por difusión"
+  "ff4eaa1db5ac5731": "planificador por difusión",
+  "ffee72bb6b3e8bfd": "No se pudo cargar ese idioma. Inténtalo de nuevo."
 }
