@@ -4,5 +4,12 @@ import { translationHash } from '../lib/translationHash'
 
 export function Copy({ text }: { text: SourceText }) {
   const gt = useTranslate()
-  return <span data-_gt-hash={translationHash(text)}>{gt(text)}</span>
+  const hash = translationHash(text)
+  // Replay translations are indexed by rrweb node ID. A new message needs
+  // its own text node even when React would normally reuse the span.
+  return (
+    <span key={hash} data-_gt-hash={hash}>
+      {gt(text)}
+    </span>
+  )
 }

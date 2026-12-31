@@ -35,7 +35,7 @@ export function useRouteFocus() {
       const container = link.closest('.side-nav, .pill-nav, .quick-links')
       const prefix = container ? `.${container.classList[0]} ` : ''
       origins.current.set(
-        location.pathname,
+        history.state?.__TSR_key ?? location.pathname,
         `${prefix}a[href="${CSS.escape(link.getAttribute('href')!)}"]`,
       )
     }
@@ -60,7 +60,7 @@ export function useRouteFocus() {
         return
       }
       if (!keyboard.current || document.querySelector('dialog[open]')) return
-      const selector = origins.current.get(pathname)
+      const selector = origins.current.get(history.state?.__TSR_key ?? pathname)
       const origin = selector
         ? [...document.querySelectorAll<HTMLElement>(selector)].find(
             (element) => element.getClientRects().length > 0,

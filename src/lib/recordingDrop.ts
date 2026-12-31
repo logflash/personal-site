@@ -3,16 +3,20 @@ import type { GTReplayerBundle } from 'gt-rrweb/replay'
 /**
  * Parse a dropped file's text into a replayer bundle. Accepts the two shapes a
  * gt-rrweb recording downloads as: the full bundle ({ events, locales, overlay })
- * or a raw rrweb events array. Returns null for anything else — the drop targets
- * treat that as an invalid recording and refresh the page.
+ * or a raw rrweb events array. Returns null for anything else.
  */
-// A playable event stream: ≥2 entries that look like rrweb events. Without the
-// shape check, any JSON array (e.g. [1, 2, 3]) would count as a recording and
-// open a broken player instead of triggering the invalid-drop refresh.
+// A partial stream of incremental updates has no document to replay.
 function isEventStream(events: unknown): events is GTReplayerBundle['events'] {
   return (
     Array.isArray(events) &&
     events.length >= 2 &&
+    events.some(
+      (event) =>
+        event?.type === 2 &&
+        event.data?.node?.type === 0 &&
+        Array.isArray(event.data.node.childNodes) &&
+        event.data.node.childNodes.some((node: { tagName?: string }) => node?.tagName === 'html'),
+    ) &&
     events.every(
       (event) =>
         !!event &&

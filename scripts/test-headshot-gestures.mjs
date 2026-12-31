@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright-core'
+import { localPreview, previewHeaders } from './regression/preview.mjs'
 
 const base = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:4178'
 for (const [name, engine, options] of [
@@ -15,15 +16,7 @@ for (const [name, engine, options] of [
         viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 1000 },
         hasTouch: touch,
       })
-      // WebKit upgrades even localhost subresources to HTTPS. The local
-      // production preview only speaks HTTP.
-      if (engine === webkit && /^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(base)) {
-        await context.route(base + '/**', async (route) => {
-          if (!route.request().isNavigationRequest()) return route.continue()
-          const response = await route.fetch({ maxRetries: 2 })
-          await route.fulfill({ response, headers: previewHeaders(response) })
-        })
-      }
+      await localPreview(context, base)
       // The image bytes and noindex headers are checked separately; this suite
       // exercises native popup handling without repeatedly downloading 19 MB.
       await context.route('**/headshot.png', (route) =>
@@ -200,15 +193,6 @@ for (const [name, engine, options] of [
   } finally {
     await browser.close()
   }
-}
-
-function previewHeaders(response) {
-  const headers = response.headers()
-  const csp = 'content-security-policy'
-  if (headers[csp] && /^http:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(base)) {
-    headers[csp] = headers[csp].replace('upgrade-insecure-requests', '')
-  }
-  return headers
 }
 
 async function checkStaleRecorder(context, pointer, mode = 'upgrade') {

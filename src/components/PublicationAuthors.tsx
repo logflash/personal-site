@@ -1,5 +1,5 @@
 import type { InvariantText } from '../lib/displayText'
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { Fragment, useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { profile } from '../data/site'
 import { fitPublicationAuthors } from '../lib/publicationAuthors'
 
@@ -48,7 +48,13 @@ export function PublicationAuthors({
         style={{ transform: `translateY(calc(var(--publication-authors-${id}, 0) * -1.6em))` }}
       >
         {options.map((option, index) => (
-          <span key={index} data-author-option="">
+          <span
+            key={index}
+            data-author-option=""
+            style={{
+              visibility: `var(--authors-${id}-${index}, hidden)` as CSSProperties['visibility'],
+            }}
+          >
             {option.map((author, position) => (
               <Fragment key={author}>
                 {position > 0 ? ', ' : ''}

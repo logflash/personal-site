@@ -14,7 +14,8 @@
 
 .slide-gallery .slide-credit a {
   color: var(--acc);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
 }
 
 .slide-shelf {

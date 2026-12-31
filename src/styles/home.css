@@ -57,6 +57,10 @@
   white-space: nowrap;
 }
 
+.publication-entry-authors > .sr-only {
+  user-select: none;
+}
+
 .publication-entry-authors-options {
   display: block;
   width: max-content;

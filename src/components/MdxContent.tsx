@@ -441,6 +441,7 @@ function PublicationEntry({
 }) {
   const gt = useTranslate()
   const entry = useRememberedDisclosure(`publication:${publicationId ?? name}`)
+  const locale = useLocale()
   useLayoutEffect(() => {
     if (!publicationId) return
     const reveal = () => {
@@ -477,7 +478,9 @@ function PublicationEntry({
         <a href={url} target="_blank" rel="noreferrer">
           <span data-_gt-hash={translationHash(translatedLabel)}>{gt(translatedLabel)}</span> ↗
         </a>
-        {publicationId && <PublicationTools publicationId={publicationId} authors={authors} />}
+        {publicationId && (
+          <PublicationTools key={locale} publicationId={publicationId} authors={authors} />
+        )}
         <DisclosureCloseButton />
       </div>
     </details>

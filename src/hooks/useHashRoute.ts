@@ -54,6 +54,12 @@ export function useClearHashAtTop() {
         belowTop = true
         return
       }
+      // Closing a disclosure can eliminate the scroll range. The browser
+      // clamps the offset to zero without a navigation gesture.
+      if (scroller.scrollHeight <= scroller.clientHeight) {
+        belowTop = false
+        return
+      }
       if (!belowTop || frame || !location.hash) return
       // A Back, Forward or another link can win before the next paint.
       // Never remove a fragment belonging to a different history entry.
@@ -61,7 +67,12 @@ export function useClearHashAtTop() {
       frame = requestAnimationFrame(() => {
         frame = 0
         if (history.state?.__TSR_key !== entry || !location.hash || sectionDestination()) return
-        if (scroller === pageScroller() && scroller.scrollTop <= 0) backToTop()
+        if (
+          scroller === pageScroller() &&
+          scroller.scrollTop <= 0 &&
+          scroller.scrollHeight > scroller.clientHeight
+        )
+          backToTop()
       })
     }
     window.addEventListener('site:scroll-positioned', positioned)

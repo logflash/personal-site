@@ -24,12 +24,13 @@ const PREPARE_DELAY_MS = 150
  *
  * It is also the replay drop target: drop a recording JSON on it to open a
  * replay overlay (debug mode — another drop on the box swaps the replay);
- * drop a file that isn't a recording and the page refreshes.
+ * invalid files leave the current visit intact.
  */
 export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => ReactElement } = {}) {
   const currentLocale = useLocale()
   const gt = useTranslate()
   const fileRef = useRef<HTMLInputElement>(null)
+  const openButton = useRef<HTMLButtonElement>(null)
   const [importError, setImportError] = useState(false)
   const { status, prepare, start, openReplay } = useRecordingRuntime()
   const [charging, setCharging] = useState(false)
@@ -90,21 +91,20 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
     }
   }
 
-  // Drop a recording JSON on the avatar to replay it; anything else refreshes.
+  const importRecording = async (file: File) => {
+    const bundle = await file.text().then(parseRecording, () => null)
+    setImportError(!bundle)
+    if (bundle) openReplay(bundle)
+    else openButton.current?.focus({ preventScroll: true })
+  }
+
   const onDrop = (event: DragEvent<HTMLSpanElement>) => {
     event.preventDefault()
     setDropReady(false)
     if (status !== 'idle') return
     const file = event.dataTransfer?.files?.[0]
     if (!file) return
-    void file.text().then(
-      (text) => {
-        const bundle = parseRecording(text)
-        if (bundle) openReplay(bundle)
-        else window.location.reload()
-      },
-      () => window.location.reload(),
-    )
+    void importRecording(file)
   }
 
   const avatarClass = ['avatar-hold', charging && 'charging', dropReady && 'drop-ready']
@@ -147,7 +147,12 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
         <button type="button" disabled={status !== 'idle'} onClick={startRecording}>
           <span data-_gt-hash={translationHash(ui.recording.start)}>{gt(ui.recording.start)}</span>
         </button>
-        <button type="button" disabled={status !== 'idle'} onClick={() => fileRef.current?.click()}>
+        <button
+          ref={openButton}
+          type="button"
+          disabled={status !== 'idle'}
+          onClick={() => fileRef.current?.click()}
+        >
           <span data-_gt-hash={translationHash(ui.recording.open)}>{gt(ui.recording.open)}</span>
         </button>
         <input
@@ -159,13 +164,7 @@ export function Identity({ renderWho }: { renderWho?: (who: ReactElement) => Rea
             const file = event.currentTarget.files?.[0]
             event.currentTarget.value = ''
             if (!file) return
-            try {
-              const bundle = parseRecording(await file.text())
-              setImportError(!bundle)
-              if (bundle) openReplay(bundle)
-            } catch {
-              setImportError(true)
-            }
+            await importRecording(file)
           }}
         />
         <span role="status">{importError ? gt(ui.recording.invalid) : ''}</span>

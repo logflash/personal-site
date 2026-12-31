@@ -61,6 +61,8 @@ export function NavLinks({ items, surface = 'sidebar' }: NavLinksProps) {
   // Home has no hash route: it scrolls to the top of the page and clears
   // any #section hash, like the mobile identity tap.
   const goHome = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return
     event.preventDefault()
     backToTop()
   }

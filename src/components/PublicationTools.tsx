@@ -4,7 +4,7 @@ import ui from '../content/ui/labels'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { publications } from '../data/publications'
 import { useTranslate } from '../lib/i18n'
-import { translationHash } from '../lib/translationHash'
+import { Copy } from './Copy'
 import { copyText } from '../lib/copyText'
 
 export function PublicationTools({
@@ -30,7 +30,7 @@ export function PublicationTools({
     if (status !== ui.publication.manual) return
     output.current?.focus({ preventScroll: true })
     output.current?.select()
-  })
+  }, [status, value])
 
   const copy = async (next: typeof format) => {
     const request = ++pendingCopy.current
@@ -61,7 +61,7 @@ export function PublicationTools({
           ] as const
         ).map(([key, label]) => (
           <button type="button" key={key} onClick={() => void copy(key)}>
-            <span data-_gt-hash={translationHash(label)}>{gt(label)}</span>
+            <Copy text={label} />
           </button>
         ))}
       </div>
@@ -81,7 +81,7 @@ export function PublicationTools({
         />
       )}
       <span className="copy-status" role="status" aria-live="polite">
-        {status && <span data-_gt-hash={translationHash(status)}>{gt(status)}</span>}
+        {status && <Copy text={status} />}
       </span>
     </div>
   )

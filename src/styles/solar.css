@@ -80,6 +80,12 @@
   display: flex;
   flex-direction: column;
 }
+/* Modal dialogs escape the transformed capture layout into the top layer.
+   Apply the same virtual viewport and scale there as on the page. */
+html:is(.gt-recording, .site-capture) .solar-circuit dialog:modal {
+  max-height: calc(96vw * var(--gt-capture-height-ratio));
+  transform: scale(var(--gt-capture-scale));
+}
 .solar-circuit dialog::backdrop {
   background: rgb(0 0 0 / 0.45);
 }

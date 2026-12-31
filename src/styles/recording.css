@@ -60,7 +60,7 @@ html:is(.gt-recording, .site-capture) .sidebar {
 /* Full-screen replay layer (Identity portals it to <body>). The box hosts the
    gt-rrweb player, which sizes its own height from the recording's aspect
    ratio; dropping another recording JSON on it swaps the replay (debug mode),
-   any other file refreshes the page, and clicking the backdrop collapses the
+   invalid files keep the current take, and clicking the backdrop collapses the
    overlay. Flex keeps the box centered on both axes at any window size. */
 .replay-overlay {
   width: 100%;
@@ -83,6 +83,20 @@ html:is(.gt-recording, .site-capture) .sidebar {
 
 dialog.replay-overlay:not([open]) {
   display: none;
+}
+
+.replay-error {
+  position: absolute;
+  z-index: 1;
+  top: 10%;
+  background: var(--bg);
+  padding: 1rem;
+  border-radius: 8px;
+}
+.replay-error button {
+  margin-inline-start: 1em;
+  font: inherit;
+  cursor: pointer;
 }
 
 .replay-close {

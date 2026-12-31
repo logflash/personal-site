@@ -48,8 +48,7 @@ function resolveMorphText(
 /**
  * Full-screen replay overlay, opened by dropping a recording on the avatar
  * (Identity). The player runs in gt-rrweb debug mode, so dropping another
- * recording JSON anywhere on the box hot-swaps the replay in place. A file
- * that is not a recording refreshes the page. Clicking the backdrop (outside
+ * recording JSON anywhere on the box hot-swaps the replay in place. Clicking the backdrop (outside
  * the player box) collapses the overlay.
  */
 export function ReplayOverlay({

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright-core'
 import AxeBuilder from '@axe-core/playwright'
+import { localPreview } from './regression/preview.mjs'
 
 const base = process.env.EXPERIMENT_BASE_URL ?? 'http://localhost:5173'
 const engines = { chrome: chromium, msedge: chromium, firefox, webkit }
@@ -54,6 +55,7 @@ for (const name of names) {
         userAgent: scenario.ua,
         hasTouch: false,
       })
+      await localPreview(context, base)
       await context.addInitScript(({ touchPoints, platform }) => {
         Object.defineProperty(navigator, 'maxTouchPoints', { get: () => touchPoints })
         if (platform) {
@@ -100,6 +102,7 @@ for (const name of names) {
         viewport: { width, height: 1000 },
         hasTouch,
       })
+      await localPreview(context, base)
       const page = await context.newPage()
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))

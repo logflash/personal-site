@@ -202,6 +202,7 @@ export const ContributionGraph = memo(function ContributionGraph({
             <div
               className="cg-grid"
               onKeyDown={(event) => {
+                if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
                 const date = contributionDateFor(event.target)
                 const index = data.contributions.findIndex((day) => day.date === date)
                 if (index < 0) return
@@ -225,9 +226,15 @@ export const ContributionGraph = memo(function ContributionGraph({
               }}
               onPointerMove={(event) => {
                 if (event.pointerType !== 'mouse') return
-                cancelDefaultRestore()
-                setShowDefaultSummary(false)
-                setHoveredDate(contributionDateFor(event.target) ?? null)
+                const date = contributionDateFor(event.target) ?? null
+                if (!date) {
+                  if (!showDefaultSummary && !defaultRestoreTimer.current)
+                    restoreDefaultAfterDelay()
+                } else {
+                  cancelDefaultRestore()
+                  setShowDefaultSummary(false)
+                }
+                setHoveredDate(date)
               }}
               onPointerLeave={(event) => {
                 if (event.pointerType !== 'mouse') return

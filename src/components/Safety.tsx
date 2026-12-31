@@ -212,7 +212,7 @@ export function Results() {
 // The two observed states from Fig. 8, cropped to the top of the maze.
 export function Stalemate() {
   const board = useRef<SVGSVGElement>(null)
-  const [frame, setFrame] = useState(false)
+  const [frame, setFrame] = useRememberedState('safety:frame', false)
   const [paused, setPaused] = useRememberedState('safety:paused', false)
   const [reduced, setReduced] = useState(false)
   const [visible, setVisible] = useState(false)

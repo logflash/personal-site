@@ -91,7 +91,24 @@ export function NavmemoDemo() {
   const gt = useTranslate()
   const locale = useLocale()
   const [language, setLanguage] = useState<{ locale: string; translations: PageCatalog }>()
+  const [pinned, setPinned] = useRememberedState('timetable:locale', '')
   const request = useRef(0)
+  useLayoutEffect(() => {
+    const id = ++request.current
+    if (!pinned || !SUPPORTED_LOCALES.includes(pinned)) {
+      setLanguage(undefined)
+      return
+    }
+    if (language?.locale === pinned) return
+    void loadPageTranslations(pinned).then(
+      (translations) => {
+        if (id === request.current) setLanguage({ locale: pinned, translations })
+      },
+      () => {
+        if (id === request.current) setPinned('')
+      },
+    )
+  }, [pinned, language])
   const [reset, setReset] = useState(0)
   const [saved, setSaved] = useRememberedState(key, '')
   const browser = useMemo(() => readBrowser(saved), [saved])
@@ -154,7 +171,18 @@ export function NavmemoDemo() {
     }
     el.dataset.position = ''
     view.current = departureViewport(el)
-    view.current.restore(current.position ?? { section: 'first-departure', y: 0 })
+    const position = current.position
+    if (
+      position?.y === 0 &&
+      position.anchor &&
+      position.anchor !== '5' &&
+      position.offset !== undefined
+    ) {
+      // At the list boundary Navmemo normally preserves the top. Here the
+      // selected departure takes precedence when a new row appears above it.
+      el.scrollTop =
+        view.current.top({ y: 0, section: 'departure-' + position.anchor }) - position.offset
+    } else view.current.restore(position ?? { section: 'first-departure', y: 0 })
     el.dataset.position = JSON.stringify(view.current.capture())
     if (focus) {
       const button = el.querySelector<HTMLButtonElement>(`[data-departure="${focus}"] button`)
@@ -190,10 +218,12 @@ export function NavmemoDemo() {
   }
   async function switchLanguage(next: string) {
     const id = ++request.current
-    const translations = await loadPageTranslations(next)
+    const translations = await loadPageTranslations(next).catch(() => null)
+    if (!translations) return
     if (id !== request.current) return
     const snapshot = latest.current()
     setSaved(JSON.stringify(snapshot))
+    setPinned(next)
     setLanguage({ locale: next, translations })
     if (!snapshot.pages[snapshot.index].train) setNotice('translated')
   }
@@ -222,7 +252,7 @@ export function NavmemoDemo() {
             <div
               key={minute}
               data-departure={minute}
-              id={minute === 5 ? 'first-departure' : undefined}
+              id={minute === 5 ? 'first-departure' : `departure-${minute}`}
             >
               <div className="train-time">
                 <span id={`time-${minute}`}>
@@ -299,6 +329,7 @@ export function NavmemoDemo() {
             onClick={() => {
               request.current++
               setReset((value) => value + 1)
+              setPinned('')
               setLanguage(undefined)
               visit(initial)
             }}

@@ -647,6 +647,8 @@ const messages = {
     replay: 'Recording replay',
     close: 'Close replay',
     loading: 'Loading replay',
+    unavailable: 'Couldn’t load the replay.',
+    retry: 'Try again',
   },
   publication: {
     citation: 'Citation',

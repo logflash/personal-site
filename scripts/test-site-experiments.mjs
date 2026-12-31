@@ -506,10 +506,17 @@ async function checkToolPages(page, locale, width) {
       assert.ok(Math.abs((await position()).top - moved.top) <= 1)
       await arrows.last().click()
       await train.evaluate((el) => (el.scrollTop = 0))
-      await train.locator('[data-departure="40"] button').press('Enter')
+      const lastVisible = train.locator('[data-departure="40"] button')
+      const rowOffset = () =>
+        lastVisible.evaluate(
+          (el) =>
+            el.getBoundingClientRect().top - el.closest('.train-list').getBoundingClientRect().top,
+        )
+      const originalOffset = await rowOffset()
+      await lastVisible.press('Enter')
       await page.keyboard.press('Enter')
-      assert.equal((await position()).y, 0)
-      assert.ok(await page.locator('.train-list:focus').count())
+      assert.ok(Math.abs((await rowOffset()) - originalOffset) <= 1)
+      assert.ok(await lastVisible.evaluate((button) => document.activeElement === button))
       await arrows.last().click()
     } else if (id === 'mojilint') {
       const next = page.locator('.orbit-demo .tool-nav button').last()

@@ -16,7 +16,6 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
   const router = useRouter()
   const locale = useLocale()
   const location = useRouterState({ select: (state) => state.location })
-  const [urlSuffix, setUrlSuffix] = useState(location.searchStr)
   const [open, setOpen] = useState(false)
   const expanded = open && !suppressInteraction
   const rootRef = useRef<HTMLSpanElement>(null)
@@ -27,13 +26,6 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
 
   const focusOption = (index: number) => {
     rootRef.current?.querySelectorAll<HTMLAnchorElement>('[data-locale]')[index]?.focus()
-  }
-
-  const openMenu = () => {
-    // URL fragments aren't available during SSR, and reading-position history
-    // updates can happen outside the router. Capture the live URL when opening.
-    setUrlSuffix(`${window.location.search}${window.location.hash}`)
-    setOpen(true)
   }
 
   useLayoutEffect(() => {
@@ -79,11 +71,12 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
     window.setTimeout(prefetchAlternateLocales, 0)
   }
 
-  const changeLocale = (next: string, href?: string) => {
+  const changeLocale = (next: string) => {
     if (suppressInteraction || next === locale) return
     setOpen(false)
     persistLocaleCookie(next)
-    const target = href ? new URL(href) : new URL(window.location.href)
+    // Back or an automatic fragment update can happen while the menu is open.
+    const target = new URL(window.location.href)
     target.pathname = pathnameForLocale(target.pathname, next)
     // Language is a preference on this visit, not another step in history.
     void router.navigate({
@@ -118,7 +111,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
         if (expanded) focusOption(next)
         else {
           pendingFocus.current = event.key === 'ArrowUp' ? options.length - 1 : 0
-          openMenu()
+          setOpen(true)
         }
       }}
     >
@@ -154,8 +147,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
         onFocus={() => !suppressInteraction && scheduleAlternateLocalePrefetch()}
         onClick={() => {
           if (suppressInteraction) return
-          if (expanded) setOpen(false)
-          else openMenu()
+          setOpen(!expanded)
         }}
       >
         {LOCALE_NATIVE_NAMES[locale]}
@@ -173,7 +165,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
             className="locale-switcher-option"
             data-locale={code}
             lang={code}
-            href={`${pathnameForLocale(location.pathname, code)}${urlSuffix}`}
+            href={`${pathnameForLocale(location.pathname, code)}${location.searchStr}${expanded ? window.location.hash : ''}`}
             aria-current={code === locale ? 'true' : undefined}
             onClick={(event) => {
               if (
@@ -191,7 +183,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
                 triggerRef.current?.focus()
                 return
               }
-              changeLocale(code, event.currentTarget.href)
+              changeLocale(code)
             }}
           >
             {LOCALE_NATIVE_NAMES[code]}

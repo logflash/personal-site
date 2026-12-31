@@ -8,9 +8,12 @@ export function fitPublicationAuthors() {
       if (option.getBoundingClientRect().width <= available) selected = index
     })
     // Body state is included in gt-rrweb's replay document as well.
-    document.body.style.setProperty(
-      `--publication-authors-${row.dataset.authorKey}`,
-      String(selected),
-    )
+    const style = document.body.style
+    const key = `--publication-authors-${row.dataset.authorKey}`
+    const previous = style.getPropertyValue(key)
+    if (previous && previous !== String(selected))
+      style.removeProperty(`--authors-${row.dataset.authorKey}-${previous}`)
+    style.setProperty(`--authors-${row.dataset.authorKey}-${selected}`, 'visible')
+    style.setProperty(key, String(selected))
   })
 }

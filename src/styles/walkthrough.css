@@ -52,6 +52,10 @@
   opacity: 0.55;
   cursor: default;
 }
+.walkthrough-demo [role='alert'] {
+  padding: 0 12px;
+  text-align: center;
+}
 .record-stop {
   background: #c74950;
   width: 9px;

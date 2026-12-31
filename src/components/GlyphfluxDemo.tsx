@@ -11,13 +11,8 @@ export function GlyphfluxDemo() {
   const [progress, setProgress] = useState(0)
   const frame = useRef(0)
   const track = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const dispose = mountSpecimen(track.current!)
-    return () => {
-      cancelAnimationFrame(frame.current)
-      dispose()
-    }
-  }, [word])
+  useEffect(() => mountSpecimen(track.current!), [word])
+  useEffect(() => () => cancelAnimationFrame(frame.current), [])
   function move(target: number) {
     cancelAnimationFrame(frame.current)
     const start = performance.now()
