@@ -590,26 +590,38 @@ const messages = {
     slides: 'Google Slides',
     lottie: 'Lottie',
     replay: 'gt-rrweb',
-    intro: 'Much of my work at General Translation (GT) involved building translation agent workflows and automating visual quality assurance (QA). Three projects illustrate how I approached these challenges.',
+    intro:
+      'Much of my work at General Translation (GT) involved building translation agent workflows and automating visual quality assurance (QA). Three projects illustrate how I approached these challenges.',
     deck: 'I built and deployed a service that translates Google Slides presentations and adjusts the formatting so the translated text fits on each slide. Slidesgo created the original English presentation below. My pipeline translated it into four languages.',
     challenges: 'Challenges',
     solutions: 'How I solved them',
     slideNames: 'Translating slides independently can give repeated content multiple translations.',
-    slideSpace: 'When a translation takes up more space than the original, it can overlap neighboring elements and make parts of the slide difficult or impossible to read.',
-    slideMatch: 'I used GT’s existing infrastructure to translate repeated text consistently across slides.',
-    slideFit: 'I built a visual QA pipeline that detects text overflow and adjusts formatting automatically.',
-    motion: 'I adapted my work on Google Slides to translate Lottie animations. Lottie stores graphics as vector shapes and specifies where and when each label appears. The original English animations come from Ramp, Databricks, and MongoDB. My pipeline generated the translated versions.',
-    labelRepeat: 'Lottie has no layout engine. A speech bubble stays the same size when the text inside it gets longer.',
+    slideSpace:
+      'When a translation takes up more space than the original, it can overlap neighboring elements and make parts of the slide difficult or impossible to read.',
+    slideMatch:
+      'I used GT’s existing infrastructure to translate repeated text consistently across slides.',
+    slideFit:
+      'I built a visual QA pipeline that detects text overflow and adjusts formatting automatically.',
+    motion:
+      'I adapted my work on Google Slides to translate Lottie animations. Lottie stores graphics as vector shapes and specifies where and when each label appears. The original English animations come from Ramp, Databricks, and MongoDB. My pipeline generated the translated versions.',
+    labelRepeat:
+      'Lottie has no layout engine. A speech bubble stays the same size when the text inside it gets longer.',
     labelOverlap: 'Labels appear at different times, so no single frame shows every translation.',
-    labelMatch: 'I built a pipeline that matches labels to their shapes and uses vision-language models and design rules to resize the shapes or shift nearby elements.',
-    labelFix: 'I automated the propagation of formatting fixes across only the keyframes containing the affected text, helping to improve token efficiency of visual QA-heavy steps.',
-    recording: 'I conceived and built gt-rrweb to reuse a website’s existing translations. Developers can record a product demo once and replay it in any language the website supports. I use it on this site, where holding my avatar for one second starts a recording that can be replayed in English, Spanish, or Japanese.',
-    slideHierarchy: 'Shrinking all the text in a slide to fit one long title can make smaller labels hard to read.',
+    labelMatch:
+      'I built a pipeline that matches labels to their shapes and uses vision-language models and design rules to resize the shapes or shift nearby elements.',
+    labelFix:
+      'I automated the propagation of formatting fixes across only the keyframes containing the affected text, helping to improve token efficiency of visual QA-heavy steps.',
+    recording:
+      'I conceived and built gt-rrweb to reuse a website’s existing translations. Developers can record a product demo once and replay it in any language the website supports. I use it on this site, where holding my avatar for one second starts a recording that can be replayed in English, Spanish, or Japanese.',
+    slideHierarchy:
+      'Shrinking all the text in a slide to fit one long title can make smaller labels hard to read.',
     labelTime: 'A wider speech bubble can overlap a nearby icon later in the animation.',
     labelReview: 'It selects a set of frames (which I call ',
     keyframes: 'keyframes',
-    reviewEnd: ') that collectively show every text label at rest. A vision model compares these frames with the pre-translation ones to flag any formatting regressions.',
-    slideSizing: 'My pipeline preserved relative font sizes within each slide, even within a single text box. Equal sizes stayed equal, and larger text stayed larger. On slide 4, translating English to Spanish reduced all four section headings from 18 to 15 pt and their captions from 14 to 11 pt.',
+    reviewEnd:
+      ') that collectively show every text label at rest. A vision model compares these frames with the pre-translation ones to flag any formatting regressions.',
+    slideSizing:
+      'My pipeline preserved relative font sizes within each slide, even within a single text box. Equal sizes stayed equal, and larger text stayed larger. On slide 4, translating English to Spanish reduced all four section headings from 18 to 15 pt and their captions from 14 to 11 pt.',
     example: 'Example language',
     slidesLink: 'Translating Google Slides',
     lottieLink: 'Translating Lottie animations',

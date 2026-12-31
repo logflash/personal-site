@@ -34,7 +34,7 @@ function fixture(t) {
   git('add', 'src')
   git(
     '-c',
-    'user.email=test@example.invalid',
+    'user.email=',
     '-c',
     'user.name=Fixture',
     '-c',
