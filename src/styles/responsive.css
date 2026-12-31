@@ -27,6 +27,7 @@
   }
 
   main {
+    --contact-gap: 28px;
     padding: 40px 22px 32px;
   }
 
@@ -306,7 +307,7 @@
   }
 
   .contact {
-    padding-top: 28px;
+    max-width: none;
   }
 
   .contact-rows {

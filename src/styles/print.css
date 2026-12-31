@@ -45,13 +45,11 @@
 
   .section,
   .quick-links,
-  .resume-copy,
-  .colophon {
+  .resume-copy {
     max-width: none;
   }
 
   .contact,
-  .colophon,
   .copyright-mobile {
     margin-inline: -12mm;
     padding-inline: 12mm;
@@ -63,14 +61,9 @@
     break-inside: avoid;
   }
 
-  .colophon:not([open]) > summary {
-    padding-bottom: 40px;
-  }
-
-  @media (max-width: 880px) {
-    .colophon:not([open]) > summary {
-      padding-bottom: 28px;
-    }
+  .contact {
+    break-inside: avoid;
+    break-after: avoid;
   }
 
   .resume-page {

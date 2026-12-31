@@ -9,11 +9,11 @@ async function assertReducedMotionRecording(browser, { baseUrl, createContext })
   try {
     const page = await context.newPage()
     await page.goto(`${baseUrl}/en`, { waitUntil: 'networkidle' })
-    await page.locator('.colophon > summary').click()
-    await page.locator('.colophon-record').click()
+    await page.locator('.avatar-hold:visible').hover()
+    await page.mouse.down()
+    await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
+    await page.mouse.up()
     const stop = page.getByRole('button', { name: 'Stop recording', exact: true })
-    await stop.waitFor({ timeout: 30_000 })
-    await page.locator('.type-specimen').click()
     await page.locator('.quick-links [data-font-morph="resume-title"]').click()
     await page.waitForURL(`${baseUrl}/en/resume`)
     await page.locator('.resume-skill-card-toggle').first().click()
@@ -127,13 +127,6 @@ export async function assertBrowserPreferences(browser, { baseUrl, createContext
           window.__preferenceMorphEvents = 0
           window.addEventListener('font-morph:record', () => window.__preferenceMorphEvents++)
         })
-        await page.locator('.colophon > summary').click()
-        for (const endpoint of ['.specimen-serif', '.specimen-sans']) {
-          await page.locator('.type-specimen').click()
-          assert.equal(await page.locator(endpoint).count(), 1)
-          assert.equal(await page.locator('html').getAttribute('data-font-morph-active'), null)
-          assert.equal(await page.evaluate(() => window.__preferenceMorphEvents), 0)
-        }
         await page
           .locator(`${mobile ? '.pill-nav' : '.side-nav'} [data-page-link="resume"]`)
           .click()

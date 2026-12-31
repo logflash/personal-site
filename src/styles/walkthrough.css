@@ -43,13 +43,13 @@
   border: 1px solid var(--line);
   overflow: hidden;
 }
-.walkthrough-demo .colophon-record {
+.walkthrough-demo .walkthrough-record {
   border: none;
   border-top: 1px solid var(--line);
   border-radius: 0;
   font-size: 14px;
 }
-.walkthrough-demo .colophon-record:disabled {
+.walkthrough-demo .walkthrough-record:disabled {
   opacity: 0.55;
   cursor: default;
 }

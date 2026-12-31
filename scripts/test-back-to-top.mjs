@@ -114,9 +114,10 @@ for (const name of process.argv.slice(2).length ? process.argv.slice(2) : Object
     }
 
     await page.goto(`${base}/en`, { waitUntil: 'networkidle' })
-    await page.locator('.colophon > summary').click()
-    await page.locator('.colophon-record').click()
+    await page.locator('.avatar-hold:visible').hover()
+    await page.mouse.down()
     await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
+    await page.mouse.up()
     await page.waitForFunction(() => document.documentElement.classList.contains('gt-recording'))
     // Firefox can carry the old document position into the new scroll frame.
     // Establish a sampled top position so the following scroll is an event,

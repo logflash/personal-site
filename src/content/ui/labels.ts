@@ -698,13 +698,6 @@ const messages = {
     hide: 'Hide details',
     typeface: 'Change typeface',
   },
-  about: {
-    title: 'About this site',
-    transitions: 'Smooth view transitions',
-    demo: 'Watch the fonts of headings smoothly morph and glide as you navigate this site.',
-    replay: 'A site you can replay',
-    record: 'Record a short visit, then replay it in English, Spanish, or Japanese with gt-rrweb.',
-  },
   recording: {
     /** @context Start capturing interactions on this page for replay. No audio or video. */
     start: 'Start recording',

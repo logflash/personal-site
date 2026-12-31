@@ -622,8 +622,6 @@ try {
             },
           },
         })
-        window.__morphs = []
-        addEventListener('font-morph:record', (event) => window.__morphs.push(event.detail))
       })
       const page = await context.newPage()
       page.on('pageerror', (error) => errors.push(error.message))
@@ -726,34 +724,14 @@ try {
         await page.screenshot({ path: '.gt-experiment-citation.png', fullPage: true })
 
       await page.goto(`${baseUrl}/${locale}`, { waitUntil: 'networkidle' })
-      await page.locator('.colophon > summary').click()
-      const specimen = page.locator('.type-specimen')
-      await specimen.click()
-      await settled(page)
-      assert.equal(await page.locator('.specimen-serif').count(), 1)
-      await specimen.click()
-      await settled(page)
-      assert.equal(await page.locator('.specimen-sans').count(), 1)
-      if (width === 1440) {
-        const morphs = await page.evaluate(() => window.__morphs)
-        assert.equal(morphs.length, 2, 'the specimen must perform real Glyphflux morphs')
-        assert.ok(
-          morphs.every(
-            (morph) =>
-              morph.key === 'colophon-specimen' &&
-              morph.source.translationHash &&
-              morph.target.translationHash,
-          ),
-        )
-      }
-      await accessible(page, `${locale} ${width} colophon light`)
+      await accessible(page, `${locale} ${width} homepage light`)
       await page.locator('.theme-toggle:visible').click()
       await page.waitForTimeout(300)
-      await accessible(page, `${locale} ${width} colophon dark`)
+      await accessible(page, `${locale} ${width} homepage dark`)
       if (width === 320 && locale === 'ja')
         await page.screenshot({ path: '.gt-experiment-japanese-mobile.png', fullPage: true })
       console.log(
-        `Passed ${locale} at ${width}px: filters, citations, clipboard fallback, deep link, type specimen, accessibility, themes.`,
+        `Passed ${locale} at ${width}px: filters, citations, clipboard fallback, deep link, accessibility, themes.`,
       )
       await context.close()
     }
@@ -762,15 +740,11 @@ try {
   const page = await context.newPage()
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto(`${baseUrl}/en`, { waitUntil: 'networkidle' })
-  await page.locator('.colophon > summary').click()
-  await page.locator('.colophon-record').click()
+  await page.locator('.avatar-hold:visible').hover()
+  await page.mouse.down()
+  await page.getByRole('button', { name: 'Stop recording', exact: true }).waitFor()
+  await page.mouse.up()
   const stop = page.getByRole('button', { name: 'Stop recording', exact: true })
-  await stop.waitFor({ state: 'visible', timeout: 30000 })
-  await page.locator('.type-specimen').click()
-  await settled(page)
-  await page.waitForTimeout(300)
-  await page.locator('.type-specimen').click()
-  await settled(page)
   await page.locator('.quick-links [data-font-morph="projects-title"]').click()
   await page.waitForURL(`${baseUrl}/en/projects`)
   await settled(page)
@@ -788,9 +762,9 @@ try {
       (event) =>
         event.type === 5 &&
         event.data?.tag === 'font-morph' &&
-        event.data.payload?.key === 'colophon-specimen',
+        event.data.payload?.key === 'projects-title',
     ).length,
-    2,
+    1,
   )
   const track = page.locator('#track')
   const scrub = async (fraction) => {
@@ -813,13 +787,16 @@ try {
   }
   const frame = page.frameLocator('#player iframe')
   for (const [locale, title] of [
-    ['en', 'About this site'],
-    ['es', 'Acerca de este sitio'],
-    ['ja', 'このサイトについて'],
+    ['en', 'Projects'],
+    ['es', 'Proyectos'],
+    ['ja', 'プロジェクト'],
   ]) {
     await page.locator(`#flags button[data-loc="${locale}"]`).click()
     await scrub(0)
-    assert.equal(await frame.locator('.colophon > summary').innerText(), title)
+    assert.equal(
+      await frame.locator('.quick-links [data-font-morph="projects-title"]').innerText(),
+      title,
+    )
     await page.locator('#playBtn').click()
     await page.waitForFunction(
       () => {
@@ -840,7 +817,7 @@ try {
       'true',
     )
     console.log(
-      `Passed ${locale} recording: translated colophon, painted Glyphflux replay, project filter state, seeking.`,
+      `Passed ${locale} recording: translated Projects link, painted Glyphflux replay, project filter state, seeking.`,
     )
   }
   await page.locator('.replay-close').focus()
@@ -883,7 +860,7 @@ try {
   await settled(page)
   await page.locator('.project [data-font-morph="gt-rrweb-title"]').click()
   const demo = page.locator('.walkthrough-demo')
-  const record = demo.locator('.colophon-record')
+  const record = demo.locator('.walkthrough-record')
   await record.waitFor()
   await settled(page)
   await record.click()

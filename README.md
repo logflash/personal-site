@@ -80,8 +80,8 @@ The server renders `learning`, `robotics` or `systems` directly. Choosing All pr
 clears the parameter. Changing filters replaces the current history entry.
 
 Publication details include copyable citations,
-BibTeX, and links that reopen the paper; the homepage's “About this site” disclosure
-contains a Glyphflux type specimen and a gt-rrweb recording button. New copy is
+BibTeX, and links that reopen the paper. Hold the avatar to record a visit
+and replay it in another language. New copy is
 hand-translated in all three `src/_gt` catalogs. Citation metadata lives in
 `src/data/publications.ts` and retains the publication's original language.
 

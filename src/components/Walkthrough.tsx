@@ -159,7 +159,7 @@ export function Walkthrough() {
       {failed && <p role="alert">{gt(copy.failed)}</p>}
       <button
         type="button"
-        className="colophon-record"
+        className="walkthrough-record"
         disabled={blocked || session === 'loading' || session === 'preparing'}
         onClick={() => {
           if (session === 'recording' || session === 'retry') {

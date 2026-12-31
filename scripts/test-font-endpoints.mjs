@@ -317,8 +317,6 @@ try {
       const serif = await measure('h1.transition-page-title')
       await page.goto(`${baseUrl}/${locale}`, { waitUntil: 'networkidle' })
       const sans = await measure('.quick-links [data-font-morph="projects-title"]')
-      await page.locator('.colophon > summary').click()
-      await page.locator('.type-specimen').scrollIntoViewIfNeeded()
       await page.evaluate(() => {
         window.__morphs = []
         window.__cloneFlash = false
@@ -341,11 +339,13 @@ try {
           (value) => document.documentElement.dataset.theme === value,
           theme,
         )
-        await page.locator('.type-specimen').click()
+        const homeLink = '.quick-links [data-font-morph="projects-title"]'
+        const endpoint = direction === 'sans' ? homeLink : 'h1.transition-page-title'
+        if (direction === 'serif') await page.locator(homeLink).click()
+        else await page.goBack()
+        await page.locator(endpoint).waitFor()
         await page.waitForFunction(
-          () =>
-            !document.querySelector('.type-specimen').disabled &&
-            !document.documentElement.hasAttribute('data-font-morph-active'),
+          () => !document.documentElement.hasAttribute('data-font-morph-active'),
         )
         const payload = await page.evaluate(() => window.__morphs.at(-1))
         assert.equal(payload.target.style.fontRole, direction)
@@ -356,9 +356,9 @@ try {
           'live endpoint flashes a transformed clone',
         )
         const expected = direction === 'sans' ? sans : serif
-        assert.deepEqual(await measure('.type-specimen-stage > span'), expected)
+        assert.deepEqual(await measure(endpoint), expected)
         assert.ok(Math.abs(payload.target.rect.width * width - expected.width) < 0.1)
-        const box = await page.locator('.type-specimen-stage').boundingBox()
+        const box = await page.locator(endpoint).boundingBox()
         const clip = {
           x: Math.floor(box.x),
           y: Math.floor(box.y) - 4,

@@ -187,8 +187,17 @@
 
 /* ---- Contact ---- */
 
+main {
+  --contact-gap: 40px;
+}
+
+.contact + .copyright-mobile {
+  margin-top: var(--contact-gap);
+  padding-top: var(--contact-gap);
+}
+
 .contact {
-  padding-top: 40px;
+  padding-top: var(--contact-gap);
   border-top: 1px solid var(--line);
 }
 

@@ -19,9 +19,36 @@ try {
     const control = page.locator('.sidebar .identity-tools button').first()
     await control.focus()
     assert.ok(await control.isVisible())
+    const checkFooter = async () => {
+      const gaps = await page.locator('.contact + .copyright-mobile').evaluate((footer) => {
+        const contact = footer.previousElementSibling
+        return [
+          parseFloat(getComputedStyle(contact).paddingTop),
+          footer.getBoundingClientRect().top - contact.getBoundingClientRect().bottom,
+          parseFloat(getComputedStyle(footer).paddingTop),
+        ]
+      })
+      assert.ok(
+        gaps[0] > 0 && gaps.every((gap) => gap === gaps[0]),
+        'even contact and copyright spacing: ' + gaps,
+      )
+    }
+    for (const [width, height] of [
+      [375, 812],
+      [844, 390],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await checkFooter()
+      for (const divider of await page.locator('.contact, .copyright-mobile').all()) {
+        const box = await divider.boundingBox()
+        assert.equal(box.x, 22)
+        assert.equal(box.width, width - 44)
+      }
+    }
     await page.emulateMedia({ media: 'print' })
     for (const width of [1440, 780]) {
       await page.setViewportSize({ width, height: 1000 })
+      await checkFooter()
       const helpers = await page.locator('.skip-link, .identity-tools').evaluateAll((elements) =>
         elements.map((element) => ({
           display: getComputedStyle(element).display,
@@ -61,9 +88,7 @@ try {
         return { left, right, width: innerWidth - left - right }
       })
       assert.ok(edges.left >= 45 && Math.abs(edges.left - edges.right) < 1, 'equal print margins')
-      for (const element of await page
-        .locator('.mobile-top, .contact, .colophon, .copyright-mobile')
-        .all()) {
+      for (const element of await page.locator('.mobile-top, .contact, .copyright-mobile').all()) {
         const rect = await element.boundingBox()
         assert.ok(
           Math.abs(rect.x) < 1 && Math.abs(rect.width - width) < 1,
