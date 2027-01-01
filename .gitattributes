@@ -1,1 +1,2 @@
 glyphflux.outlines/*.br binary -linguist-detectable
+.githooks/* text eol=lf

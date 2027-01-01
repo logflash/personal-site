@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs'
+
+const message = readFileSync(process.argv[2], 'utf8')
+// Git folds the first paragraph into one subject in the short log.
+const subject = message.trimStart().split(/\r?\n[ \t]*\r?\n/)[0].trimEnd().replace(/\r?\n/g, ' ')
+const length = [...subject].length
+const limit = 45
+if (length > limit) {
+  console.error(`Commit subject is ${length} characters. Shorten it to ${limit} or fewer.`)
+  process.exitCode = 1
+}

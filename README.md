@@ -11,11 +11,15 @@ before installing the workspace.
 ```sh
 git submodule update --init --recursive
 corepack pnpm install --frozen-lockfile
+git config --local core.hooksPath .githooks
 pnpm dev        # dev server (SSR)
 pnpm host       # dev server exposed on the local network
 pnpm build      # production build (dist/) + typecheck
 pnpm start      # serve the production build locally
 ```
+
+The commit hook limits subjects to 45 characters. Leave a blank line before
+the optional body, which has no length limit.
 
 `pnpm lint` runs `pnpm lint:design` alongside the source checks. Design lint
 uses headless Chrome, local stylesheets, and local fonts. It needs no server.
