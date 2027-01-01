@@ -63,7 +63,19 @@ test('a missing player can retry the imported file and partial recordings are re
   await page.locator('#downloadJson').click()
   const file = await (await download).path()
   const bundle = JSON.parse(await readFile(file, 'utf8'))
+  const incomplete = structuredClone(bundle)
+  const snapshot = incomplete.events.find((event) => event.type === 2)
+  delete snapshot.data.node.childNodes.find((node) => node.tagName === 'html').childNodes
+  const mutation = (data) => [
+    ...bundle.events,
+    { type: 3, timestamp: bundle.events.at(-1).timestamp + 1, data: { source: 0, ...data } },
+  ]
   for (const invalid of [
+    incomplete,
+    [...bundle.events, snapshot],
+    mutation({ adds: [{ node: null }], texts: [], attributes: [], removes: [] }),
+    mutation({ adds: [], attributes: [], removes: [] }),
+    mutation({ adds: [], texts: [], attributes: [null], removes: [] }),
     { ...bundle, locales: {} },
     bundle.events.map(({ timestamp: _, ...event }) => event),
   ]) {
@@ -121,6 +133,19 @@ test('a missing player can retry the imported file and partial recordings are re
     await label.filter({ hasText: end ? '最初から' : '次へ' }).waitFor()
   }
 })
+test('recorded focus leaves Escape available to the replay dialog', async (t) => {
+  const page = await visit(t, '/en/projects/mojilint')
+  const stop = await start(page)
+  await page.locator('.orbit-demo .tool-switch button').last().click()
+  await page.waitForTimeout(500)
+  await stop.click()
+  await page.waitForFunction(() => document.querySelector('#played')?.style.width === '100%')
+  assert.equal(await page.evaluate(() => document.activeElement.tagName), 'BUTTON')
+  await page.keyboard.press('Escape')
+  await page.locator('.replay-overlay').waitFor({ state: 'hidden' })
+  assert.ok(await page.locator('.identity-tools button').first().isEnabled())
+})
+
 test('a translated A* recording labels the running animation Pause', async (t) => {
   const page = await visit(t, '/en/projects/astar')
   const stop = await start(page)
@@ -301,6 +326,8 @@ test('slow site locale does not override a newer selection', async (t) => {
     release()
   }
   await finished
+  // The router updates the URL before React commits the translated page.
+  await page.locator('html[lang=es]').waitFor({ state: 'attached' })
   await settled(page)
   assert.equal(await page.locator('html').getAttribute('lang'), 'es')
   assert.equal(page.url(), base + '/es/projects')
