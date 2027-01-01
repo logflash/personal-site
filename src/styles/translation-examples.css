@@ -69,6 +69,25 @@
 .gt-chart svg {
   display: block;
 }
+.gt-failure {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.gt-chart + .gt-failure {
+  aspect-ratio: 712/532;
+}
+.gt-failure button {
+  font: inherit;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 44px;
+  padding-inline: 14px;
+  cursor: pointer;
+}
 .gt-transport {
   display: flex;
   align-items: center;

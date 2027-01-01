@@ -387,6 +387,54 @@ test('paused safety demo restores the actual frame', async (t) => {
   assert.equal(await state(), before)
   assert.equal(await demo.locator('button').innerText(), 'Play')
 })
+test('slide navigation retries a failed deck without a reload or automatic loop', async (t) => {
+  const page = await visit(t, '/en/resume/general-translation', 390, 780)
+  const next = page.locator('#slides .gt-transport button').last()
+  await page.locator('.gt-slide img').waitFor()
+  let requests = 0
+  const pdf = '**/slides/en/slidesgo.pdf'
+  await page.route(pdf, (route) => {
+    requests++
+    return route.fulfill({ status: 404 })
+  })
+  await next.tap()
+  const error = page.locator('.gt-slide').getByText(/Couldn.t load/)
+  await error.waitFor()
+  await page.waitForLoadState('networkidle')
+  assert.equal(requests, 1)
+  await page.unroute(pdf)
+  await next.tap()
+  await page.locator('.gt-slide img[src^="data:"]').waitFor()
+  assert.equal(await page.locator('#slides output').innerText(), '5 / 14')
+})
+
+test('a failed Lottie translation cannot keep playing the previous language', async (t) => {
+  const page = await visit(t, '/en/resume/general-translation')
+  const demo = page.locator('#lottie')
+  const svg = demo.locator('.gt-chart svg').first()
+  await svg.waitFor()
+  await demo.locator('.gt-playback').click()
+  const range = demo.locator('input[type=range]')
+  await range.press('Home')
+  await range.press('ArrowRight')
+  const value = await range.inputValue()
+  const asset = '**/ramp/de/*.lottie'
+  let hits = 0
+  await page.route(asset, (route) => {
+    hits++
+    return route.fulfill({ status: 404 })
+  })
+  await demo.locator('button[lang=de]').click()
+  await demo.getByRole('alert').waitFor()
+  assert.equal(hits, 1)
+  assert.equal(await svg.isVisible(), false)
+  await page.unroute(asset)
+  await demo.getByRole('button', { name: 'Try again' }).click()
+  await svg.waitFor()
+  assert.equal(await range.inputValue(), value)
+  assert.equal(await demo.locator('button[aria-pressed=true][lang]').getAttribute('lang'), 'de')
+})
+
 test('Slidev link has a non-color cue', async (t) => {
   const page = await visit(t, '/en/projects/slideshows')
   assert.equal(

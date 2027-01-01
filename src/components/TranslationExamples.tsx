@@ -42,12 +42,19 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
   const showPreview = page === previewPage && missing !== preview
   // Wait for Navmemo's layout effect before committing even the first image.
   const [image, setImage] = useState('')
-  const pdfUrl = !showPreview || pdf?.url === url ? url : undefined
   const [failed, setFailed] = useState(false)
+  // Release a failed load. Only a new selection or an explicit retry reopens it.
+  const pdfUrl = !failed && (!showPreview || pdf?.url === url) ? url : undefined
   const gt = useTranslate()
   useEffect(() => {
-    if (!showPreview) return
     setFailed(false)
+  }, [page, url])
+  function fail() {
+    setImage('')
+    setFailed(true)
+  }
+  useEffect(() => {
+    if (!showPreview) return
     if (image === preview) return
     let active = true
     const next = new Image()
@@ -79,7 +86,7 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
     const cancel = afterMorph(
       () =>
         void open().catch(() => {
-          if (active) setFailed(true)
+          if (active) fail()
         }),
     )
     return () => {
@@ -93,7 +100,6 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
     if (showPreview || pdf?.url !== url) return
     let active = true,
       task: RenderTask | undefined
-    setFailed(false)
     pdf.doc
       .getPage(page)
       .then(async (slide) => {
@@ -112,7 +118,7 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
         if (active) setImage(next.src)
       })
       .catch(() => {
-        if (active) setFailed(true)
+        if (active) fail()
       })
     return () => {
       active = false
@@ -122,10 +128,23 @@ function SlidePreview({ url, page }: { url: string; page: number }) {
   return (
     <div className="gt-slide">
       {failed ? (
-        <Copy text={ui.walkthrough.failed} />
+        <LoadFailure retry={() => setFailed(false)} />
       ) : (
         image && <img src={image} alt={gt(c.slide) + ' ' + page} />
       )}
+    </div>
+  )
+}
+
+function LoadFailure({ retry }: { retry: () => void }) {
+  return (
+    <div className="gt-failure">
+      <span role="alert">
+        <Copy text={ui.walkthrough.failed} />
+      </span>
+      <button type="button" onClick={retry}>
+        <Copy text={ui.recording.retry} />
+      </button>
     </div>
   )
 }
@@ -301,6 +320,7 @@ function Player({ language, clip }: { language: string; clip: Clip }) {
   const [visible, setVisible] = useState(false)
   const [loaded, setLoaded] = useState<AnimationItem>()
   const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const range = useRef<HTMLInputElement>(null)
   const thumb = useRef<HTMLElement>(null)
   useEffect(() => {
@@ -390,7 +410,13 @@ function Player({ language, clip }: { language: string; clip: Clip }) {
     const cancel = afterMorph(
       () =>
         void load().catch(() => {
-          if (!abort.signal.aborted) setError(true)
+          if (abort.signal.aborted) return
+          // Keep the outgoing animation only during a successful handoff.
+          // progress.current survives so retry can resume the same frame.
+          player.current?.destroy()
+          player.current = null
+          setLoaded(undefined)
+          setError(true)
         }),
     )
     return () => {
@@ -398,18 +424,22 @@ function Player({ language, clip }: { language: string; clip: Clip }) {
       abort.abort()
       pending?.destroy()
     }
-  }, [language, clip])
+  }, [language, clip, attempt])
   useEffect(() => {
     if (playing && visible) loaded?.play()
     else loaded?.pause()
   }, [playing, visible, loaded])
   return (
     <>
-      <div className="gt-chart" ref={container} role="img" aria-label={gt(clip.label)} />
+      <div
+        className="gt-chart"
+        hidden={error}
+        ref={container}
+        role="img"
+        aria-label={gt(clip.label)}
+      />
       {error ? (
-        <p role="alert">
-          <Copy text={ui.walkthrough.failed} />
-        </p>
+        <LoadFailure retry={() => setAttempt((n) => n + 1)} />
       ) : (
         <div className="gt-transport">
           <button
