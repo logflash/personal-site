@@ -134,7 +134,7 @@ function Heap({
             key={value}
             data-slot={i}
             data-value={value}
-            data-push={Math.max(previous[i], current[i])}
+            data-push={Math.max(previous[i] ?? value, current[i])}
             style={{ left: x + '%', top: y + '%' }}
             className={previous[i] !== current[i] ? 'active' : undefined}
           >

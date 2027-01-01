@@ -53,7 +53,8 @@
     "test:print": "node scripts/test-print.mjs",
     "translate": "node scripts/sync-mdx-messages.js && gt translate && node scripts/sync-mdx-messages.js && corepack pnpm run sync:glyphflux",
     "typecheck": "tsc --noEmit",
-    "lint": "node scripts/sync-mdx-messages.js --verify-source && tsx repos/mojilint/src/cli.ts check mojilint.config.ts && node scripts/check-email-identities.mjs && node scripts/check-japanese-font-coverage.mjs && oxlint --quiet . && oxfmt --check .",
+    "lint": "node scripts/sync-mdx-messages.js --verify-source && tsx repos/mojilint/src/cli.ts check mojilint.config.ts && node scripts/lint.js",
+    "lint:design": "node scripts/lint-design.js",
     "lint:fix": "oxlint --quiet --fix . && oxfmt ."
   },
   "dependencies": {

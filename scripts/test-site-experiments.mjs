@@ -348,6 +348,11 @@ async function checkToolPages(page, locale, width) {
           const values = await heap()
           assert.equal(values[0], tick === count ? 96 : tick >= 4 ? 87 : 81)
           assert.equal(values.includes(96), tick >= count - 3)
+          if (tick === 1 || tick === count - 3) {
+            const inserted = tick === 1 ? '87' : '96'
+            const node = page.locator(`.heap-demo [data-value="${inserted}"]`)
+            assert.equal(await node.getAttribute('data-push'), inserted)
+          }
           assert.equal(await page.locator('.heap-signal .current').innerText(), String(tick))
           assert.equal(
             await page.locator('.heap-strip .busy[data-current]').count(),

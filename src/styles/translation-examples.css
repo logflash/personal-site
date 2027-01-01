@@ -145,6 +145,8 @@
 }
 .gt-transport output {
   font: 12px var(--font-mono);
+  width: 7ch;
+  text-align: center;
   white-space: nowrap;
 }
 .gt-picker {

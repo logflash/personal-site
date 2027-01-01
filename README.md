@@ -17,6 +17,32 @@ pnpm build      # production build (dist/) + typecheck
 pnpm start      # serve the production build locally
 ```
 
+`pnpm lint` runs `pnpm lint:design` alongside the source checks. Design lint
+uses headless Chrome, local stylesheets, and local fonts. It needs no server.
+Without Chrome, install the Playwright Chromium shell with
+`node node_modules/playwright-core/cli.js install chromium --only-shell`
+and set `TEST_BROWSER=chromium`.
+
+`scripts/regression/design-fixture.jsx` renders site components with local
+catalogs, fixed data, and an in-memory router. Vite transforms the components
+without opening a port. For page-local wrappers, keep the fixture and the
+tag checks in `scripts/regression/design-sources.mjs` in sync.
+The checks cover spacing, typography, theme colors and layout stability,
+solid-background text contrast, focus, reduced motion, print visibility and
+clipping, and simulated text scaling. At mobile and desktop widths, the browser
+checks that representative controls receive pointer hits at their centers.
+Screen widths include both sides of the shared layout
+breakpoints. Source checks cover English MDX prose, explicit line breaks,
+Glyphflux selectors, translated titles, font files, and standalone SVG dimensions.
+Standalone SVGs and inline fixture artwork are checked for duplicate IDs and
+unresolved local references.
+Compact numeric ranges and structured metadata retain their own punctuation.
+New site artwork should be vector.
+The headshot, avatar, favicon, and GT examples are exceptions. Review actual
+line wrapping with the showcase skill's page checker. It flags short last lines
+as suggestions. Use `pnpm test:print` against a running site to
+check real page content, PDF pagination, and print scaling.
+
 ## Heading transitions
 
 Edit titles and translations in the usual source files. After adding, renaming,
