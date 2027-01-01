@@ -154,6 +154,7 @@
   max-width: 88px;
 }
 
+.locale-switcher-error,
 .locale-switcher-options {
   position: absolute;
   z-index: 30;
@@ -168,6 +169,15 @@
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
 }
 
+.locale-switcher-error {
+  width: min(200px, 60vw);
+  padding: 8px;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+.mobile-header .locale-switcher-error,
 .mobile-header .locale-switcher-options {
   top: calc(100% + 4px);
   bottom: auto;

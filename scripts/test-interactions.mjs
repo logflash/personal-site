@@ -235,6 +235,77 @@ for (const width of [390, 1440])
     await switchLocaleInPlace(page, 'es')
     await row.locator('textarea').waitFor({ state: 'detached' })
   })
+for (const width of [390, 1440]) {
+  test('failed site locale preserves the current visit and can retry at ' + width, async (t) => {
+    const page = await visit(t, '/en/projects?topic=tooling', width)
+    const picker = page.locator('.locale-switcher:visible')
+    const visitState = () =>
+      page.evaluate(() => ({
+        url: location.href,
+        key: history.state.__TSR_key,
+        length: history.length,
+        locale: document.cookie
+          .split('; ')
+          .find((item) => item.startsWith('generaltranslation.locale=')),
+      }))
+    const before = await visitState()
+    const restore = await blockAsset(page, 'ja')
+    async function select() {
+      if (width === 390) await picker.locator('select').selectOption('ja')
+      else {
+        await picker.locator('button').press('ArrowUp')
+        await page.keyboard.press('Enter')
+      }
+    }
+    await select()
+    const alert = picker.getByRole('alert')
+    await alert.waitFor()
+    if (width === 1440) {
+      await page.keyboard.press('Escape')
+      await alert.waitFor({ state: 'hidden' })
+      await select()
+      await alert.waitFor()
+    }
+    assert.deepEqual(await visitState(), before)
+    assert.equal(await picker.locator('select').inputValue(), 'en')
+    assert.equal(
+      await page.locator('button[data-project-topic=tooling]').getAttribute('aria-pressed'),
+      'true',
+    )
+    await restore()
+    await select()
+    await page.waitForURL('**/ja/projects?topic=tooling')
+    await page.waitForFunction(() => document.documentElement.lang === 'ja')
+    await alert.waitFor({ state: 'hidden' })
+    assert.equal(await page.evaluate(() => history.length), before.length)
+  })
+}
+test('slow site locale does not override a newer selection', async (t) => {
+  const page = await visit(t, '/en/projects', 390)
+  let release
+  const gate = new Promise((resolve) => (release = resolve))
+  const asset = '**/assets/ja-*.js'
+  await page.route(asset, async (route) => {
+    await gate
+    await route.continue()
+  })
+  const picker = page.locator('.locale-switcher-native:visible')
+  const requested = page.waitForRequest(asset)
+  await picker.selectOption('ja')
+  await requested
+  const finished = page.waitForResponse(asset)
+  try {
+    await picker.selectOption('es')
+    await page.waitForURL('**/es/projects')
+  } finally {
+    release()
+  }
+  await finished
+  await settled(page)
+  assert.equal(await page.locator('html').getAttribute('lang'), 'es')
+  assert.equal(page.url(), base + '/es/projects')
+})
+
 test('open language picker follows the current filter on Back', async (t) => {
   const page = await visit(t, '/en/projects?topic=systems')
   await page.locator('button[data-project-topic=tooling]').click()

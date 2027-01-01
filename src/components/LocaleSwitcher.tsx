@@ -1,6 +1,6 @@
 import ui from '../content/ui/labels'
 import { useRouter, useRouterState } from '@tanstack/react-router'
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import loadTranslations from '../loadTranslations'
 import { useLocale, useTranslate } from '../lib/i18n'
 import {
@@ -11,12 +11,16 @@ import {
   persistLocaleCookie,
 } from '../lib/localePath'
 
+// The sidebar and compact header can trade places while a catalog downloads.
+let selection = 0
+
 export function LocaleSwitcher({ suppressInteraction = false }: { suppressInteraction?: boolean }) {
   const gt = useTranslate()
   const router = useRouter()
   const locale = useLocale()
   const location = useRouterState({ select: (state) => state.location })
   const [open, setOpen] = useState(false)
+  const [failed, setFailed] = useState(false)
   const expanded = open && !suppressInteraction
   const rootRef = useRef<HTMLSpanElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -33,10 +37,14 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
     pendingFocus.current = null
   }, [expanded])
 
-  useEffect(() => {
-    if (!expanded) return
+  // Escape must work as soon as the menu or failure message is visible.
+  useLayoutEffect(() => {
+    if (!expanded && !failed) return
     const dismiss = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false)
+        setFailed(false)
+      }
     }
     const escape = (event: KeyboardEvent) => {
       // Safari need not focus a button on pointer activation, so Escape must
@@ -44,6 +52,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
       if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
       setOpen(false)
+      setFailed(false)
       triggerRef.current?.focus({ preventScroll: true })
     }
     document.addEventListener('pointerdown', dismiss)
@@ -52,7 +61,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
       document.removeEventListener('pointerdown', dismiss)
       document.removeEventListener('keydown', escape)
     }
-  }, [expanded])
+  }, [expanded, failed])
 
   const prefetchAlternateLocales = () => {
     for (const alternate of SUPPORTED_LOCALES) {
@@ -71,9 +80,29 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
     window.setTimeout(prefetchAlternateLocales, 0)
   }
 
-  const changeLocale = (next: string) => {
-    if (suppressInteraction || next === locale) return
+  const changeLocale = async (next: string) => {
+    if (suppressInteraction) return
+    const request = ++selection
     setOpen(false)
+    setFailed(false)
+    if (next === locale) return
+    // Keep a failed catalog import out of the root loader. A successful
+    // import is reused from the browser's module map during navigation.
+    const entry = history.state?.__TSR_key
+    const current = () =>
+      request === selection &&
+      entry === history.state?.__TSR_key &&
+      rootRef.current?.isConnected &&
+      !rootRef.current.inert
+    if (next !== DEFAULT_LOCALE) {
+      try {
+        await loadTranslations(next)
+      } catch {
+        if (current()) setFailed(true)
+        return
+      }
+    }
+    if (!current()) return
     persistLocaleCookie(next)
     // Back or an automatic fragment update can happen while the menu is open.
     const target = new URL(window.location.href)
@@ -108,6 +137,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
         else if (expanded && event.key === 'End') next = options.length - 1
         else return
         event.preventDefault()
+        setFailed(false)
         if (expanded) focusOption(next)
         else {
           pendingFocus.current = event.key === 'ArrowUp' ? options.length - 1 : 0
@@ -126,7 +156,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
           setOpen(false)
           if (!suppressInteraction) scheduleAlternateLocalePrefetch()
         }}
-        onChange={(event) => changeLocale(event.target.value)}
+        onChange={(event) => void changeLocale(event.target.value)}
       >
         {SUPPORTED_LOCALES.map((code) => (
           <option key={code} value={code}>
@@ -147,6 +177,7 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
         onFocus={() => !suppressInteraction && scheduleAlternateLocalePrefetch()}
         onClick={() => {
           if (suppressInteraction) return
+          setFailed(false)
           setOpen(!expanded)
         }}
       >
@@ -178,18 +209,19 @@ export function LocaleSwitcher({ suppressInteraction = false }: { suppressIntera
                 return
               event.preventDefault()
               if (suppressInteraction) return
-              if (code === locale) {
-                setOpen(false)
-                triggerRef.current?.focus()
-                return
-              }
-              changeLocale(code)
+              triggerRef.current?.focus({ preventScroll: true })
+              void changeLocale(code)
             }}
           >
             {LOCALE_NATIVE_NAMES[code]}
           </a>
         ))}
       </span>
+      {failed && !suppressInteraction && (
+        <span className="locale-switcher-error" role="alert">
+          {gt(ui.navmemo.unavailable)}
+        </span>
+      )}
     </span>
   )
 }
