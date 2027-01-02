@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
@@ -8,19 +9,19 @@ import Heading from '../content/mdx/Safety.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { useTranslate } from '../lib/i18n'
 import '../styles/safety.css'
 
-export const Route = createFileRoute('/$locale_/projects/safety')({ component: SafetyPage })
+export const Route = createFileRoute('/$locale_/projects/safety')({
+  head: pageHead('projects/safety'),
+  component: SafetyPage,
+})
 const c = ui.pacman
 
 function SafetyPage() {
-  const gt = useTranslate()
   useClearHashAtTop()
   useDeepLinkScroll()
   return (
     <SiteShell page="safety" mainClassName="resume-page">
-      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough safety-page" data-project-topic="ml-robotics">
         <p>
@@ -107,7 +108,7 @@ function SafetyPage() {
           <ResourceLink
             translatedName={ui.solar.report}
             description={c.report}
-            url="/SafePacMan.pdf"
+            url="/safe_pacman.pdf"
           />
         </Section>
       </div>

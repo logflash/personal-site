@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { pageMdxComponents } from '../components/MdxContent'
 import { NavmemoDemo } from '../components/NavmemoDemo'
@@ -6,7 +7,10 @@ import Heading from '../content/mdx/Navmemo.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 
-export const Route = createFileRoute('/$locale_/projects/navmemo')({ component: NavmemoPage })
+export const Route = createFileRoute('/$locale_/projects/navmemo')({
+  head: pageHead('projects/navmemo'),
+  component: NavmemoPage,
+})
 const copy = ui.navmemo
 
 function NavmemoPage() {

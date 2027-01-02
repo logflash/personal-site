@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
@@ -8,10 +9,12 @@ import Heading from '../content/mdx/Pacbot.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { useTranslate } from '../lib/i18n'
 import '../styles/pacbot.css'
 
-export const Route = createFileRoute('/$locale_/projects/pacbot')({ component: PacbotPage })
+export const Route = createFileRoute('/$locale_/projects/pacbot')({
+  head: pageHead('projects/pacbot'),
+  component: PacbotPage,
+})
 const copy = ui.pacbot
 const repo = `https://github.com/${invariant.pacbotRepo}`
 
@@ -39,12 +42,10 @@ function ComponentCard({ id }: { id: keyof typeof components }) {
 }
 
 function PacbotPage() {
-  const gt = useTranslate()
   useClearHashAtTop()
   useDeepLinkScroll()
   return (
     <SiteShell page="pacbot" mainClassName="resume-page">
-      <title>{`${gt(copy.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough">
         <p>

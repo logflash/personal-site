@@ -1,3 +1,6 @@
+import type { InvariantText } from '../lib/displayText'
+import { invariant } from '../content/ui/invariants'
+
 // Keep citations in the publication's language, independent of site locale.
 // Authors are supplied by Publications.mdx in given-name / family-name order.
 function citationAuthors(authors: readonly string[]): string {
@@ -9,36 +12,47 @@ function citationAuthors(authors: readonly string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')}, & ${names.at(-1)}` : (names[0] ?? '')
 }
 
-const cgmUrl = 'https://arxiv.org/abs/2612.43702v1'
+function preprint(
+  key: string,
+  year: number,
+  eprint: string,
+  primaryClass: string,
+  title: InvariantText,
+  citeDoi = false,
+) {
+  const bibTitle = title.replace(/\b(SweetDeep|AI)\b/g, '{$1}')
+  const url = `https://arxiv.org/abs/${eprint}`
+  const doi = `10.48550/arXiv.${eprint.replace(/v\d+$/, '')}`
+  const reference = citeDoi ? 'https://doi.org/' + doi : url
+  return {
+    title,
+    year,
+    eprint,
+    url,
+    doi,
+    citation: (authors: readonly string[]) =>
+      `${citationAuthors(authors)} (${year}). ${title}. arXiv. ${reference}`,
+    bibtex: (authors: readonly string[]) => `@misc{${key},
+  title = {${bibTitle}},
+  author = {${authors.join(' and ')}},
+  year = {${year}},
+  eprint = {${eprint}},
+  archivePrefix = {arXiv},
+  primaryClass = {${primaryClass}},
+  doi = {${doi}},
+  url = {${url}}
+}`,
+  }
+}
 
 export const publications = {
-  cgm: {
-    citation: (authors: readonly string[]) =>
-      `${citationAuthors(authors)} (2026). Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring. arXiv. ${cgmUrl}`,
-    bibtex: (authors: readonly string[]) => `@misc{henriques2026cgm,
-  title = {Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring},
-  author = {${authors.join(' and ')}},
-  year = {2026},
-  eprint = {2612.43702v1},
-  archivePrefix = {arXiv},
-  primaryClass = {q-bio.QM},
-  doi = {10.48550/arXiv.2612.43702},
-  url = {${cgmUrl}}
-}`,
-  },
-  // Bibliographic metadata verified against https://arxiv.org/abs/2512.03471.
-  sweetdeep: {
-    citation: (authors: readonly string[]) =>
-      `${citationAuthors(authors)} (2025). SweetDeep: A Wearable AI Solution for Real-Time Non-Invasive Diabetes Screening. arXiv. https://doi.org/10.48550/arXiv.2512.03471`,
-    bibtex: (authors: readonly string[]) => `@misc{henriques2025sweetdeep,
-  title = {{SweetDeep}: A Wearable {AI} Solution for Real-Time Non-Invasive Diabetes Screening},
-  author = {${authors.join(' and ')}},
-  year = {2025},
-  eprint = {2512.03471},
-  archivePrefix = {arXiv},
-  primaryClass = {cs.LG},
-  doi = {10.48550/arXiv.2512.03471},
-  url = {https://arxiv.org/abs/2512.03471}
-}`,
-  },
+  cgm: preprint('henriques2026cgm', 2026, '2612.43702v1', 'q-bio.QM', invariant.cgmPaper),
+  sweetdeep: preprint(
+    'henriques2025sweetdeep',
+    2025,
+    '2512.03471',
+    'cs.LG',
+    invariant.sweetdeepPaper,
+    true,
+  ),
 } as const

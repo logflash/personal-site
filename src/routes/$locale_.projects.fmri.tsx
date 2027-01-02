@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
@@ -8,19 +9,19 @@ import Heading from '../content/mdx/Fmri.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { useTranslate } from '../lib/i18n'
 import '../styles/fmri.css'
 
-export const Route = createFileRoute('/$locale_/projects/fmri')({ component: FmriPage })
+export const Route = createFileRoute('/$locale_/projects/fmri')({
+  head: pageHead('projects/fmri'),
+  component: FmriPage,
+})
 const c = ui.fmri
 
 function FmriPage() {
-  const gt = useTranslate()
   useClearHashAtTop()
   useDeepLinkScroll()
   return (
     <SiteShell page="fmri" mainClassName="resume-page">
-      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough fmri-page" data-project-topic="ml-robotics">
         <p>

@@ -1,4 +1,11 @@
-import { HeadContent, Scripts, createRootRoute, redirect, useRouter } from '@tanstack/react-router'
+import {
+  HeadContent,
+  Scripts,
+  createRootRoute,
+  redirect,
+  useLocation,
+  useRouter,
+} from '@tanstack/react-router'
 import { createIsomorphicFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { Analytics } from '@vercel/analytics/react'
@@ -31,7 +38,7 @@ import {
 import sizeContributionCellsSource from '../lib/sizeContributionCells.ts?raw'
 import { requestBypassesCache } from '../lib/contributionSession'
 import { CSP_NONCE_META_SELECTOR, TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
-import { personStructuredData } from '../lib/seo'
+import { pageStructuredData } from '../lib/seo'
 import { TranslationProvider } from '../lib/i18n'
 import loadTranslations, { loadPageTranslations } from '../loadTranslations'
 import '../styles/global.css'
@@ -262,6 +269,7 @@ function RootDocument({ children }: { children: ReactNode }) {
   // nonce attribute as an empty string before React hydrates the markup.
   const router = useRouter()
   const nonce = import.meta.env.SSR ? router.options.ssr?.nonce : ''
+  const pathname = useLocation({ select: (location) => location.pathname })
   const { locale, translations, resetContributionCue } = Route.useLoaderData()
   const [replay, setReplay] = useState<GTReplayerBundle | null>(null)
   const replayOpener = useRef<HTMLElement | null>(null)
@@ -369,7 +377,10 @@ function RootDocument({ children }: { children: ReactNode }) {
             READING_RESTORE_BOOT_SCRIPT}
         </script>
         <script nonce={nonce} type="application/ld+json">
-          {JSON.stringify(personStructuredData(locale, translations))}
+          {JSON.stringify(pageStructuredData(locale, translations, pathname))?.replaceAll(
+            '<',
+            '\\u003c',
+          )}
         </script>
         <HeadContent />
         {/* Start puts the nonce in meta.content. Vite reads meta.nonce for CSS hot updates. */}

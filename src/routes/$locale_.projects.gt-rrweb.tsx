@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
 import { ToolPage } from '../components/ToolPage'
@@ -6,7 +7,10 @@ import Heading from '../content/mdx/Walkthrough.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 
-export const Route = createFileRoute('/$locale_/projects/gt-rrweb')({ component: WalkthroughPage })
+export const Route = createFileRoute('/$locale_/projects/gt-rrweb')({
+  head: pageHead('projects/gt-rrweb'),
+  component: WalkthroughPage,
+})
 const copy = ui.walkthrough
 function WalkthroughPage() {
   return (

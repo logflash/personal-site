@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { Generation, Replay, Pruning, Timings, Guidance } from '../components/Hart'
@@ -8,18 +9,18 @@ import Heading from '../content/mdx/Hart.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { useTranslate } from '../lib/i18n'
 import '../styles/hart.css'
 
-export const Route = createFileRoute('/$locale_/projects/hart-mac')({ component: HartPage })
+export const Route = createFileRoute('/$locale_/projects/hart-mac')({
+  head: pageHead('projects/hart-mac'),
+  component: HartPage,
+})
 const c = ui.hart
 function HartPage() {
-  const gt = useTranslate()
   useClearHashAtTop()
   useDeepLinkScroll()
   return (
     <SiteShell page="hart-mac" mainClassName="resume-page">
-      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough hart-page" data-project-topic="ml-robotics">
         <p>

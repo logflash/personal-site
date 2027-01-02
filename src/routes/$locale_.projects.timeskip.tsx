@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
@@ -8,19 +9,19 @@ import Heading from '../content/mdx/Timeskip.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { useTranslate } from '../lib/i18n'
 import '../styles/timeskip.css'
 
-export const Route = createFileRoute('/$locale_/projects/timeskip')({ component: TimeskipPage })
+export const Route = createFileRoute('/$locale_/projects/timeskip')({
+  head: pageHead('projects/timeskip'),
+  component: TimeskipPage,
+})
 const c = ui.timeskip
 
 function TimeskipPage() {
-  const gt = useTranslate()
   useClearHashAtTop()
   useDeepLinkScroll()
   return (
     <SiteShell page="timeskip" mainClassName="resume-page">
-      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough timeskip-page" data-project-topic="ml-robotics">
         <p>

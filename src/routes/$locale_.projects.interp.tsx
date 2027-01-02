@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { ProbeChain, RobotSteering } from '../components/Interp'
@@ -9,20 +10,20 @@ import Heading from '../content/mdx/Interp.mdx'
 import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
-import { useTranslate } from '../lib/i18n'
 import '../styles/interp.css'
 
-export const Route = createFileRoute('/$locale_/projects/interp')({ component: InterpPage })
+export const Route = createFileRoute('/$locale_/projects/interp')({
+  head: pageHead('projects/interp'),
+  component: InterpPage,
+})
 const c = ui.interp
 const datasets = 'https://huggingface.co/datasets?search=TagAggDann%2Flekiwi'
 
 function InterpPage() {
-  const gt = useTranslate()
   useClearHashAtTop()
   useDeepLinkScroll()
   return (
     <SiteShell page="interp" mainClassName="resume-page">
-      <title>{`${gt(c.title)} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough interp-page" data-project-topic="ml-robotics">
         <p>

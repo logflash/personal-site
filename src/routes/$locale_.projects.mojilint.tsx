@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { pageMdxComponents } from '../components/MdxContent'
 import { ToolPage, PackageLinks } from '../components/ToolPage'
@@ -7,7 +8,10 @@ import { invariant } from '../content/ui/invariants'
 import { orbit } from '../content/ui/orbit'
 import ui from '../content/ui/labels'
 
-export const Route = createFileRoute('/$locale_/projects/mojilint')({ component: MojilintPage })
+export const Route = createFileRoute('/$locale_/projects/mojilint')({
+  head: pageHead('projects/mojilint'),
+  component: MojilintPage,
+})
 const copy = ui.tools
 function MojilintPage() {
   return (

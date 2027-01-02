@@ -1,24 +1,49 @@
 # Ian Henriques
 
-> Personal site of Ian Henriques (@logflash) — Ph.D. student in EECS at MIT
-> working on signal-based foundation models for medical applications; formerly
-> ECE at Princeton (B.S.E., M.Eng.) and a founding engineer at General
-> Translation. The site is a single page with sections for About, Research,
-> Projects, and Contact, available in English, Spanish, and Japanese.
+> I'm Ian Henriques (@logflash), a Ph.D. student in EECS at MIT (advised by Dina Katabi), working on building foundation models that combine physiological signals and electronic medical records to enable non-invasive reasoning about patient health.
 
-## Pages
+## Profile and experience
 
-- [Home (English)](https://ianhenriques.com/en): bio, research, projects, and contact details
-- [Inicio (Español)](https://ianhenriques.com/es): the same content in Spanish
-- [ホーム（日本語）](https://ianhenriques.com/ja): the same content in Japanese
-- [Resume (PDF)](https://ianhenriques.com/IanResume_14.3.pdf): full curriculum vitae
+- [English](https://ianhenriques.com/en), [Español](https://ianhenriques.com/es), [日本語](https://ianhenriques.com/ja) – Biography and contact information.
+- [Résumé](https://ianhenriques.com/en/resume) – Explore Ian Henriques’s education at MIT and Princeton, research, and engineering work at General Translation and NVIDIA. Download a PDF résumé.
+- [General Translation](https://ianhenriques.com/en/resume/general-translation) – How I automated visual checks for Google Slides and Lottie translations and built multilingual session replay at General Translation.
 
 ## Research
 
-- [SweetDeep: Predicting Type 2 Diabetes with Smartwatches (arXiv)](https://arxiv.org/pdf/2512.03471): compact neural network detecting type 2 diabetes from smartwatch data
+- [Publications](https://ianhenriques.com/en/publications) – Research by Ian Henriques and collaborators on detecting type 2 diabetes from smartwatch data and continuous glucose monitoring in everyday life.
+- [Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring](https://arxiv.org/abs/2612.43702v1) (2026) – Using a dataset of 750+ patients, we train and compare a convolutional neural network against symbolic baselines for classifying type 2 diabetes with free-living glucose recordings.
+- [SweetDeep: A Wearable AI Solution for Real-Time Non-Invasive Diabetes Screening](https://arxiv.org/abs/2512.03471) (2025) – A compact neural network (under 3,000 parameters) that detects type 2 diabetes from free-living smartwatch sensor recordings and demographic data, reaching ~80% patient-level accuracy.
 
-## Elsewhere
+## Projects
 
-- [GitHub](https://github.com/logflash): open-source projects and contributions
-- [Google Scholar](https://scholar.google.com/citations?user=PfM704AAAAAJ): publications
-- [LinkedIn](https://www.linkedin.com/in/ian-henriques/): professional profile
+- [All projects](https://ianhenriques.com/en/projects) – Explore Ian Henriques’s engineering projects through interactive demos, source code and reports on web development, machine learning, robotics and hardware.
+
+### Software and interactive demos
+
+- [Navmemo](https://ianhenriques.com/en/projects/navmemo) – Try Navmemo on this page and see how it restores reading position and expanded sections after navigation or a language change. [Source](https://github.com/logflash/navmemo).
+- [Mojilint](https://ianhenriques.com/en/projects/mojilint) – How Mojilint traces strings through TypeScript and JSX to catch untranslated text before it reaches the screen. Step through a linting example in your browser. [Source](https://github.com/logflash/mojilint).
+- [Slideshows](https://ianhenriques.com/en/projects/slideshows) – Explore my Slidev presentations and the Vue components I built for reusable diagrams and animations that run forward and backward. [Source](https://github.com/logflash/slideshows).
+- [Glyphflux](https://ianhenriques.com/en/projects/glyphflux) – Try an interactive font morphing demo and see how I designed Glyphflux to animate the shapes of letters as text changes fonts. [Source](https://github.com/logflash/glyphflux).
+- [gt-rrweb](https://ianhenriques.com/en/projects/gt-rrweb) – Record a demo and replay it in another language. See how my fork of gt-rrweb keeps clicks aligned when translation changes the layout. [Source](https://github.com/logflash/gt-rrweb).
+
+### Machine learning and robotics
+
+- [Image Generation on Mac](https://ianhenriques.com/en/projects/hart-mac) – How we ported HART from CUDA to an M4 Mac mini and used memory optimizations and token pruning to generate an image in under ten seconds. [Source](https://github.com/logflash/hart-mac). [Report](https://ianhenriques.com/hart_mac.pdf). [Poster](https://ianhenriques.com/hart_poster.pdf).
+- [Behavior Cloning Interpretability](https://ianhenriques.com/en/projects/interp) – Which transformer blocks influence a robot’s next action? We trained navigation policies by behavior cloning and probed how they make decisions. [Source](https://github.com/logflash/behavior-cloning-mechinterp). [Report](https://ianhenriques.com/behavior_cloning.pdf).
+- [fMRI Scene Decoding](https://ianhenriques.com/en/projects/fmri) – How I used fMRI recordings of people listening to stories to identify brain regions that respond selectively to descriptions of different scenes. [Source](https://github.com/logflash/neu-scene-decoding). [Report](https://ianhenriques.com/fmri_scene_decoding.pdf).
+- [Timeskip Diffusion Planning](https://ianhenriques.com/en/projects/timeskip) – How we added time skips to a diffusion planner so that rewards could guide how much time an agent spends on different parts of a maze route. [Source](https://github.com/logflash/timeskip-diffuser). [Report](https://ianhenriques.com/timeskip_diffuser.pdf).
+- [Safety Value Iteration for Pac-Man](https://ianhenriques.com/en/projects/safety) – How we used value iteration to study when Pac-Man can escape, when the ghosts can force a capture and which strategies guarantee safety. [Source](https://github.com/logflash/pacman-optimal-dev). [Report](https://ianhenriques.com/safe_pacman.pdf).
+- [Rapid A-Star for Simulated Swarms](https://ianhenriques.com/en/projects/astar) – How I modeled quadcopter energy consumption to test whether an A* variant could reduce power use and avoid collisions in simulated swarms. [Source](https://github.com/logflash/UAV-Swarm-A-Star).
+
+### Systems and hardware
+
+- [Priority Queue Accelerator](https://ianhenriques.com/en/projects/pqueue) – How we pipelined a hardware priority queue for a RISC-V processor to accept consecutive pushes or consecutive pops every two clock cycles. [Source](https://github.com/logflash/Priority-Queue-Accel).
+- [Pacbot Infrastructure](https://ianhenriques.com/en/projects/pacbot) – How the Pacbot game server, computer vision tracker, web console and robot clients work together during a robotics competition. [Source](https://github.com/Pacbot-Competition/Pacbot-2).
+- [Solar Charging Controller](https://ianhenriques.com/en/projects/solar) – How I combined a power sensor, a buck converter and feedback control to test algorithms for extracting more power from a solar panel. [Source](https://github.com/logflash/Embedded-Solar-MPPT).
+
+## Optional
+
+- Résumé PDFs – [English](https://ianhenriques.com/IanResume.pdf), [Español](https://ianhenriques.com/IanResume_es.pdf), [日本語](https://ianhenriques.com/IanResume_ja.pdf).
+- [GitHub](https://github.com/logflash) – Open-source repositories.
+- [Google Scholar](https://scholar.google.com/citations?user=PfM704AAAAAJ) – Publications and citations.
+- [LinkedIn](https://www.linkedin.com/in/ian-henriques/) – Professional profile.

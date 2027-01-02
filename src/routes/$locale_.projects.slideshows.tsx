@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { pageMdxComponents, ResourceLink } from '../components/MdxContent'
 import Heading from '../content/mdx/Slideshows.mdx'
@@ -12,6 +13,7 @@ import { translationHash } from '../lib/translationHash'
 import '../styles/slides.css'
 
 export const Route = createFileRoute('/$locale_/projects/slideshows')({
+  head: pageHead('projects/slideshows'),
   loader: ({ preload }) => {
     if (!preload || typeof window === 'undefined') return
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
@@ -99,8 +101,6 @@ function SlideshowsPage() {
   const gt = useTranslate()
   return (
     <SiteShell page="slideshows" mainClassName="resume-page">
-      <title>{`${gt(ui.navigation.slideshows)} – ${invariant.name}`}</title>
-      <meta name="robots" content="noindex,nofollow" />
       <Heading components={pageMdxComponents} />
       <div className="resume-copy slide-gallery">
         <p className="slide-credit">

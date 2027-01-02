@@ -80,6 +80,10 @@
       ]
     },
     {
+      "source": "/gt-contributions/slides/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
       "source": "/slides/:path*",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" },

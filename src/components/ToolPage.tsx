@@ -3,7 +3,6 @@ import { Copy } from './Copy'
 import { ResourceLink } from './MdxContent'
 import { SectionHeading } from './SectionHeading'
 import { SiteShell } from './SiteShell'
-import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import type { InvariantText, SourceText } from '../lib/displayText'
@@ -59,7 +58,6 @@ export function ToolPage({
   useDeepLinkScroll()
   return (
     <SiteShell page={page} mainClassName="resume-page">
-      <title>{`${name} – ${invariant.name}`}</title>
       {heading}
       <div className="resume-copy walkthrough">
         <p>

@@ -55,5 +55,7 @@ repos/glyphflux/demo/public/generated/
 !scripts/test-locale-switcher.mjs
 !scripts/test-locale-redirects.mjs
 !scripts/test-print.mjs
+!scripts/sitemap.mjs
+!scripts/test-seo.mjs
 gt-recording-*.json
 gt-replay-*.json

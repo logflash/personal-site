@@ -92,6 +92,9 @@ export default defineConfig({
           if (pathname.endsWith('.worker.ts')) {
             res.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
           }
+          if (pathname.startsWith('/gt-contributions/slides/')) {
+            res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+          }
           if (pathname === '/headshot.png') {
             res.setHeader('X-Robots-Tag', 'noindex, nofollow')
             res.setHeader('Content-Disposition', 'inline; filename="headshot.png"')

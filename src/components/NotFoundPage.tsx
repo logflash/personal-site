@@ -25,7 +25,7 @@ export function NotFoundPage() {
   return (
     <SiteShell page="not-found" mainClassName="not-found-page">
       <title>{`${gt(ui.metadata.missing)} – ${profile.name}`}</title>
-      <meta name="robots" content="noindex" />
+      <meta name="robots" content="noindex, nofollow" />
       <div className="not-found-frame">
         <div className="not-found-path">{sanitizeDisplayPath(pathname)}</div>
         <NotFoundSpecimen />

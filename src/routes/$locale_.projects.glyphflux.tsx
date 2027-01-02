@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { createFileRoute } from '@tanstack/react-router'
 import { pageMdxComponents } from '../components/MdxContent'
 import { ToolPage, PackageLinks } from '../components/ToolPage'
@@ -7,7 +8,10 @@ import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useLocale } from '../lib/i18n'
 
-export const Route = createFileRoute('/$locale_/projects/glyphflux')({ component: GlyphfluxPage })
+export const Route = createFileRoute('/$locale_/projects/glyphflux')({
+  head: pageHead('projects/glyphflux'),
+  component: GlyphfluxPage,
+})
 const copy = ui.tools
 function GlyphfluxPage() {
   const locale = useLocale()

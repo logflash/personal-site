@@ -1,3 +1,4 @@
+import { pageHead } from '../lib/seo'
 import { LinkArrow } from '../components/LinkArrow'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
@@ -6,7 +7,6 @@ import { SiteShell } from '../components/SiteShell'
 import { Section } from '../components/ToolPage'
 import { Animation, Slides } from '../components/TranslationExamples'
 import Heading from '../content/mdx/GeneralTranslation.mdx'
-import { invariant } from '../content/ui/invariants'
 import ui from '../content/ui/labels'
 import { useClearHashAtTop, useDeepLinkScroll } from '../hooks/useHashRoute'
 import { useRememberedState } from '../hooks/usePageMemory'
@@ -15,7 +15,7 @@ import { useLocale } from '../lib/i18n'
 import { translationHash } from '../lib/translationHash'
 
 export const Route = createFileRoute('/$locale_/resume_/general-translation')({
-  head: () => ({ meta: [{ name: 'robots', content: 'noindex' }] }),
+  head: pageHead('resume/general-translation'),
   component: GeneralTranslation,
 })
 
@@ -58,7 +58,6 @@ function GeneralTranslation() {
   const example = { language: language || locale, choose }
   return (
     <SiteShell page="general-translation" mainClassName="resume-page">
-      <title>{`${invariant.gt} – ${invariant.name}`}</title>
       <Heading components={pageMdxComponents} />
       <div className="resume-copy walkthrough gt-article">
         <p>

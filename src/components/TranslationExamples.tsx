@@ -181,7 +181,7 @@ export function Slides(props: Example) {
           →
         </button>
       </div>
-      <a href={url + '#page=' + page} target="_blank" rel="noreferrer">
+      <a href={url + '#page=' + page} target="_blank" rel="noreferrer nofollow">
         <Copy text={c.pdf} /> <LinkArrow />
       </a>
     </div>

@@ -169,7 +169,7 @@ export async function assertBrowserPolicy(browser) {
     assert.equal(await notFoundPage.locator('.not-found h2').textContent(), heading)
     assert.equal(
       await notFoundPage.locator('head meta[name="robots"]').getAttribute('content'),
-      'noindex',
+      'noindex, nofollow',
     )
     assert.equal(
       await notFoundPage.locator('.side-nav a[data-section="home"]').getAttribute('href'),

@@ -16,6 +16,8 @@ export interface NavItem {
   transition?: string
 }
 
+export const SITE_URL = 'https://ianhenriques.com'
+
 export const profile = {
   name: invariant.name,
   handle: invariant.handle,

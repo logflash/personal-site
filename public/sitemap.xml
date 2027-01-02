@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://ianhenriques.com/en</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en"/>
+    <image:image><image:loc>https://ianhenriques.com/avatar.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://ianhenriques.com/es</loc>
@@ -14,6 +16,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en"/>
+    <image:image><image:loc>https://ianhenriques.com/avatar.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://ianhenriques.com/ja</loc>
@@ -21,5 +24,423 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es"/>
     <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en"/>
+    <image:image><image:loc>https://ianhenriques.com/avatar.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/astar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/astar"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/astar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/astar"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/astar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/astar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/astar"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/fmri</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/fmri"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/fmri</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/fmri"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/fmri</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/fmri"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/fmri"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/glyphflux</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/glyphflux"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/glyphflux</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/glyphflux"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/glyphflux</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/glyphflux"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/glyphflux"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/gt-rrweb</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/gt-rrweb"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/gt-rrweb</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/gt-rrweb"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/gt-rrweb</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/gt-rrweb"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/gt-rrweb"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/hart-mac</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/hart-mac"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/hart-mac</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/hart-mac"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/hart-mac</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/hart-mac"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/hart-mac"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/interp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/interp"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/interp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/interp"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/interp</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/interp"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/interp"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/mojilint</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/mojilint"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/mojilint</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/mojilint"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/mojilint</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/mojilint"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/mojilint"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/navmemo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/navmemo"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/navmemo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/navmemo"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/navmemo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/navmemo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/navmemo"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/pacbot</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/pacbot"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/pacbot</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/pacbot"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/pacbot</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/pacbot"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/pacbot"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/pqueue</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/pqueue"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/pqueue</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/pqueue"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/pqueue</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/pqueue"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/pqueue"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/safety</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/safety"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/safety</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/safety"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/safety</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/safety"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/safety"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/slideshows</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/slideshows"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/slideshows</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/slideshows"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/slideshows</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/slideshows"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/slideshows"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/solar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/solar"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/solar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/solar"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/solar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/solar"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/solar"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/projects/timeskip</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/timeskip"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/projects/timeskip</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/timeskip"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/projects/timeskip</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/projects/timeskip"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/projects/timeskip"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/publications</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/publications"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/publications"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/publications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/publications"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/publications</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/publications"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/publications"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/publications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/publications"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/publications</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/publications"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/publications"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/publications"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/publications"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/resume</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/resume"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/resume"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/resume"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/resume"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/resume</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/resume"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/resume"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/resume"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/resume"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/resume</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/resume"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/resume"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/resume"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/resume"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/en/resume/general-translation</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/resume/general-translation"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/es/resume/general-translation</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/resume/general-translation"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/ja/resume/general-translation</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/en/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/es/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/ja/resume/general-translation"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/en/resume/general-translation"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/IanResume.pdf</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/IanResume.pdf"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/IanResume_es.pdf"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/IanResume_ja.pdf"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/IanResume.pdf"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/IanResume_es.pdf</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/IanResume.pdf"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/IanResume_es.pdf"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/IanResume_ja.pdf"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/IanResume.pdf"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/IanResume_ja.pdf</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ianhenriques.com/IanResume.pdf"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ianhenriques.com/IanResume_es.pdf"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ianhenriques.com/IanResume_ja.pdf"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ianhenriques.com/IanResume.pdf"/>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/behavior_cloning.pdf</loc>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/fmri_scene_decoding.pdf</loc>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/hart_mac.pdf</loc>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/hart_poster.pdf</loc>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/safe_pacman.pdf</loc>
+  </url>
+  <url>
+    <loc>https://ianhenriques.com/timeskip_diffuser.pdf</loc>
   </url>
 </urlset>

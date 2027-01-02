@@ -185,10 +185,17 @@ No GT credentials are needed for manual edits.
 
 ## SEO
 
-Every locale page is fully server-rendered: translated HTML, `<html lang>`,
-per-locale meta description, OpenGraph/Twitter tags, canonical + `hreflang`
-alternates, and JSON-LD Person markup (`src/lib/seo.ts`), plus
-`public/robots.txt` and `public/sitemap.xml` with hreflang annotations.
+Each public page renders localized metadata, canonical and alternate links,
+social previews and JSON-LD on the server. Register each new localized page
+with `pageHead` and add its title and description to `src/content/ui/labels.ts`.
+The build regenerates `public/sitemap.xml` from localized routes and public
+PDFs. It also derives `public/llms.txt` and the JSON-LD records for papers and
+software from MDX, citations and page metadata. Run `corepack pnpm sync:discovery`
+to refresh these files after editing the sources. Lint checks for a stale guide.
+Run `corepack pnpm test:seo` against a running
+production preview to verify both files, page metadata and crawler rules.
+The slideshows gallery is public. Individual decks, embedded slide PDFs,
+shortcuts, the full-resolution headshot and errors stay out of search results.
 Unprefixed unknown paths follow the same locale redirect before rendering a 404.
 
 ## Deploy

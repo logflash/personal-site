@@ -69,7 +69,9 @@ createServer(async (req, res) => {
             ...(pathname.startsWith('/assets/') && {
               'cross-origin-embedder-policy': 'require-corp',
             }),
-            ...((deck || pathname === '/preprints/cgm_clf.pdf') && {
+            ...((deck ||
+              pathname === '/headshot.png' ||
+              pathname.startsWith('/gt-contributions/slides/')) && {
               'x-robots-tag': 'noindex, nofollow',
             }),
           },

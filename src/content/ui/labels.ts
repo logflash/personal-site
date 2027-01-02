@@ -739,6 +739,64 @@ const messages = {
     more: 'more',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   },
+  seoTitles: {
+    resume: 'Résumé – Ian Henriques',
+    'resume/general-translation': 'Translating Slides, Animations and Demos at General Translation',
+    publications: 'Publications in Machine Learning for Health – Ian Henriques',
+    projects: 'Software, Machine Learning and Hardware Projects – Ian Henriques',
+    'projects/navmemo': 'Implementing Navmemo for Scroll Restoration Across Languages',
+    'projects/mojilint': 'Developing Mojilint to Find Untranslated Text in TypeScript and JSX',
+    'projects/glyphflux': 'Designing Glyphflux for Smooth Font Morphing in JavaScript',
+    'projects/gt-rrweb': 'Creating Multilingual Session Replay with gt-rrweb',
+    'projects/hart-mac': 'Porting HART Image Generation to Apple Silicon with MPS and MLX',
+    'projects/slideshows': 'Building Vue Components for Research Presentations with Slidev',
+    'projects/interp': 'Training and Probing Vision Transformers for Robot Navigation',
+    'projects/fmri': 'Using fMRI to Study How the Brain Responds to Narrated Scenes',
+    'projects/timeskip': 'Adding Time Skips to Diffusion Planning for Maze Navigation',
+    'projects/safety': 'Solving Pac-Man as a Pursuit-Evasion Game with Value Iteration',
+    'projects/pqueue': 'Designing a RISC-V Hardware Priority Queue in Verilog',
+    'projects/pacbot': 'Creating and Maintaining the Pacbot Robotics Competition Infrastructure',
+    'projects/solar': 'Building a Solar Charge Controller for Maximum Power Point Tracking',
+    'projects/astar': 'Implementing a Drone Energy Model to Test A* Swarm Planning',
+  },
+  seoDescriptions: {
+    resume:
+      'Explore Ian Henriques’s education at MIT and Princeton, research, and engineering work at General Translation and NVIDIA. Download a PDF résumé.',
+    'resume/general-translation':
+      'How I automated visual checks for Google Slides and Lottie translations and built multilingual session replay at General Translation.',
+    publications:
+      'Research by Ian Henriques and collaborators on detecting type 2 diabetes from smartwatch data and continuous glucose monitoring in everyday life.',
+    projects:
+      'Explore Ian Henriques’s engineering projects through interactive demos, source code and reports on web development, machine learning, robotics and hardware.',
+    'projects/navmemo':
+      'Try Navmemo on this page and see how it restores reading position and expanded sections after navigation or a language change.',
+    'projects/mojilint':
+      'How Mojilint traces strings through TypeScript and JSX to catch untranslated text before it reaches the screen. Step through a linting example in your browser.',
+    'projects/glyphflux':
+      'Try an interactive font morphing demo and see how I designed Glyphflux to animate the shapes of letters as text changes fonts.',
+    'projects/gt-rrweb':
+      'Record a demo and replay it in another language. See how my fork of gt-rrweb keeps clicks aligned when translation changes the layout.',
+    'projects/hart-mac':
+      'How we ported HART from CUDA to an M4 Mac mini and used memory optimizations and token pruning to generate an image in under ten seconds.',
+    'projects/slideshows':
+      'Explore my Slidev presentations and the Vue components I built for reusable diagrams and animations that run forward and backward.',
+    'projects/interp':
+      'Which transformer blocks influence a robot’s next action? We trained navigation policies by behavior cloning and probed how they make decisions.',
+    'projects/fmri':
+      'How I used fMRI recordings of people listening to stories to identify brain regions that respond selectively to descriptions of different scenes.',
+    'projects/timeskip':
+      'How we added time skips to a diffusion planner so that rewards could guide how much time an agent spends on different parts of a maze route.',
+    'projects/safety':
+      'How we used value iteration to study when Pac-Man can escape, when the ghosts can force a capture and which strategies guarantee safety.',
+    'projects/pqueue':
+      'How we pipelined a hardware priority queue for a RISC-V processor to accept consecutive pushes or consecutive pops every two clock cycles.',
+    'projects/pacbot':
+      'How the Pacbot game server, computer vision tracker, web console and robot clients work together during a robotics competition.',
+    'projects/solar':
+      'How I combined a power sensor, a buck converter and feedback control to test algorithms for extracting more power from a solar panel.',
+    'projects/astar':
+      'How I modeled quadcopter energy consumption to test whether an A* variant could reduce power use and avoid collisions in simulated swarms.',
+  },
   metadata: {
     description:
       'Ian Henriques – Ph.D. student at MIT working on signal-based foundation models for medical applications.',

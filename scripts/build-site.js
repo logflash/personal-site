@@ -64,7 +64,7 @@ async function site() {
       library.then(() => run('node scripts/build-morphs.js', true)),
       library.then(() => run('corepack pnpm --filter gt-rrweb build')),
       builder,
-      run('node resume/build.js && node resume/check.js'),
+      run('node resume/build.js && node resume/check.js && node scripts/sitemap.mjs'),
       ...decks(staging),
     ])
     const app = await builder

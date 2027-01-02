@@ -3,6 +3,9 @@ import type { InvariantText } from '../../lib/displayText'
 // Proper names, identifiers and fixed notation shared by every locale.
 const labels = {
   name: 'Ian Henriques',
+  cgmPaper:
+    'Machine Learning for Type 2 Diabetes Classification using Free-Living Continuous Glucose Monitoring',
+  sweetdeepPaper: 'SweetDeep: A Wearable AI Solution for Real-Time Non-Invasive Diabetes Screening',
   gt: 'General Translation',
   databricks: 'Databricks',
   mongodb: 'MongoDB',
