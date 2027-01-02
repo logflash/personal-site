@@ -41,7 +41,7 @@
 .cg-months,
 .cg-meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--metadata-compact);
   color: var(--mut);
 }
 
@@ -165,7 +165,7 @@ html[data-initial-scroll] .cg-scroller {
 .cg-cell {
   width: var(--cg-day-size, 9px);
   height: var(--cg-day-size, 9px);
-  border-radius: 2px;
+  border-radius: var(--radius-small);
   background: var(--cg-empty);
   flex: none;
 }
@@ -285,7 +285,7 @@ html[data-initial-scroll] .cg-scroller {
   height: 24px;
   margin-block: calc(-8px + var(--hit-shift)) calc(-8px - var(--hit-shift));
   margin-left: 1px;
-  border-radius: 2px;
+  border-radius: var(--radius-small);
 }
 
 /* Keep touch targeting clear of the summary link when the legend wraps. */

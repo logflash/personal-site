@@ -1,3 +1,4 @@
+import { LinkArrow } from './LinkArrow'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { AnimationItem } from 'lottie-web'
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask } from 'pdfjs-dist'
@@ -181,7 +182,7 @@ export function Slides(props: Example) {
         </button>
       </div>
       <a href={url + '#page=' + page} target="_blank" rel="noreferrer">
-        <Copy text={c.pdf} /> ↗
+        <Copy text={c.pdf} /> <LinkArrow />
       </a>
     </div>
   )

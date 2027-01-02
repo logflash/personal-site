@@ -3,6 +3,14 @@
   color-scheme: light;
   --focus-ring: 2px solid var(--acc);
   --focus-offset: 3px;
+  --radius-card: 8px;
+  --radius-control: 6px;
+  --radius-small: 2px;
+  --metadata-size: 11.5px;
+  --metadata-compact: 11px;
+  --metadata-label: 12px;
+  --inline-underline: underline 1px color-mix(in srgb, var(--acc) 55%, transparent);
+  --underline-offset: 2px;
   --font-morph-duration: 760ms;
 
   --bg: #fcfbf8;
@@ -125,7 +133,7 @@ a {
   z-index: 2147483647;
   padding: 12px;
   border: 1px solid var(--acc);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   color: var(--fg);
   transform: translateY(calc(-100% - 16px));
@@ -147,7 +155,7 @@ a {
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--acc);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   color: var(--acc);
   font: inherit;

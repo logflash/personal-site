@@ -185,7 +185,7 @@
 
   .resume-entry-date,
   .resume-entry-gpa {
-    font-size: 11px;
+    font-size: var(--metadata-compact);
   }
 
   .resume-entry-fact {
@@ -214,7 +214,7 @@
   }
 
   .resume-skill-item {
-    font-size: 11px;
+    font-size: var(--metadata-compact);
   }
 
   :where(body[data-page-scrolled]) .back-to-top {
@@ -283,7 +283,7 @@
 
   .venue-sm {
     display: block;
-    font-size: 11px;
+    font-size: var(--metadata-compact);
     margin-top: 2px;
   }
 
@@ -294,7 +294,7 @@
 
   .chips {
     gap: 12px;
-    font-size: 11px;
+    font-size: var(--metadata-compact);
   }
 
   .chip {
@@ -317,7 +317,7 @@
   }
 
   .contact-row .label {
-    font-size: 11px;
+    font-size: var(--metadata-compact);
   }
 
   .copyright-mobile {

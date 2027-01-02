@@ -1,3 +1,4 @@
+import { LinkArrow } from '../components/LinkArrow'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Copy } from '../components/Copy'
 import { pageMdxComponents } from '../components/MdxContent'
@@ -71,7 +72,7 @@ function GeneralTranslation() {
           <Notes heading={c.challenges} items={[c.slideNames, c.slideSpace, c.slideHierarchy]} />
           <Notes heading={c.solutions} items={[c.slideMatch, c.slideFit, c.slideSizing]} />
           <a href={docs + 'kb/translate-google-slides'} target="_blank" rel="noreferrer">
-            <Copy text={c.slidesLink} /> ↗
+            <Copy text={c.slidesLink} /> <LinkArrow />
           </a>
         </Section>
         <Section id="lottie" source={c.lottie}>
@@ -85,7 +86,7 @@ function GeneralTranslation() {
             items={[c.labelMatch, [c.labelReview, c.keyframes, c.reviewEnd], c.labelFix]}
           />
           <a href={docs + 'kb/translate-lottie-animations'} target="_blank" rel="noreferrer">
-            <Copy text={c.lottieLink} /> ↗
+            <Copy text={c.lottieLink} /> <LinkArrow />
           </a>
         </Section>
         <Section id="replay" source={c.replay}>
@@ -93,7 +94,7 @@ function GeneralTranslation() {
             <Copy text={c.recording} />
           </p>
           <Link to="/$locale/projects/gt-rrweb" params={{ locale }} search={{ topic: undefined }}>
-            <Copy text={c.replayLink} /> →
+            <Copy text={c.replayLink} /> <LinkArrow />
           </Link>
         </Section>
       </div>

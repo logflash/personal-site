@@ -48,7 +48,7 @@
 
 .side-nav a {
   padding: 8px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   color: var(--mut);
 }
 
@@ -127,7 +127,7 @@
   width: calc(7ch + 18px);
   max-width: 104px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--metadata-compact);
 }
 
 .locale-switcher-trigger,
@@ -137,7 +137,7 @@
   min-height: inherit;
   background: none;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   color: var(--mut);
   font: inherit;
   padding: 4px 8px;
@@ -170,7 +170,7 @@
   width: max-content;
   padding: 3px;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: var(--bg);
   box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
 }

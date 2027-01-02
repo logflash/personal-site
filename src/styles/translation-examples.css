@@ -1,7 +1,6 @@
 .gt-article .section > a,
 .gt-article .gt-example > a {
   display: inline-block;
-  text-decoration: none;
 }
 .gt-example > a {
   margin: 12px;
@@ -19,7 +18,7 @@
 .gt-example {
   container-type: inline-size;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   text-align: center;
   font: 14px/1.45 var(--font-sans);
@@ -83,7 +82,7 @@
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   min-height: 44px;
   padding-inline: 14px;
   cursor: pointer;
@@ -197,7 +196,7 @@
   color: var(--fg);
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   overflow: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;

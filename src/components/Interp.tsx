@@ -1,3 +1,4 @@
+import { LinkArrow } from './LinkArrow'
 import { useHydrated } from '@tanstack/react-router'
 import ui from '../content/ui/labels'
 import { useRememberedState } from '../hooks/usePageMemory'
@@ -218,7 +219,7 @@ export function RobotSteering() {
         <div aria-live="polite">
           <Copy text={caption} />
           <a href={`https://youtu.be/${video}`} target="_blank" rel="noreferrer">
-            <Copy text={run === 0 ? c.video : c.videoNote} /> ↗
+            <Copy text={run === 0 ? c.video : c.videoNote} /> <LinkArrow />
           </a>
         </div>
       </div>

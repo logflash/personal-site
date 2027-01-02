@@ -108,9 +108,8 @@
 }
 .interp-page p a {
   color: var(--acc);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--acc) 55%, transparent);
-  text-underline-offset: 2px;
+  text-decoration: var(--inline-underline);
+  text-underline-offset: var(--underline-offset);
 }
 .ip-key .ip-tap {
   width: 7px;
@@ -156,7 +155,7 @@
 .ip-readout i {
   width: 11px;
   height: 11px;
-  border-radius: 2px;
+  border-radius: var(--radius-small);
 }
 .ip-attention,
 .ip-mlp {
@@ -240,7 +239,7 @@
   align-items: center;
   padding: 10px 22px 10px 0;
 }
-.ip-example svg {
+.ip-example > svg {
   width: 100%;
   max-width: 270px;
   justify-self: center;
@@ -249,7 +248,6 @@
   display: block;
   margin-top: 10px;
   color: var(--acc);
-  text-decoration: none;
 }
 @container (max-width:540px) {
   .ip-blocks {
@@ -279,7 +277,7 @@
     text-align: center;
     padding: 0 12px 12px;
   }
-  .ip-example svg {
+  .ip-example > svg {
     max-width: 210px;
   }
 }

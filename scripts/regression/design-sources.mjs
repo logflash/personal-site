@@ -52,6 +52,24 @@ function checkProse(text, where) {
 }
 
 export function checkSources(catalogs, keys) {
+  // Scope the check to navigation. Slide controls and demos use arrows as content.
+  for (const dir of ['src/components', 'src/routes']) {
+    for (const name of readdirSync(dir).filter((name) => name.endsWith('.tsx'))) {
+      const path = dir + '/' + name
+      const file = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest)
+      function visit(node) {
+        if (
+          ts.isJsxElement(node) &&
+          ['a', 'Link', 'ProjectLink'].includes(node.openingElement.tagName.getText(file))
+        ) {
+          if (/[↗→←]/u.test(node.getText(file)))
+            throw new Error(path + ': use LinkArrow for navigation')
+        }
+        ts.forEachChild(node, visit)
+      }
+      visit(file)
+    }
+  }
   const { documents, fonts, morphs } = JSON.parse(readFileSync('glyphflux.config.json', 'utf8'))
   for (const { source, target } of morphs) {
     for (const { role } of [source, target]) {

@@ -1,3 +1,4 @@
+import { LinkArrow } from './LinkArrow'
 import { invariant } from '../content/ui/invariants'
 import type { PageDestination } from '../data/site'
 import type { SourceText, LocalizedText, InvariantText } from '../lib/displayText'
@@ -295,27 +296,6 @@ function ResumeParagraph({ children }: ComponentPropsWithoutRef<'p'>) {
 function ResumeListItem({ children }: ComponentPropsWithoutRef<'li'>) {
   const gt = useTranslate()
   return <li>{translatedInline(children, gt)}</li>
-}
-
-function LinkArrow() {
-  return (
-    <svg
-      className="link-arrow"
-      width="16"
-      height="16"
-      viewBox="0 0 16 16"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M2 8h12m-5-5 5 5-5 5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
 }
 
 function QuickLinks({ children }: { children: ReactElement | ReactElement[] }) {

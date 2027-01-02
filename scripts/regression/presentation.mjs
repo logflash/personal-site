@@ -53,7 +53,6 @@ export async function checkPresentation() {
       el.closest('.walkthrough').className + ' subheading should match body type at weight 600',
     )
   }
-  for (const axis of ['x', 'y']) centered(header + '.theme-icon-moon', axis)
   if (!compact) {
     for (const hash of all('.hash')) {
       const title = box(hash.nextElementSibling)
@@ -129,6 +128,19 @@ export async function checkPresentation() {
   const filterFills = {}
   for (const theme of ['light', 'dark']) {
     root.dataset.theme = theme
+    const selector = header + '.theme-icon-' + (theme === 'dark' ? 'sun' : 'moon')
+    const icon = one(selector)
+    expect(
+      icon.matches('svg[aria-hidden="true"][viewBox="0 0 16 16"]') &&
+        box(icon).width === 16 &&
+        box(icon).height === 16 &&
+        getComputedStyle(icon.querySelector('path')).strokeWidth === '1.4px' &&
+        [...toggle.querySelectorAll('svg')].filter((el) => box(el).width).length === 1 &&
+        !toggle.textContent.trim() &&
+        toggle.getAttribute('aria-label'),
+      theme + ' theme toggle needs one visible 16px icon and a localized name',
+    )
+    for (const axis of ['x', 'y']) centered(selector, axis)
     const bg = luminance(getComputedStyle(document.body).backgroundColor)
     for (const selector of [
       '.intro',

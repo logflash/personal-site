@@ -110,16 +110,24 @@ function checkScreen() {
   }
   check('Horizontal overflow', document.documentElement.scrollWidth, innerWidth)
   const link = document.querySelector('.quick-links a')
+  const icon = link.querySelector('svg.link-arrow[aria-hidden="true"]')
+  const path = icon.querySelector('path')
+  const size = parseFloat(getComputedStyle(link).fontSize)
   for (const [target, arrow] of [
     ['_blank', '-45deg'],
     ['_self', 'none'],
   ]) {
     link.target = target
+    const matrix = path.getScreenCTM()
+    const stroke = parseFloat(getComputedStyle(path).strokeWidth) * Math.hypot(matrix.a, matrix.b)
     if (
-      getComputedStyle(link.querySelector('.link-arrow')).rotate !== arrow ||
+      getComputedStyle(path).rotate !== arrow ||
+      Math.abs(icon.getBoundingClientRect().width - size) > 0.02 ||
+      Math.abs(icon.getBoundingClientRect().height - size) > 0.02 ||
+      Math.abs(stroke - size / 10) > 0.01 ||
       getComputedStyle(link).textDecorationLine !== 'none'
     )
-      throw new Error('Check quick link arrow and underline for ' + target)
+      throw new Error('Check quick link arrow size, stroke, direction and underline for ' + target)
   }
   link.removeAttribute('target')
   const intro = style('.intro')

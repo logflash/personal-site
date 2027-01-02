@@ -32,7 +32,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   transition: border-color 0.2s;
   padding-bottom: 10px;
   display: flex;

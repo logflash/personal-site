@@ -7,7 +7,7 @@
   margin-inline: auto;
   padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   color: var(--fg);
   background: var(--bg);
   pointer-events: none;
@@ -104,7 +104,7 @@ dialog.replay-overlay:not([open]) {
   top: 10%;
   background: var(--bg);
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
 }
 .replay-error button {
   margin-inline-start: 1em;

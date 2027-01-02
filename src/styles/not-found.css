@@ -12,7 +12,7 @@
   overflow: hidden;
   color: var(--mut);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--metadata-size);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -38,7 +38,7 @@
 .not-found-specimen:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 8px;
-  border-radius: 2px;
+  border-radius: var(--radius-small);
 }
 
 .not-found-specimen-stage {
@@ -126,7 +126,7 @@
   margin-top: 10px;
   padding: 9px 13px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   color: var(--acc);
   font-size: 13.5px;
   font-weight: 500;

@@ -39,7 +39,7 @@
   --player-controls: 80px;
   position: relative;
   margin-top: 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   border: 1px solid var(--line);
   overflow: hidden;
 }
@@ -125,7 +125,7 @@
 .tool-demo {
   margin-top: 14px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   overflow: hidden;
   color: var(--fg);
   container-type: inline-size;
@@ -290,7 +290,7 @@
   padding-inline: min(4cqi, 16px);
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--metadata-label);
   color: var(--mut);
 }
 .tool-nav button {

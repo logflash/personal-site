@@ -533,6 +533,37 @@ test('a failed Lottie translation cannot keep playing the previous language', as
   assert.equal(await demo.locator('button[aria-pressed=true][lang]').getAttribute('lang'), 'de')
 })
 
+test('standalone links use one text-sized arrow without an underline', async (t) => {
+  const page = await visit(t, '/en/publications#cgm', 390, 844)
+  for (const [route, selector] of [
+    ['/en/publications#cgm', 'a.quick-link, #cgm .resume-entry-details > a'],
+    ['/en/projects/interp', '.ip-example a'],
+    ['/en/resume/general-translation', '.gt-example > a, .gt-article .section > a'],
+  ]) {
+    if (page.url() !== base + route) await page.goto(base + route, { waitUntil: 'networkidle' })
+    const links = page.locator(selector)
+    assert.ok(await links.count(), route)
+    for (const link of await links.all()) {
+      const style = await link.evaluate((el) => {
+        const arrow = el.querySelector('svg.link-arrow[aria-hidden="true"]')
+        const css = getComputedStyle(el)
+        return {
+          decoration: css.textDecorationLine,
+          size: parseFloat(css.fontSize),
+          width: arrow.getBoundingClientRect().width,
+          height: arrow.getBoundingClientRect().height,
+          direction: getComputedStyle(arrow.querySelector('path')).rotate,
+          external: el.target === '_blank',
+        }
+      })
+      assert.equal(style.decoration, 'none')
+      assert.equal(style.width, style.size)
+      assert.equal(style.height, style.size)
+      assert.equal(style.direction, style.external ? '-45deg' : 'none')
+    }
+  }
+})
+
 test('Slidev link has a non-color cue', async (t) => {
   const page = await visit(t, '/en/projects/slideshows')
   assert.equal(

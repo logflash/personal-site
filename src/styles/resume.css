@@ -47,7 +47,7 @@
 
   overflow: hidden;
   border: 1px solid var(--resume-entry-border);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: transparent;
   color: var(--mut);
 }
@@ -97,7 +97,7 @@
   justify-content: center;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, #111 14%, transparent);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: #fff;
 }
 
@@ -165,7 +165,7 @@
 .resume-entry-date,
 .resume-entry-gpa {
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--metadata-size);
   font-style: normal;
   text-align: right;
   white-space: nowrap;
@@ -243,12 +243,12 @@
 
 .resume-copy a {
   color: var(--acc);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--acc) 55%, transparent);
-  text-underline-offset: 2px;
+  text-decoration: var(--inline-underline);
+  text-underline-offset: var(--underline-offset);
 }
 
-.resume-copy .row-link {
+.resume-copy .row-link,
+.resume-copy a:has(> .link-arrow) {
   text-decoration: none;
 }
 
@@ -281,7 +281,7 @@
   position: relative;
   overflow: hidden;
   border: 1px solid var(--resume-skill-border);
-  border-radius: 8px;
+  border-radius: var(--radius-card);
   background: transparent;
 }
 
@@ -377,7 +377,7 @@
   margin-left: auto;
   padding: 8px 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--mut);
   font: inherit;
@@ -433,7 +433,7 @@
   gap: 8px;
   color: var(--mut);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--metadata-size);
 }
 
 .resume-skill-item .lang-dot {
