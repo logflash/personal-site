@@ -398,7 +398,7 @@ try {
               await page.keyboard.press('Tab')
               await page.evaluate(() => {
                 for (const el of document.querySelectorAll(
-                  '.quick-links a,.project-filters button,.theme-toggle,.locale-switcher-trigger,.contact-row a,.resume-entry-toggle,.publication-actions button,.cg-swatch,.cg-grid [tabindex="0"]',
+                  '.quick-links a,.project-filters button,.theme-toggle,.locale-switcher-trigger,.contact-row a,.resume-entry-toggle,.publication-actions button,.cg-scale,.cg-grid [tabindex="0"]',
                 )) {
                   if (!el.getClientRects().length || el.matches(':disabled')) continue
                   const before = el.getBoundingClientRect()

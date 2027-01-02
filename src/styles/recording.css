@@ -138,6 +138,14 @@ dialog.replay-overlay:not([open]) {
   outline-color: currentColor;
 }
 
+/* The player auto-hides on pointer inactivity, even during keyboard use. */
+.replay-overlay .gt-replayer #scrubber:has(:focus-visible) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: none;
+}
+
 /* The vw/vh terms fit the box to the window (16:9 stage + player chrome);
    the pixel cap decides its size on large screens. */
 .replay-overlay-box {

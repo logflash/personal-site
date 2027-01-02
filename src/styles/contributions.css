@@ -276,12 +276,36 @@ html[data-initial-scroll] .cg-scroller {
   margin-left: auto;
 }
 
+/* One spatial control. Expand the hit area without moving the caption. */
+.cg-scale {
+  --hit-shift: 0px;
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  height: 24px;
+  margin-block: calc(-8px + var(--hit-shift)) calc(-8px - var(--hit-shift));
+  margin-left: 1px;
+  border-radius: 2px;
+}
+
+/* Keep touch targeting clear of the summary link when the legend wraps. */
+@media (any-pointer: coarse) {
+  .cg-scale {
+    --hit-shift: 4px;
+  }
+}
+
+.cg-scale:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
 .cg-legend .cg-cell {
   width: 8px;
   height: 8px;
   position: relative;
   /* Center on the label glyphs inside the mono line box. */
-  top: 1px;
+  top: calc(1px - var(--hit-shift));
   transition:
     opacity var(--cg-fade),
     filter var(--cg-fade);
@@ -291,11 +315,7 @@ html[data-initial-scroll] .cg-scroller {
 .cg-swatch::before {
   content: '';
   position: absolute;
-  inset: -3px -1.5px;
-}
-
-.cg-legend .cg-cell:first-of-type {
-  margin-left: 1px;
+  inset: calc(-9px + var(--hit-shift)) -1.5px calc(-7px - var(--hit-shift));
 }
 
 /* Include the gap in the final threshold's hover area. */

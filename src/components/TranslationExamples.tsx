@@ -385,6 +385,9 @@ function Player({ language, clip }: { language: string; clip: Clip }) {
       // Build the replacement offscreen. The active player keeps its clock
       // until the translated SVG can take over on the same frame.
       const stage = document.createElement('div')
+      // The enclosing image already has a localized name. Lottie's internal
+      // drawing groups include duplicate labels, even on invisible frames.
+      stage.setAttribute('aria-hidden', 'true')
       const item = (pending = lottie.loadAnimation({
         container: stage,
         animationData,

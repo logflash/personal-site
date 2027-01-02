@@ -284,6 +284,7 @@ export const ContributionGraph = memo(function ContributionGraph({
 
   if (!data) return null
 
+  const level = minimum === null ? 0 : thresholds.indexOf(minimum) + 1
   const previewThreshold = (count: number) => ({
     onPointerEnter(event: React.PointerEvent) {
       if (event.pointerType === 'mouse') setPreview(count)
@@ -477,44 +478,61 @@ export const ContributionGraph = memo(function ContributionGraph({
             {longestDailySummary}
           </span>
         </a>
-        <span
-          className="cg-legend"
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              setPreview(null)
-              setTapped(null)
-            }
-          }}
-        >
+        <span className="cg-legend">
           {gt(ui.calendar.less)}
-          <span className="cg-cell" aria-hidden="true" />
-          {thresholds.map((count) => {
-            const label = (count + '+') as InvariantText
-            return (
+          <span
+            className="cg-scale"
+            role="slider"
+            tabIndex={0}
+            aria-label={gt(ui.calendar.minimum)}
+            aria-valuemin={0}
+            aria-valuemax={thresholds.length}
+            aria-valuenow={level}
+            aria-valuetext={
+              minimum === null
+                ? gt(ui.calendar.unfiltered)
+                : `${(minimum + '+') as InvariantText} ${gt(ui.calendar.many)}`
+            }
+            onKeyDown={(event) => {
+              if (event.altKey || event.ctrlKey || event.metaKey) return
+              let next = level
+              switch (event.key) {
+                case 'ArrowRight':
+                case 'ArrowUp':
+                  next = Math.min(level + 1, thresholds.length)
+                  break
+                case 'ArrowLeft':
+                case 'ArrowDown':
+                  next = Math.max(0, level - 1)
+                  break
+                case 'Home':
+                case 'Escape':
+                  next = 0
+                  break
+                case 'End':
+                  next = thresholds.length
+                  break
+                default:
+                  return
+              }
+              event.preventDefault()
+              setPreview(null)
+              setTapped(thresholds[next - 1] ?? null)
+            }}
+          >
+            <span className="cg-cell" aria-hidden="true" />
+            {thresholds.map((count) => (
               <span
                 key={count}
                 className="cg-cell cg-swatch"
                 style={{ background: contributionColor(count) }}
-                role="button"
                 data-minimum={count}
-                aria-pressed={tapped === count}
-                tabIndex={0}
-                onKeyDown={(event) => {
-                  if (event.key !== 'Enter' && event.key !== ' ') return
-                  event.preventDefault()
-                  toggleCell(count)
-                }}
-                title={`${label} ${gt(ui.calendar.many)}`}
-                aria-label={`${label} ${gt(ui.calendar.many)}`}
+                title={`${(count + '+') as InvariantText} ${gt(ui.calendar.many)}`}
                 data-active={minimum === count || undefined}
                 {...previewThreshold(count)}
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(':focus-visible')) setPreview(count)
-                }}
-                onBlur={() => setPreview(null)}
               />
-            )
-          })}
+            ))}
+          </span>
           <span className="cg-more" {...previewThreshold(thresholds[thresholds.length - 1])}>
             {gt(ui.calendar.more)}
           </span>

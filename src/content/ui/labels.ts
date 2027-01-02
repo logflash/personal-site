@@ -729,6 +729,8 @@ const messages = {
   },
   calendar: {
     label: 'GitHub contribution calendar',
+    minimum: 'Minimum contributions per day',
+    unfiltered: 'All days',
     keyboard: 'Use arrow keys to explore days; Home and End jump to the first and last day.',
     scroll: 'Scroll to see more months',
     one: 'contribution',

@@ -108,7 +108,9 @@
 }
 .interp-page p a {
   color: var(--acc);
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--acc) 55%, transparent);
+  text-underline-offset: 2px;
 }
 .ip-key .ip-tap {
   width: 7px;

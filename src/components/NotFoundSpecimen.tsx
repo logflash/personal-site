@@ -116,7 +116,7 @@ export function NotFoundSpecimen() {
       data-ready={ready || undefined}
       data-typeface={serif ? 'serif' : 'sans'}
       onClick={change}
-      aria-label={gt(ui.actions.typeface)}
+      aria-label={`404 · ${gt(ui.actions.typeface)}`}
     >
       <span ref={stageRef} className="not-found-specimen-stage" aria-hidden="true">
         <span ref={sansRef} className="not-found-sans">

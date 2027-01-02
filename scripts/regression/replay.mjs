@@ -83,7 +83,15 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
       true,
       'Back and Forward must keep the same live renderer',
     )
-    if (i === 0) await page.waitForTimeout(100)
+    // A reversal before the worker paints has zero duration and therefore
+    // no midpoint to seek to. Keep each turn short, but let it paint.
+    if (i < 5) {
+      const transform = await page.evaluate(() => window.__firstLayer.style.transform)
+      await page.waitForFunction(
+        (previous) => window.__firstLayer.style.transform !== previous,
+        transform,
+      )
+    }
   }
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-font-morph-active'))
   await page.locator('#cgm summary').click()
@@ -225,6 +233,7 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
     for (const [index, turn] of turns.entries()) {
       const { segment, source, target, duration: leg } = turn.data.payload
       const end = turns[index + 1]?.timestamp ?? turn.timestamp + leg
+      assert.ok(end > turn.timestamp, `Turn ${index} needs a painted frame before reversal`)
       const time = (turn.timestamp + end) / 2
       await scrubTo((time - firstTime) / duration)
       const center = await page
@@ -243,9 +252,17 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
             top = Math.min(top, Math.floor(i / width))
             bottom = Math.max(bottom, Math.floor(i / width))
           }
-          return right < 0
-            ? null
-            : [(left + right + 1) / (2 * width), (top + bottom + 1) / (2 * height)]
+          if (right < 0) return null
+          // Glyphflux paints into a translated, cropped canvas. Compare its ink
+          // in the replay viewport's coordinates, just like the recorded boxes.
+          const layer = canvas.getBoundingClientRect()
+          const frame = canvas.closest('#director').getBoundingClientRect()
+          return [
+            (layer.left - frame.left + ((left + right + 1) / (2 * width)) * layer.width) /
+              frame.width,
+            (layer.top - frame.top + ((top + bottom + 1) / (2 * height)) * layer.height) /
+              frame.height,
+          ]
         })
       assert.ok(center, `Interrupted ${locale} replay must have visible ink`)
       if (locale === 'en') {
@@ -294,10 +311,9 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
   assert.equal(await replayDocument.locator('#publications').count(), 1)
   assert.equal(await replayDocument.locator('.transition-page-title').textContent(), '発表論文')
   assert.equal(await replayDocument.locator('#cgm').evaluate((element) => element.open), true)
-  assert.equal(
-    await replayDocument.locator('#cgm .resume-entry-details a').innerText(),
-    '論文を開く ↗',
-  )
+  const paper = replayDocument.locator('#cgm .resume-entry-details a')
+  assert.equal((await paper.innerText()).trim(), '論文を開く')
+  assert.equal(await paper.locator('svg.link-arrow[aria-hidden="true"] path').count(), 1)
 
   assert.deepEqual(await pageViolations(page), [], 'recording and replay must not violate the CSP')
   assert.deepEqual([...externalRequests], [], 'recording and replay must stay on the app origin')
@@ -305,14 +321,33 @@ export async function assertRecordingReplay(browser, accessibilityScans) {
   if (accessibilityScans)
     await assertAccessible(page, 'recording replay dialog', { sandboxedReplay: true })
   await page.locator('.replay-close').focus()
+  // Make the pointer leave the stage so keyboard focus must reveal the controls.
+  await page.mouse.move(0, 0)
+  const visited = new Set()
   for (let index = 0; index < 20; index += 1) {
     await page.keyboard.press('Tab')
+    // A native modal allows a stop in browser chrome. The very next Tab
+    // must return to the dialog, never to the document behind it.
+    if (await page.evaluate(() => !document.hasFocus() && document.activeElement === document.body))
+      await page.keyboard.press('Tab')
     assert.equal(
-      await page.evaluate(() => Boolean(document.activeElement?.closest('dialog[open]'))),
+      await page.evaluate(() => {
+        const el = document.activeElement
+        return (
+          document.hasFocus() &&
+          !!el.closest('dialog[open]') &&
+          !el.matches('iframe') &&
+          el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+        )
+      }),
       true,
-      'replay must confine keyboard focus, including the replay iframe',
+      'replay focus must stay on visible dialog controls outside the recorded iframe',
+    )
+    visited.add(
+      await page.evaluate(() => document.activeElement.id || document.activeElement.className),
     )
   }
+  assert.ok(visited.has('playBtn') && visited.has('replay-close'))
   await page.locator('.replay-close').focus()
   await page.keyboard.press('Escape')
   await page.locator('dialog').waitFor({ state: 'detached' })

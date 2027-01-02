@@ -264,6 +264,7 @@ function RootDocument({ children }: { children: ReactNode }) {
   const nonce = import.meta.env.SSR ? router.options.ssr?.nonce : ''
   const { locale, translations, resetContributionCue } = Route.useLoaderData()
   const [replay, setReplay] = useState<GTReplayerBundle | null>(null)
+  const replayOpener = useRef<HTMLElement | null>(null)
   const [demo, setDemo] = useState(false)
   const [recordingFailed, setRecordingFailed] = useState(false)
   const [runtime, setRuntime] = useState<RecordingRuntimeComponent | null>(null)
@@ -285,6 +286,12 @@ function RootDocument({ children }: { children: ReactNode }) {
   }, [recordingFailed, status])
   useLayoutEffect(() => {
     busy.current = status !== 'idle'
+    // Imported replays disable the opener before the modal mounts. Restore
+    // keyboard focus only after React has enabled the controls again.
+    if (status === 'idle' && replayOpener.current) {
+      replayOpener.current.focus({ preventScroll: true })
+      replayOpener.current = null
+    }
   }, [status])
   const beginDemo = useCallback(() => {
     if (busy.current) return false
@@ -298,6 +305,9 @@ function RootDocument({ children }: { children: ReactNode }) {
   }, [])
   const openReplay = useCallback((bundle: GTReplayerBundle) => {
     if (busy.current) return
+    const opener = document.activeElement
+    replayOpener.current =
+      opener instanceof HTMLElement && opener.closest('.identity-tools') ? opener : null
     busy.current = true
     setReplay(bundle)
   }, [])

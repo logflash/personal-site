@@ -811,14 +811,32 @@ test('legend previews contribution thresholds without pinning them', async (t) =
   assert.ok((await muted.count()) > 0)
   await page.mouse.move(0, 0)
   assert.equal(await muted.count(), 0)
-  await legend.first().focus()
+  const scale = page.getByRole('slider', { name: 'Minimum contributions per day' })
+  const box = await scale.boundingBox()
+  assert.ok(box.width >= 24 && box.height >= 24)
+  await page.locator('.cg-summary').focus()
   await page.keyboard.press('Tab')
-  assert.ok((await muted.count()) > 0)
-  await page.keyboard.press('Enter')
-  await page.keyboard.press('Escape')
-  await page.keyboard.press('Shift+Tab')
-  await page.keyboard.press('Shift+Tab')
+  assert.ok(await scale.evaluate((el) => el.matches(':focus-visible')))
+  assert.equal(await scale.getAttribute('aria-valuetext'), 'All days')
+  for (const [index, count] of [1, 2, 4, 8, 16, 32].entries()) {
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await scale.getAttribute('aria-valuenow'), String(index + 1))
+    assert.equal(await scale.getAttribute('aria-valuetext'), count + '+ contributions')
+    assert.equal(
+      await page.locator('.cg-swatch[data-active]').getAttribute('data-minimum'),
+      String(count),
+    )
+  }
+  await page.keyboard.press('ArrowDown')
+  assert.equal(await scale.getAttribute('aria-valuenow'), '5')
+  await page.keyboard.press('Home')
   assert.equal(await muted.count(), 0)
+  await page.keyboard.press('End')
+  assert.ok((await muted.count()) > 0)
+  await page.keyboard.press('Escape')
+  assert.equal(await muted.count(), 0)
+  await page.keyboard.press('Tab')
+  assert.equal(await page.locator('.cg-legend :focus').count(), 0)
 })
 
 test('theme changes switch foregrounds and surfaces together', async (t) => {
@@ -850,9 +868,9 @@ test('theme changes switch foregrounds and surfaces together', async (t) => {
 
 test('direct day feedback takes precedence over a stored threshold', async (t) => {
   const page = await visit(t, '/en')
-  const high = page.locator('.cg-swatch').last()
+  const high = page.locator('.cg-scale')
   await high.focus()
-  await page.keyboard.press('Enter')
+  await page.keyboard.press('End')
   const day = page.locator('.cg-grid [data-muted][title^="0 "]').last()
   const opacity = () =>
     day.evaluate(async (el) => {
@@ -873,7 +891,7 @@ test('direct day feedback takes precedence over a stored threshold', async (t) =
   assert.equal(await opacity(), '1')
   await page.mouse.move(0, 0)
   assert.equal(await opacity(), '0.18')
-  assert.equal(await high.getAttribute('aria-pressed'), 'true')
+  assert.equal(await high.getAttribute('aria-valuenow'), '6')
 })
 
 test('legend colors settle gradually and respect reduced motion', async (t) => {
@@ -974,9 +992,11 @@ test('touch uses one sticky selection across days and thresholds', async (t) => 
   const page = await visit(t, '/en', 390, 844)
   const four = page.locator('.cg-swatch[data-minimum="4"]')
   const day = page.locator('.cg-grid [data-contribution-date]').last()
-  const selected = page.locator('.cg-cell[aria-pressed=true]')
-  await four.tap()
-  assert.equal(await four.getAttribute('aria-pressed'), 'true')
+  const selected = page.locator('.cg-cell[aria-pressed=true], .cg-swatch[data-active]')
+  const box = await four.boundingBox()
+  const scale = await page.locator('.cg-scale').boundingBox()
+  await page.touchscreen.tap(box.x + box.width / 2, scale.y + 1)
+  assert.equal(await four.getAttribute('data-active'), 'true')
   await four.tap()
   assert.equal(await selected.count(), 0)
   await four.tap()
@@ -984,7 +1004,7 @@ test('touch uses one sticky selection across days and thresholds', async (t) => 
   assert.equal(await day.getAttribute('aria-pressed'), 'true')
   assert.equal(await selected.count(), 1)
   await four.tap()
-  assert.equal(await four.getAttribute('aria-pressed'), 'true')
+  assert.equal(await four.getAttribute('data-active'), 'true')
   assert.equal(await selected.count(), 1)
   await page.locator('.intro').first().tap()
   assert.equal(await selected.count(), 0)
