@@ -25,7 +25,20 @@
   :root:not([data-theme='dark']) .project-explorer {
     --mut: #424039;
     --line: #807e78;
-    --filter-fill: #d4d3d0;
+    --filter-lightness: 91%;
+  }
+
+  :root[data-theme='dark'] .project-explorer {
+    --filter-lightness: 28%;
+  }
+
+  /* Equal OKLab lightness for every selection, including the neutral All filter. */
+  .project-filters button {
+    --filter-fill: oklch(var(--filter-lightness) 0 0);
+  }
+
+  .project-filters button[data-project-topic] {
+    --filter-fill: oklch(from var(--topic-color) var(--filter-lightness) 0.035 h);
   }
 
   [data-project-topic='ml-robotics'] {
@@ -98,7 +111,62 @@
   color: var(--fg);
 }
 
+.project-explorer,
+.publication-tools {
+  container-type: inline-size;
+}
+
+@container (max-width: 470px) {
+  .project-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+  }
+
+  .project-filter-pair {
+    display: contents;
+  }
+
+  .project-filters button {
+    overflow-wrap: anywhere;
+  }
+}
+
+:root:active-view-transition-type(filter-projects) {
+  view-transition-name: none;
+}
+
+:root:active-view-transition-type(filter-projects)
+  :is(.project-group h3, .project-group .stack > div, .project-count) {
+  view-transition-name: match-element;
+}
+
+:root:active-view-transition-type(filter-projects)::view-transition-group(*) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+:root:active-view-transition-type(filter-projects)::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-return {
+    animation: project-return 1100ms ease-out;
+  }
+}
+
+@keyframes project-return {
+  0%,
+  30% {
+    border-color: var(--acc);
+    box-shadow: inset 0 0 0 1px var(--acc);
+    background-color: var(--hov);
+  }
+}
+
 .project-count {
+  font-variant-numeric: tabular-nums;
   color: var(--mut);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -147,9 +215,40 @@
   resize: vertical;
 }
 
-.copy-status {
+.publication-actions button {
+  display: grid;
+  place-items: center;
+}
+
+.publication-actions button > span {
+  grid-area: 1 / 1;
+}
+
+.copy-confirm {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--acc);
+  visibility: hidden;
+}
+
+.copy-confirm[data-visible='true'] {
+  visibility: visible;
+}
+
+.copy-label:has(+ [data-visible='true']) {
+  opacity: 0;
+}
+
+@container (max-width: 400px) {
+  .publication-actions button {
+    flex: 1 1 8em;
+    padding-inline: 6px;
+  }
+}
+
+.copy-status:not(.sr-only) {
   display: block;
-  min-height: 24px;
   margin-top: 6px;
   color: var(--mut);
   font-size: 12px;

@@ -17,6 +17,13 @@ const DEFAULT_SUMMARY_RESTORE_MS = 1000
 
 // A fixed range keeps the same count the same color across visits.
 const CONTRIBUTION_COLOR_MAX = 64
+// Midpoints between swatches on the log2 scale, with zero kept separate.
+const levels = [0, 1, 4, 16, CONTRIBUTION_COLOR_MAX]
+const ranges = ['0', '1', '2–7', '8–31', '32+']
+function contributionLevel(count: number) {
+  return count === 0 ? 0 : Math.min(4, 1 + Math.round(Math.log2(count) / 2))
+}
+
 function contributionColor(count: number) {
   if (count <= 0) return 'var(--cg-empty)'
   const percent =
@@ -85,6 +92,9 @@ export const ContributionGraph = memo(function ContributionGraph({
   dailySummaries,
 }: ContributionGraphProps) {
   const gt = useTranslate()
+  const [preview, setPreview] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(null)
+  const level = preview ?? selected
   const [hoveredDate, setHoveredDate] = useState<string | null>(null)
   const [tappedDate, setTappedDate] = useState<string | null>(null)
   const [focusedDate, setFocusedDate] = useState<string | null>(null)
@@ -288,6 +298,9 @@ export const ContributionGraph = memo(function ContributionGraph({
                         className={`cg-cell${tappedDate === day.date ? ' cg-touch-active' : ''}`}
                         style={{ background: contributionColor(day.count) }}
                         data-contribution-date={day.date}
+                        data-muted={
+                          (level !== null && contributionLevel(day.count) !== level) || undefined
+                        }
                         title={`${day.count} ${day.count === 1 ? gt(ui.calendar.one) : gt(ui.calendar.many)} · ${day.date as InvariantText}`}
                       />
                     ) : (
@@ -355,15 +368,42 @@ export const ContributionGraph = memo(function ContributionGraph({
             {longestDailySummary}
           </span>
         </a>
-        <span className="cg-legend" aria-hidden="true">
+        <span
+          className="cg-legend"
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setPreview(null)
+              setSelected(null)
+            }
+          }}
+        >
           {gt(ui.calendar.less)}
-          {[0, 1, 4, 16, CONTRIBUTION_COLOR_MAX].map((count) => (
-            <span
-              key={count}
-              className="cg-cell"
-              style={{ background: contributionColor(count) }}
-            />
-          ))}
+          {levels.map((count, index) => {
+            return (
+              <button
+                key={count}
+                type="button"
+                title={`${ranges[index] as InvariantText} ${gt(count === 1 ? ui.calendar.one : ui.calendar.many)}`}
+                aria-label={`${ranges[index] as InvariantText} ${gt(count === 1 ? ui.calendar.one : ui.calendar.many)}`}
+                aria-pressed={selected === index}
+                data-active={level === index || undefined}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === 'mouse') setPreview(index)
+                }}
+                onPointerLeave={() => setPreview(null)}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(':focus-visible')) setPreview(index)
+                }}
+                onBlur={() => setPreview(null)}
+                onClick={() => {
+                  setPreview(null)
+                  setSelected(selected === index ? null : index)
+                }}
+              >
+                <span className="cg-cell" style={{ background: contributionColor(count) }} />
+              </button>
+            )
+          })}
           {gt(ui.calendar.more)}
         </span>
       </div>

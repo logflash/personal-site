@@ -73,7 +73,7 @@ type TranslationTree = string | TranslationNode | TranslationTree[]
 
 function renderTree(
   tree: TranslationTree,
-  variables: Record<string, number>,
+  variables: Record<string, LocalizedText>,
   key = 'root',
 ): ReactElement | ReactElement[] | LocalizedText | number | null {
   if (typeof tree === 'string') return tree as LocalizedText
@@ -95,11 +95,11 @@ function renderTree(
 /** Render a pre-extracted GT JSX message without shipping GT's full client runtime. */
 export function ContributionSummary({ total }: { total: number }) {
   const hash = contributionSummaryHash
-  const { translations } = useTranslationContext()
+  const { translations, locale } = useTranslationContext()
   const translated = pageTranslation(translations, hash)
   const content = renderTree(
     typeof translated === 'object' ? (translated as TranslationTree) : contributionSummary,
-    { _gt_value_2: total },
+    { _gt_value_2: formatNumber(locale, total, 0) },
   )
 
   return (

@@ -11,7 +11,7 @@ export default [
         k: '_gt_value_2',
         v: 'v',
       },
-      ' Github contributions',
+      ' GitHub contributions',
     ],
   },
   ' ',

@@ -1,5 +1,6 @@
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
+import { oklab } from 'culori'
 import { checkComponents, controlStructure } from './regression/component-layout.mjs'
 import { resolve } from 'node:path'
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
@@ -110,12 +111,12 @@ function checkScreen() {
   check('Horizontal overflow', document.documentElement.scrollWidth, innerWidth)
   const link = document.querySelector('.quick-links a')
   for (const [target, arrow] of [
-    ['_blank', '↗'],
-    ['_self', '→'],
+    ['_blank', '-45deg'],
+    ['_self', 'none'],
   ]) {
     link.target = target
     if (
-      getComputedStyle(link, '::after').content !== JSON.stringify(arrow) ||
+      getComputedStyle(link.querySelector('.link-arrow')).rotate !== arrow ||
       getComputedStyle(link).textDecorationLine !== 'none'
     )
       throw new Error('Check quick link arrow and underline for ' + target)
@@ -378,7 +379,21 @@ try {
           await page.evaluate(media === 'print' ? checkPrint : checkScreen)
           if (media === 'screen') {
             await page.evaluate(checkComponents, pause)
-            await page.evaluate(checkPresentation)
+            const filterFills = await page.evaluate(checkPresentation)
+            for (const [theme, fills] of Object.entries(filterFills)) {
+              const lightness = Object.entries(fills).map(([topic, fill]) => {
+                const color = oklab(fill)
+                assert.ok(
+                  color && (color.alpha ?? 1) === 1,
+                  `${theme} filter ${topic} needs an opaque fill, got ${fill}`,
+                )
+                return color.l
+              })
+              assert.ok(
+                Math.max(...lightness) - Math.min(...lightness) < 0.001,
+                `${theme} selected filters differ in OKLab lightness: ${JSON.stringify(fills)}`,
+              )
+            }
             if (width === 390 || width === 1440) {
               await page.keyboard.press('Tab')
               await page.evaluate(() => {

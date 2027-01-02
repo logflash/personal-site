@@ -37,13 +37,26 @@
   outline-offset: 3px;
 }
 
-.quick-links a::after {
-  content: '→';
-  color: var(--mut);
+.link-arrow {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
 }
 
-.quick-links a[target='_blank']::after {
-  content: '↗';
+a[target='_blank'] .link-arrow {
+  rotate: -45deg;
+}
+
+.quick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.quick-links .link-arrow {
+  margin-left: 8px;
+  color: var(--mut);
 }
 
 .publication-entry-authors {

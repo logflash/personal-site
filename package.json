@@ -84,6 +84,7 @@
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "culori": "^4.0.2",
     "fontkit": "2.0.4",
     "gt": "12.1.0",
     "oxfmt": "^0.64.0",

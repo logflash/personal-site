@@ -32,6 +32,12 @@ export function PublicationTools({
     output.current?.select()
   }, [status, value])
 
+  useLayoutEffect(() => {
+    if (status !== ui.publication.copied) return
+    const timer = window.setTimeout(() => setStatus(''), 1800)
+    return () => window.clearTimeout(timer)
+  }, [status, format])
+
   const copy = async (next: typeof format) => {
     const request = ++pendingCopy.current
     const url = new URL(window.location.href)
@@ -61,7 +67,25 @@ export function PublicationTools({
           ] as const
         ).map(([key, label]) => (
           <button type="button" key={key} onClick={() => void copy(key)}>
-            <Copy text={label} />
+            <span className="copy-label">
+              <Copy text={label} />
+            </span>
+            <span
+              className="copy-confirm"
+              aria-hidden="true"
+              data-visible={format === key && status === ui.publication.copied}
+            >
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path
+                  d="m2 8 4 4 8-8"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <Copy text={ui.publication.copied} />
+            </span>
           </button>
         ))}
       </div>
@@ -80,7 +104,11 @@ export function PublicationTools({
           spellCheck={false}
         />
       )}
-      <span className="copy-status" role="status" aria-live="polite">
+      <span
+        className={status === ui.publication.manual ? 'copy-status' : 'copy-status sr-only'}
+        role="status"
+        aria-live="polite"
+      >
         {status && <Copy text={status} />}
       </span>
     </div>

@@ -225,7 +225,7 @@ html[data-initial-scroll] .cg-scroller {
 .cg-legend {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 0;
   flex: none;
   white-space: nowrap;
   margin-left: auto;
@@ -236,6 +236,37 @@ html[data-initial-scroll] .cg-scroller {
   height: 8px;
 }
 
-.cg-legend :first-of-type {
-  margin-left: 2px;
+.cg-legend button {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cg-legend button:first-of-type {
+  margin-left: 4px;
+}
+
+.cg-legend button:last-of-type {
+  margin-right: 4px;
+}
+
+@media (pointer: coarse) {
+  .cg-legend button {
+    width: 16px;
+  }
+}
+
+.cg-legend button[data-active] .cg-cell {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+
+.cg-grid [data-muted] {
+  opacity: 0.18;
 }

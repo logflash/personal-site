@@ -126,6 +126,7 @@ export async function checkPresentation() {
     })
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
   }
+  const filterFills = {}
   for (const theme of ['light', 'dark']) {
     root.dataset.theme = theme
     const bg = luminance(getComputedStyle(document.body).backgroundColor)
@@ -157,17 +158,21 @@ export async function checkPresentation() {
         theme + ' ' + card.dataset.projectTopic + ' card border',
       )
     }
-    for (const button of all('.project-filters button[data-project-topic]')) {
+    filterFills[theme] = {}
+    for (const button of all('.project-filters button')) {
+      const pressed = button.getAttribute('aria-pressed')
       button.setAttribute('aria-pressed', 'true')
       const css = getComputedStyle(button)
+      filterFills[theme][button.dataset.projectTopic ?? 'all'] = css.backgroundColor
       const card = cards.find((c) => c.dataset.projectTopic === button.dataset.projectTopic)
       expect(
-        css.borderTopColor === getComputedStyle(card).borderTopColor &&
+        (!button.dataset.projectTopic ||
+          css.borderTopColor === getComputedStyle(card).borderTopColor) &&
           css.backgroundColor !== rgb(accent) &&
           css.color !== rgb(accent),
-        theme + ' selected filter should keep its category border and neutral fill',
+        theme + ' selected filter should keep its category border and avoid the site accent',
       )
-      button.setAttribute('aria-pressed', 'false')
+      button.setAttribute('aria-pressed', pressed)
     }
     for (const el of all('.quick-links a,.contact-row a,.project .item-name')) {
       expect(
@@ -247,4 +252,5 @@ export async function checkPresentation() {
     }
   }
   for (const el of text) el.style.removeProperty('font-size')
+  return filterFills
 }

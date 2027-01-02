@@ -543,3 +543,84 @@ test('Slidev link has a non-color cue', async (t) => {
     'underline',
   )
 })
+
+test('compact navigation reveals focus and distinguishes ancestors', async (t) => {
+  const page = await visit(t, '/es', 360, 750)
+  const nav = page.locator('.pill-nav')
+  await nav.locator('[data-page-link=projects]').focus()
+  await page.keyboard.press('Tab')
+  const last = nav.locator('[data-section=contact]:focus')
+  await last.waitFor()
+  const rect = await last.boundingBox()
+  assert.ok(rect.x >= 0 && rect.x + rect.width <= 360)
+  await page.goto(base + '/es/projects/navmemo', { waitUntil: 'networkidle' })
+  assert.equal(
+    await page
+      .locator('.identity-text-link[aria-current],.transition-page-heading-action a[aria-current]')
+      .count(),
+    0,
+  )
+})
+
+test('legend previews, pins and clears contribution ranges', async (t) => {
+  const page = await visit(t, '/en')
+  const legend = page.locator('.cg-legend button')
+  const muted = page.locator('.cg-grid [data-muted]')
+  await legend.nth(2).hover()
+  assert.ok((await muted.count()) > 0)
+  await page.mouse.move(0, 0)
+  assert.equal(await muted.count(), 0)
+  await legend.first().focus()
+  await page.keyboard.press('Tab')
+  assert.ok((await muted.count()) > 0)
+  await page.keyboard.press('Enter')
+  assert.equal(await legend.nth(1).getAttribute('aria-pressed'), 'true')
+  await page.keyboard.press('Escape')
+  assert.equal(await muted.count(), 0)
+})
+
+test('copy confirms only the selected publication action without resizing', async (t) => {
+  const page = await visit(t, '/en/publications', 360, 750)
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }),
+  )
+  await page.locator('.publication-entry summary').first().tap()
+  const actions = page.locator('.publication-actions').first()
+  const button = actions.locator('button').nth(1)
+  const before = await actions.boundingBox()
+  await button.tap()
+  await button.locator('.copy-confirm:visible').waitFor()
+  assert.equal(await actions.locator('.copy-confirm:visible').count(), 1)
+  assert.deepEqual(await actions.boundingBox(), before)
+  await button.locator('.copy-confirm').waitFor({ state: 'hidden' })
+})
+
+test('filtered project returns to the same card and respects reduced motion', async (t) => {
+  const page = await visit(t, '/es/projects', 360, 800)
+  await page.evaluate(() => {
+    window.returnCards = []
+    document.addEventListener('animationstart', (event) => {
+      if (event.animationName === 'project-return') window.returnCards.push(event.target.pathname)
+    })
+  })
+  const filters = page.locator('.project-filters button')
+  const boxes = await filters.evaluateAll((buttons) =>
+    buttons.map((button) => button.getBoundingClientRect()),
+  )
+  assert.equal(boxes[0].x, boxes[2].x)
+  assert.equal(boxes[1].x, boxes[3].x)
+  await filters.last().tap()
+  await page.waitForURL('**/projects?topic=tooling')
+  await settled(page)
+  for (const motion of ['no-preference', 'reduce']) {
+    await page.emulateMedia({ reducedMotion: motion })
+    await page.locator('a.project[href$="/navmemo"]').tap()
+    await page.waitForURL('**/projects/navmemo')
+    await settled(page)
+    await page.locator('.transition-page-heading-action a').tap()
+    await page.waitForURL('**/projects?topic=tooling')
+    await settled(page)
+    if (motion === 'no-preference') await page.waitForFunction(() => window.returnCards.length > 0)
+    assert.deepEqual(await page.evaluate(() => window.returnCards), ['/es/projects/navmemo'])
+  }
+})

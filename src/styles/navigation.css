@@ -71,7 +71,7 @@
   height: 14px;
   flex: none;
   stroke: currentColor;
-  stroke-width: 1.5;
+  stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -299,6 +299,24 @@
   overflow-x: auto;
   font-size: 14.5px;
   scrollbar-width: none;
+}
+
+.pill-nav[data-left] {
+  --left-edge: transparent;
+}
+
+.pill-nav[data-right] {
+  --right-edge: transparent;
+}
+
+.pill-nav:is([data-left], [data-right]) {
+  mask-image: linear-gradient(
+    to right,
+    var(--left-edge, black),
+    black 20px,
+    black calc(100% - 20px),
+    var(--right-edge, black)
+  );
 }
 
 .pill-nav::-webkit-scrollbar {

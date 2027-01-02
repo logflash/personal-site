@@ -56,6 +56,12 @@ export function ProjectExplorer({ children }: { children: ReactElement | ReactEl
     if (next === topic) return
     void navigate({
       search: (previous) => ({ ...previous, topic: next === 'all' ? undefined : next }),
+      viewTransition:
+        CSS.supports('view-transition-name: match-element') &&
+        CSS.supports('selector(:active-view-transition-type(filter-projects))') &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? { types: ['filter-projects'] }
+          : false,
       resetScroll: false,
       hashScrollIntoView: false,
     })

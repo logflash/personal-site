@@ -246,6 +246,7 @@ function TransitionHeading({
         <Link
           className="heading-control transition-page-heading-action-control"
           to={returnTo}
+          activeOptions={{ exact: true }}
           params={{ locale }}
           {...(returnTo !== '/$locale' && projectReturn)}
           title={gt(returnLabel)}
@@ -296,6 +297,27 @@ function ResumeListItem({ children }: ComponentPropsWithoutRef<'li'>) {
   return <li>{translatedInline(children, gt)}</li>
 }
 
+function LinkArrow() {
+  return (
+    <svg
+      className="link-arrow"
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 8h12m-5-5 5 5-5 5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function QuickLinks({ children }: { children: ReactElement | ReactElement[] }) {
   return <div className="quick-links">{elements(children)}</div>
 }
@@ -319,7 +341,7 @@ function QuickLink({
   const translationProps = translatedLabel ? { 'data-_gt-hash': translationHash(source) } : {}
 
   return (
-    <a href={href} {...externalProps(external)}>
+    <a className="quick-link" href={href} {...externalProps(external)}>
       <span className="quick-link-copy">
         <span {...translationProps}>{translatedContent}</span>
         {description && (
@@ -328,6 +350,7 @@ function QuickLink({
           </span>
         )}
       </span>
+      <LinkArrow />
     </a>
   )
 }
@@ -359,6 +382,7 @@ function TransitionLink({
           </span>
         )}
       </span>
+      <LinkArrow />
     </Link>
   )
 }
@@ -477,7 +501,8 @@ function PublicationEntry({
           {gt(description)}
         </p>
         <a href={url} target="_blank" rel="noreferrer">
-          <span data-_gt-hash={translationHash(translatedLabel)}>{gt(translatedLabel)}</span> ↗
+          <span data-_gt-hash={translationHash(translatedLabel)}>{gt(translatedLabel)}</span>{' '}
+          <LinkArrow />
         </a>
         {publicationId && (
           <PublicationTools key={locale} publicationId={publicationId} authors={authors} />
@@ -708,7 +733,7 @@ function ResumeEntry({
         {to && transition && (
           <ProjectLink to={to} transition={transition} className="resume-contributions">
             <>
-              <Copy text={ui.gt.contributions} /> →
+              <Copy text={ui.gt.contributions} /> <LinkArrow />
             </>
           </ProjectLink>
         )}
@@ -1027,7 +1052,11 @@ function Project({
         >
           {gt(translatedName)}
         </span>
-        {!to && <span className="repo-path">{invariant.github} ↗</span>}
+        {!to && (
+          <span className="repo-path">
+            {invariant.github} <LinkArrow />
+          </span>
+        )}
       </span>
       <span className="item-desc" data-_gt-hash={translationHash(description)}>
         {gt(description)}

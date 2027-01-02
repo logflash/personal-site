@@ -51,15 +51,32 @@ export function useRouteFocus() {
 
   useEffect(() => {
     if (previousPath.current === pathname) return
+    const from = previousPath.current
     previousPath.current = pathname
-    if (!keyboard.current) return
+    const returning = pathname.endsWith('/projects') && from.startsWith(pathname + '/')
+    if (!keyboard.current && !returning) return
     let frame = 0
     const focus = () => {
       if (document.documentElement.hasAttribute('data-font-morph-active')) {
         frame = requestAnimationFrame(focus)
         return
       }
-      if (!keyboard.current || document.querySelector('dialog[open]')) return
+      if (document.querySelector('dialog[open]')) return
+      if (returning) {
+        const card = document.querySelector<HTMLAnchorElement>(
+          'a.project[href="' + CSS.escape(from) + '"]',
+        )
+        if (
+          card?.getClientRects().length &&
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          card.classList.add('project-return')
+          card.addEventListener('animationend', () => card.classList.remove('project-return'), {
+            once: true,
+          })
+        }
+      }
+      if (!keyboard.current) return
       const selector = origins.current.get(history.state?.__TSR_key ?? pathname)
       const origin = selector
         ? [...document.querySelectorAll<HTMLElement>(selector)].find(

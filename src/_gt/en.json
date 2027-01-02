@@ -189,6 +189,26 @@
   "369291c402f2e5ea": "Labels appear at different times, so no single frame shows every translation.",
   "36b75ab1c947c261": "Timeskip Diffusion Planning",
   "3713d5aea17d6973": "Deep expertise in machine learning, robotic systems, computer architecture, signal processing, and embedded programming",
+  "37258483cae287bc": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "k": "_gt_value_2",
+          "v": "v"
+        },
+        " GitHub contributions"
+      ]
+    },
+    " ",
+    {
+      "t": "span",
+      "i": 3,
+      "c": "in the last year"
+    }
+  ],
   "375836ac3efed842": "Apr – May 2023",
   "376204e883800b75": "CUDA",
   "3861e24657b398da": "Denoising and trajectory",
@@ -255,26 +275,6 @@
   "49db15fc8620c1aa": "Projector",
   "49de1f9ddc8bbce8": "My fork adds support for Glyphflux transitions and synchronized scrolling.",
   "4a6068620adbfdbd": "Automated the process of diagnosing common performance issues by constructing a pipeline to analyze OS trace logs",
-  "4a68cb0d1371a99a": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "k": "_gt_value_2",
-          "v": "v"
-        },
-        " Github contributions"
-      ]
-    },
-    " ",
-    {
-      "t": "span",
-      "i": 3,
-      "c": "in the last year"
-    }
-  ],
   "4b09034e4aca1e9a": "Ph.D. in Electrical Engineering & Computer Science (Medical AI)",
   "4b115dade03e1d38": ", an algorithm for solving finite Markov decision processes, adapted to account for adversarial ghost behavior. We had to design the ",
   "4b38f8859cf2d1dd": "Optional session storage keeps your place across reloads in the same tab.",
