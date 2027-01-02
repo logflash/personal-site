@@ -94,7 +94,7 @@
   }
 
   .back-to-top:focus-visible {
-    outline: 2px solid var(--acc);
+    outline: var(--focus-ring);
     outline-offset: 2px;
   }
 
@@ -311,17 +311,13 @@
   }
 
   .contact-rows {
-    gap: 9px;
+    grid-template-columns: minmax(60px, min-content) minmax(0, 1fr);
+    gap: 9px 12px;
     font-size: 13.5px;
-  }
-
-  .contact-row {
-    gap: 12px;
   }
 
   .contact-row .label {
     font-size: 11px;
-    width: 60px;
   }
 
   .copyright-mobile {

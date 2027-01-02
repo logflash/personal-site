@@ -78,7 +78,7 @@
 }
 
 .resume-entry-toggle:focus-visible {
-  outline: 2px solid var(--acc);
+  outline: var(--focus-ring);
   outline-offset: -3px;
 }
 
@@ -309,7 +309,7 @@
 }
 
 .resume-skill-card-toggle:focus-visible {
-  outline: 2px solid var(--acc);
+  outline: var(--focus-ring);
   outline-offset: -3px;
 }
 
@@ -386,7 +386,7 @@
 }
 
 .disclosure-close:focus-visible {
-  outline: 2px solid var(--acc);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

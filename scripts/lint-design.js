@@ -398,16 +398,17 @@ try {
               await page.keyboard.press('Tab')
               await page.evaluate(() => {
                 for (const el of document.querySelectorAll(
-                  '.quick-links a,.project-filters button',
+                  '.quick-links a,.project-filters button,.theme-toggle,.locale-switcher-trigger,.contact-row a,.resume-entry-toggle,.publication-actions button,.cg-swatch,.cg-grid [tabindex="0"]',
                 )) {
+                  if (!el.getClientRects().length || el.matches(':disabled')) continue
                   const before = el.getBoundingClientRect()
                   el.focus({ preventScroll: true })
                   const css = getComputedStyle(el)
                   const after = el.getBoundingClientRect()
                   if (
                     !el.matches(':focus-visible') ||
-                    css.outlineStyle === 'none' ||
-                    parseFloat(css.outlineWidth) < 2 ||
+                    css.outlineStyle !== 'solid' ||
+                    css.outlineWidth !== '2px' ||
                     before.width !== after.width ||
                     before.height !== after.height ||
                     before.left !== after.left ||

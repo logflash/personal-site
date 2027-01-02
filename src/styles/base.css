@@ -1,6 +1,8 @@
 /* Design tokens. */
 :root {
   color-scheme: light;
+  --focus-ring: 2px solid var(--acc);
+  --focus-offset: 3px;
   --font-morph-duration: 760ms;
 
   --bg: #fcfbf8;
@@ -94,9 +96,6 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  transition:
-    background-color 0.25s,
-    color 0.25s;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -155,11 +154,9 @@ a {
   cursor: pointer;
 }
 
-.identity-tools button:focus-visible,
-.replay-close:focus-visible,
-.cg-cell:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 3px;
+:where(a[href], button, summary, select, input, textarea, [role='button']):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 /* These keyboard helpers are translated above the screen until focused.

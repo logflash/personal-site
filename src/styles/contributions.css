@@ -78,7 +78,7 @@
 }
 
 .cg-scroll-hint:focus-visible {
-  outline: 2px solid var(--acc);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -194,6 +194,8 @@ html[data-initial-scroll] .cg-scroller {
 @media (hover: hover) {
   html:not(.touch) .cg-grid .cg-cell:not(.cg-pad):hover {
     z-index: 1;
+    opacity: 1;
+    --cg-fade: 40ms ease-out;
     transform: scale(1.8);
     box-shadow:
       0 0 0 1px var(--bg),
@@ -315,4 +317,9 @@ html[data-initial-scroll] .cg-scroller {
 
 .cg-grid [data-muted] {
   opacity: 0.18;
+}
+
+.cg-grid .cg-cell:is(:focus-visible, .cg-touch-active) {
+  opacity: 1;
+  --cg-fade: 0s;
 }

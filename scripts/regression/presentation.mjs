@@ -229,7 +229,7 @@ export async function checkPresentation() {
     const range = document.createRange()
     for (const el of all(
       header +
-        '.locale-switcher-option, .project-filters button, .h-link, .contact-row a, .slide-entry h2, .item-name',
+        '.locale-switcher-option, .project-filters button, .h-link, .contact-row > *, .slide-entry h2, .item-name',
     )) {
       range.selectNodeContents(el)
       const bounds = box(el)
@@ -242,7 +242,7 @@ export async function checkPresentation() {
     }
     for (const el of all(
       header +
-        '.locale-switcher-option, .project-filters button, .item-name, .contact-row a, .slide-entry h2, .resume-entry-overview, .h-link',
+        '.locale-switcher-option, .project-filters button, .item-name, .contact-row > *, .slide-entry h2, .resume-entry-overview, .h-link',
     )) {
       if (el.clientWidth)
         expect(

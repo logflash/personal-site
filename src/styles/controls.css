@@ -273,8 +273,8 @@
 
 .publication-actions button:focus-visible,
 .citation-text:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 3px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .publication-actions button:focus-visible {

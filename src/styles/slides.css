@@ -82,7 +82,7 @@
 
 .slide-entry:has(.slide-cover:focus-visible) {
   border-color: var(--acc);
-  outline: 2px solid var(--acc);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

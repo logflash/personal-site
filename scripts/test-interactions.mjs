@@ -821,6 +821,61 @@ test('legend previews contribution thresholds without pinning them', async (t) =
   assert.equal(await muted.count(), 0)
 })
 
+test('theme changes switch foregrounds and surfaces together', async (t) => {
+  for (const width of [390, 1440]) {
+    const page = await visit(t, '/en', width)
+    const header = width === 390 ? '.mobile-header' : '.sidebar'
+    const toggle = page.locator(header + ' .theme-toggle')
+    const before = await toggle.boundingBox()
+    for (const theme of ['dark', 'light']) {
+      await toggle.click()
+      await page.waitForFunction((value) => document.documentElement.dataset.theme === value, theme)
+      const transitions = await page.evaluate(
+        (selector) =>
+          [
+            document.body,
+            document.querySelector(selector),
+            document.querySelector(selector + ' .theme-toggle'),
+            document.querySelector('.contact-row a'),
+          ]
+            .flatMap((el) => el.getAnimations().map((a) => a.transitionProperty))
+            .filter((property) => ['background-color', 'color'].includes(property)),
+        header,
+      )
+      assert.deepEqual(transitions, [])
+      assert.deepEqual(await toggle.boundingBox(), before)
+    }
+  }
+})
+
+test('direct day feedback takes precedence over a stored threshold', async (t) => {
+  const page = await visit(t, '/en')
+  const high = page.locator('.cg-swatch').last()
+  await high.focus()
+  await page.keyboard.press('Enter')
+  const day = page.locator('.cg-grid [data-muted][title^="0 "]').last()
+  const opacity = () =>
+    day.evaluate(async (el) => {
+      await Promise.all(
+        el
+          .getAnimations()
+          .filter((a) => a.transitionProperty === 'opacity')
+          .map((a) => a.finished),
+      )
+      return getComputedStyle(el).opacity
+    })
+  assert.equal(await opacity(), '0.18')
+  await day.focus()
+  assert.equal(await opacity(), '1')
+  await page.locator('.cg-summary').focus()
+  assert.equal(await opacity(), '0.18')
+  await day.hover()
+  assert.equal(await opacity(), '1')
+  await page.mouse.move(0, 0)
+  assert.equal(await opacity(), '0.18')
+  assert.equal(await high.getAttribute('aria-pressed'), 'true')
+})
+
 test('legend colors settle gradually and respect reduced motion', async (t) => {
   const page = await visit(t, '/en')
   const high = page.locator('.cg-swatch').last()

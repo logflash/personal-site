@@ -199,24 +199,28 @@
 }
 
 .contact-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: minmax(80px, max-content) minmax(0, 1fr);
+  gap: 10px 16px;
   font-size: 14px;
 }
 
 .contact-row {
-  display: flex;
-  gap: 16px;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  justify-items: start;
+}
+
+.contact-row > :last-child {
+  overflow-wrap: anywhere;
 }
 
 .contact-row .label {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--mut);
-  width: 80px;
   padding-top: 2px;
-  flex: none;
 }
 
 .contact-row a {

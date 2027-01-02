@@ -32,11 +32,6 @@
   color: var(--acc);
 }
 
-.quick-links a:focus-visible {
-  outline: 2px solid var(--acc);
-  outline-offset: 3px;
-}
-
 .link-arrow {
   flex: none;
   width: 1em;

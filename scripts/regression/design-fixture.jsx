@@ -92,6 +92,12 @@ function Sample({ locale }) {
           <section id="contact" className="section contact">
             <SectionHeading id="contact" title={gt('Contact')} />
             <ContactRows>
+              <ContactRow translatedLabel="email" value="ian [at] ianlh [dot] com" />
+              <ContactRow
+                label="linkedin"
+                value="linkedin.com/in/ian-henriques"
+                href="https://www.linkedin.com/in/ian-henriques/"
+              />
               <ContactRow label="github" value="logflash" href="https://github.com/logflash" />
             </ContactRows>
           </section>
