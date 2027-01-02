@@ -14,6 +14,7 @@
   .transition-page-heading-action,
   .avatar-hold .avatar,
   .avatar-ring,
+  .cg-legend .cg-cell,
   .cg-grid .cg-cell,
   .cg-grid .cg-cell.cg-touch-active,
   html:not(.touch) .cg-grid .cg-cell:not(.cg-pad):hover {

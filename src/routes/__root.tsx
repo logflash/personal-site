@@ -25,8 +25,10 @@ import { consumeRecorderRetry, reloadStaleRecorder } from '../lib/recorderRecove
 import { preferredLocale } from '../lib/preferredLocale'
 import {
   CONTRIBUTION_SCROLL_CUE_STORAGE_KEY,
+  CONTRIBUTION_WEEK_PITCH_PX,
   INITIAL_RIGHT_REVEAL_PX,
 } from '../lib/contributionGraphLayout'
+import sizeContributionCellsSource from '../lib/sizeContributionCells.ts?raw'
 import { requestBypassesCache } from '../lib/contributionSession'
 import { CSP_NONCE_META_SELECTOR, TRUSTED_TYPES_BOOT_SCRIPT } from '../lib/security'
 import { personStructuredData } from '../lib/seo'
@@ -80,6 +82,7 @@ const INITIAL_LAYOUT_SCRIPT = `(()=>{
   } catch {}
   try {
     document.querySelectorAll('.cg-scroller').forEach((scroller)=>{
+      (${sizeContributionCellsSource.replace(/^export /m, '')})(${CONTRIBUTION_WEEK_PITCH_PX});
       const max=Math.max(0,scroller.scrollWidth-scroller.clientWidth);
       scroller.scrollLeft=Number.isFinite(graphX)?Math.max(0,Math.min(max,graphX)):Math.max(0,max-${INITIAL_RIGHT_REVEAL_PX});
       if(max>1&&scroller.scrollLeft>=max-1) document.documentElement.dataset.contributionScrollCueDismissed='';

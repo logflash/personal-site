@@ -128,7 +128,7 @@ export async function assertKeyboardNavigation(browser) {
       })
       const page = await context.newPage()
       await page.goto(`${baseUrl}/${locale}`)
-      await page.locator('.cg-cell[tabindex="0"]').waitFor()
+      await page.locator('.cg-grid .cg-cell[tabindex="0"]').waitFor()
       await page.keyboard.press('Tab')
       assert.equal(
         await page.locator('.skip-link').evaluate((el) => el === document.activeElement),
@@ -136,8 +136,8 @@ export async function assertKeyboardNavigation(browser) {
       )
       await page.keyboard.press('Enter')
       assert.equal(await page.locator('main').evaluate((el) => el === document.activeElement), true)
-      assert.equal(await page.locator('.cg-cell[tabindex="0"]').count(), 1)
-      await page.locator('.cg-cell[tabindex="0"]').focus()
+      assert.equal(await page.locator('.cg-grid .cg-cell[tabindex="0"]').count(), 1)
+      await page.locator('.cg-grid .cg-cell[tabindex="0"]').focus()
       await page.keyboard.press('Home')
       const first = page.locator('[data-contribution-date]').first()
       assert.equal(await first.evaluate((el) => el === document.activeElement), true)

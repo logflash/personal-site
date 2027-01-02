@@ -7,6 +7,42 @@
 
 .cg {
   container-type: inline-size;
+  --cg-spring: cubic-bezier(0.3, 0, 0.18, 1);
+  --cg-fade: 520ms var(--cg-spring);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  .cg {
+    /* Glyphflux's critically damped spring from rest, sampled every 5%.
+       It reaches its final color without overshooting. */
+    --cg-spring: linear(
+      0,
+      0.0193,
+      0.0739,
+      0.1579,
+      0.2642,
+      0.3849,
+      0.5112,
+      0.634,
+      0.7452,
+      0.8381,
+      0.9084,
+      0.9557,
+      0.9826,
+      0.995,
+      0.9991,
+      0.9999,
+      1 80%,
+      1
+    );
+  }
+}
+
+.cg-months,
+.cg-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--mut);
 }
 
 .cg-scroll-viewport {
@@ -85,20 +121,25 @@ html[data-initial-scroll] .cg-scroller {
 }
 
 .cg-inner {
+  /* Only add paint gutters when the grid needs horizontal scrolling. */
   width: max-content;
-  /* A scaled edge cell and its shadow must remain inside the horizontal
-     scroller's paint box. The scroller necessarily clips both axes, so reserve
-     explicit paint gutters on the exposed left and bottom edges. */
-  padding-inline: 14px 12px;
+  min-width: 100%;
+  padding-inline: var(--cg-gutter, 13px);
+  /* Moving the grid and month labels must never extend the scroll range. */
+  overflow: clip;
+  display: grid;
+  justify-content: center;
   padding-block-end: 14px;
 }
 
+.cg-grid,
 .cg-months {
   position: relative;
+  left: var(--cg-offset, 0px);
+}
+
+.cg-months {
   height: 17px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--mut);
 }
 
 .cg-months span {
@@ -109,19 +150,21 @@ html[data-initial-scroll] .cg-scroller {
 
 .cg-grid {
   display: flex;
-  gap: 3px;
-  width: max-content;
+  justify-content: space-between;
+  height: calc(6 * var(--cg-pitch, 12px) + var(--cg-day-size, 9px));
 }
 
+/* Distribute over the full span so fractional CSS units never accumulate
+   from one week to the next. Reserve all seven rows even in partial weeks. */
 .cg-week {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  grid-template-rows: repeat(7, var(--cg-day-size, 9px));
+  align-content: space-between;
 }
 
 .cg-cell {
-  width: 9px;
-  height: 9px;
+  width: var(--cg-day-size, 9px);
+  height: var(--cg-day-size, 9px);
   border-radius: 2px;
   background: var(--cg-empty);
   flex: none;
@@ -144,7 +187,8 @@ html[data-initial-scroll] .cg-scroller {
   transition:
     transform 2.5s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 2.5s cubic-bezier(0.22, 1, 0.36, 1),
-    z-index 2.5s;
+    z-index 2.5s,
+    opacity var(--cg-fade);
 }
 
 @media (hover: hover) {
@@ -156,7 +200,8 @@ html[data-initial-scroll] .cg-scroller {
       0 1px 5px rgba(0, 0, 0, 0.25);
     transition:
       transform 0.04s ease-out,
-      box-shadow 0.04s ease-out;
+      box-shadow 0.04s ease-out,
+      opacity var(--cg-fade);
   }
 }
 
@@ -170,7 +215,8 @@ html[data-initial-scroll] .cg-scroller {
     0 1px 5px rgba(0, 0, 0, 0.25);
   transition:
     transform 0.04s ease-out,
-    box-shadow 0.04s ease-out;
+    box-shadow 0.04s ease-out,
+    opacity var(--cg-fade);
 }
 
 .cg-meta {
@@ -180,9 +226,6 @@ html[data-initial-scroll] .cg-scroller {
   align-items: center;
   gap: 6px 12px;
   margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--mut);
 }
 
 /* Prefer breaking between the caption halves; a half wider than the line
@@ -225,7 +268,7 @@ html[data-initial-scroll] .cg-scroller {
 .cg-legend {
   display: flex;
   align-items: center;
-  gap: 0;
+  gap: 3px;
   flex: none;
   white-space: nowrap;
   margin-left: auto;
@@ -234,37 +277,40 @@ html[data-initial-scroll] .cg-scroller {
 .cg-legend .cg-cell {
   width: 8px;
   height: 8px;
+  position: relative;
+  /* Center on the label glyphs inside the mono line box. */
+  top: 1px;
+  transition:
+    opacity var(--cg-fade),
+    filter var(--cg-fade);
 }
 
-.cg-legend button {
-  display: grid;
-  place-items: center;
-  width: 12px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: 4px;
-  cursor: pointer;
+/* Share the 3px gap between neighbors without changing the painted squares. */
+.cg-swatch::before {
+  content: '';
+  position: absolute;
+  inset: -3px -1.5px;
 }
 
-.cg-legend button:first-of-type {
-  margin-left: 4px;
+.cg-legend .cg-cell:first-of-type {
+  margin-left: 1px;
 }
 
-.cg-legend button:last-of-type {
-  margin-right: 4px;
+/* Include the gap in the final threshold's hover area. */
+.cg-more {
+  margin-left: -3px;
+  padding-left: 4px;
 }
 
-@media (pointer: coarse) {
-  .cg-legend button {
-    width: 16px;
-  }
+/* Respond quickly while sweeping up the scale, then let color return gently. */
+.cg-legend .cg-cell:has(~ [data-active]),
+.cg-grid [data-muted] {
+  --cg-fade: 240ms var(--cg-spring);
 }
 
-.cg-legend button[data-active] .cg-cell {
-  outline: 2px solid var(--acc);
-  outline-offset: 1px;
+.cg-legend .cg-cell:has(~ [data-active]) {
+  filter: grayscale(1);
+  opacity: 0.3;
 }
 
 .cg-grid [data-muted] {

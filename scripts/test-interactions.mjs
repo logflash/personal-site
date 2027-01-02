@@ -562,11 +562,252 @@ test('compact navigation reveals focus and distinguishes ancestors', async (t) =
   )
 })
 
-test('legend previews, pins and clears contribution ranges', async (t) => {
+test('calendar stays centered with square days and equal gaps at fractional scales', async (t) => {
   const page = await visit(t, '/en')
-  const legend = page.locator('.cg-legend button')
+  const session = await page.context().newCDPSession(page)
+  for (const scale of [0.9, 0.5, 0.8, 0.75, 1]) {
+    await session.send('Emulation.setDeviceMetricsOverride', {
+      width: Math.round(1280 / scale),
+      height: 900,
+      deviceScaleFactor: scale,
+      mobile: false,
+    })
+    await page.waitForFunction(() => {
+      const rect = (el) => el.getBoundingClientRect()
+      const grid = rect(document.querySelector('.cg-grid'))
+      const card = rect(document.querySelector('.quick-links a'))
+      const pixel = (x) => Math.round(x * devicePixelRatio)
+      if (pixel(grid.left) - pixel(card.left) !== pixel(card.right) - pixel(grid.right))
+        return false
+      const day = rect(document.querySelector('.cg-grid .cg-cell'))
+      const side = Math.round(day.width * devicePixelRatio)
+      const pitch = Math.round(((grid.height - day.height) * devicePixelRatio) / 6)
+      const near = (css, px) => Math.abs(css * devicePixelRatio - px) < 0.05
+      return [...document.querySelectorAll('.cg-week')].every((week, x) =>
+        [...week.children].every((cell, y) => {
+          const box = rect(cell)
+          return (
+            near(box.width, side) &&
+            near(box.height, side) &&
+            near(box.left - grid.left, x * pitch) &&
+            near(box.top - grid.top, y * pitch)
+          )
+        }),
+      )
+    })
+  }
+  const fullWidth = (await page.locator('.cg-grid').boundingBox()).width
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    width: 1024,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: false,
+  })
+  await page.waitForFunction(() => {
+    const graph = document.querySelector('.cg-scroller')
+    return graph.scrollWidth > graph.clientWidth
+  })
+  assert.equal((await page.locator('.cg-grid').boundingBox()).width, fullWidth)
+})
+
+test('mobile resizing leaves calendar cells and gaps unchanged', async (t) => {
+  const page = await visit(t, '/en', 720, 844)
+  const sizes = () =>
+    page.locator('.cg-grid').evaluate((grid) => {
+      const first = grid.querySelector('.cg-cell').getBoundingClientRect()
+      const second = grid.querySelector('.cg-week:nth-child(2) .cg-cell').getBoundingClientRect()
+      return [
+        grid.getBoundingClientRect().width,
+        first.width,
+        first.height,
+        second.left - first.right,
+      ]
+    })
+  const initial = await sizes()
+  for (const width of [701, 700, 699, 679, 678, 677, 390, 375, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+    // Translated DOMRects can differ by a few millionths of a CSS pixel.
+    const current = await sizes()
+    assert.ok(
+      current.every((value, i) => Math.abs(value - initial[i]) < 0.01),
+      'calendar geometry at ' + width,
+    )
+  }
+})
+
+test('calendar anchors the chosen edge without mistaking a resize clamp for a scroll', async (t) => {
+  const page = await visit(t, '/en', 390, 844)
+  const graph = page.locator('.cg-scroller')
+  const frame = () =>
+    page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
+  for (const anchor of ['newest', 0, 125]) {
+    await graph.evaluate((el, x) => {
+      el.scrollLeft = x === 'newest' ? el.scrollWidth : x
+    }, anchor)
+    await frame()
+    for (const width of [320, 620, 375, 720, 390]) {
+      await page.setViewportSize({ width, height: 844 })
+      await frame()
+      const [left, max] = await graph.evaluate((el) => [
+        el.scrollLeft,
+        el.scrollWidth - el.clientWidth,
+      ])
+      assert.equal(left, anchor === 'newest' ? max : Math.min(max, anchor), anchor + ' at ' + width)
+    }
+  }
+})
+
+test('calendar slides across the overflow boundary and keeps the chosen week', async (t) => {
+  const page = await visit(t, '/en', 1034, 800)
+  const graph = page.locator('.cg-scroller')
+  const resize = async (width) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
+  }
+  const sliding = () =>
+    graph.evaluate((el) =>
+      ['.cg-grid', '.cg-months'].map(
+        (selector) => el.querySelector(selector).getAnimations().length,
+      ),
+    )
+  assert.deepEqual(await sliding(), [0, 0])
+  await resize(1010)
+  assert.deepEqual(await sliding(), [1, 1])
+  // Reverse after the spring has moved far enough to need a return journey.
+  await graph.evaluate((el) => {
+    for (const selector of ['.cg-grid', '.cg-months']) {
+      const slide = el.querySelector(selector).getAnimations()[0]
+      slide.pause()
+      slide.currentTime = 120
+    }
+  })
+  await resize(1034)
+  assert.deepEqual(await sliding(), [1, 1])
+  await graph.evaluate((el) =>
+    Promise.all(
+      el
+        .querySelector('.cg-grid')
+        .getAnimations()
+        .map((a) => a.finished),
+    ),
+  )
+  assert.equal(await graph.evaluate((el) => el.scrollWidth - el.clientWidth), 0)
+  await resize(390)
+  await graph.hover()
+  await page.mouse.wheel(100, 0)
+  await page.waitForFunction(() => document.querySelector('.cg-scroller').scrollLeft > 0)
+  assert.deepEqual(await sliding(), [0, 0])
+  const position = await graph.evaluate((el) => el.scrollLeft)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await resize(1034)
+  assert.deepEqual(await sliding(), [0, 0])
+  await resize(390)
+  assert.deepEqual(await sliding(), [0, 0])
+  assert.equal(await graph.evaluate((el) => el.scrollLeft), position)
+})
+
+test('calendar uses its final geometry before hydration on reload', async (t) => {
+  const page = await visit(t, '/en')
+  const session = await page.context().newCDPSession(page)
+  await session.send('Emulation.setDeviceMetricsOverride', {
+    width: 1600,
+    height: 900,
+    deviceScaleFactor: 0.8,
+    mobile: false,
+  })
+  const geometry = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('.cg-grid, .cg-grid .cg-cell, .cg-months span')].map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return [x, y, width, height]
+      }),
+    )
+  let release
+  const gate = new Promise((resolve) => (release = resolve))
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() === 'script') await gate
+    await route.continue()
+  })
+  let initial
+  try {
+    await page.reload({ waitUntil: 'commit' })
+    await page.locator('.cg-grid').waitFor()
+    await page.evaluate(() => document.fonts.ready.then(() => true))
+    initial = await geometry()
+    // At 80% zoom the 12px pitch rounds to 10 physical pixels.
+    assert.equal((await page.locator('.cg-grid .cg-cell').first().boundingBox()).width, 10)
+  } finally {
+    release()
+  }
+  await page.waitForLoadState('networkidle')
+  assert.deepEqual(await geometry(), initial)
+})
+
+test('legend previews contribution thresholds without pinning them', async (t) => {
+  const page = await visit(t, '/en')
+  const legend = page.locator('.cg-swatch')
   const muted = page.locator('.cg-grid [data-muted]')
+  const zero = page.locator('.cg-legend .cg-cell').first()
+  assert.equal(await page.locator('.cg-legend .cg-cell').count(), 7)
+  assert.equal(await legend.count(), 6)
+  await legend.first().hover()
+  await zero.hover()
+  assert.equal(await muted.count(), 0)
+  assert.equal(await zero.evaluate((cell) => cell.tabIndex), -1)
+  const first = await legend.first().boundingBox()
+  const second = await legend.nth(1).boundingBox()
+  assert.equal(second.x - (first.x + first.width), 3)
+  const last = await legend.last().boundingBox()
+  const y = first.y + first.height / 2
+  const more = await page.locator('.cg-more').boundingBox()
+  for (let x = last.x + last.width / 2; x < more.x + more.width - 1; x++) {
+    await page.mouse.move(x, y)
+    assert.equal(await legend.last().getAttribute('data-active'), 'true')
+  }
+  await page.mouse.move(more.x + more.width + 2, y)
+  assert.equal(await muted.count(), 0)
+  for (const direction of [1, -1]) {
+    const start = direction === 1 ? first : last
+    for (let offset = 0; offset <= last.x - first.x; offset++) {
+      await page.mouse.move(start.x + first.width / 2 + direction * offset, y)
+      assert.equal(await page.locator('.cg-swatch[data-active]').count(), 1)
+    }
+  }
+  // A taller legend used to push the vertically centered caption down by 5px.
+  const grid = await page.locator('.cg-grid').boundingBox()
+  const caption = await page.locator('.cg-summary').boundingBox()
+  assert.equal(caption.y - (grid.y + grid.height), 24)
+  for (const [index, minimum] of [1, 2, 4, 8, 16, 32].entries()) {
+    await legend.nth(index).hover()
+    await page.locator('.cg-swatch[data-active]').waitFor()
+    await page.locator('.cg-legend').evaluate(async (el) => {
+      await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished))
+    })
+    const dimmed = await page
+      .locator('.cg-legend .cg-cell')
+      .evaluateAll((cells) => cells.map((cell) => Number(getComputedStyle(cell).opacity) < 1))
+    assert.deepEqual(
+      dimmed,
+      [0, 1, 2, 4, 8, 16, 32].map((count) => count < minimum),
+    )
+    const correct = await page.locator('[data-contribution-date]').evaluateAll(
+      (days, min) =>
+        days.every((day) => {
+          const count = parseInt(day.title, 10)
+          const belowThreshold = count < min
+          return day.hasAttribute('data-muted') === belowThreshold
+        }),
+      minimum,
+    )
+    assert.ok(correct, 'contribution threshold ' + minimum)
+  }
   await legend.nth(2).hover()
+  await legend.nth(2).click()
   assert.ok((await muted.count()) > 0)
   await page.mouse.move(0, 0)
   assert.equal(await muted.count(), 0)
@@ -574,9 +815,58 @@ test('legend previews, pins and clears contribution ranges', async (t) => {
   await page.keyboard.press('Tab')
   assert.ok((await muted.count()) > 0)
   await page.keyboard.press('Enter')
-  assert.equal(await legend.nth(1).getAttribute('aria-pressed'), 'true')
   await page.keyboard.press('Escape')
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
   assert.equal(await muted.count(), 0)
+})
+
+test('legend colors settle gradually and respect reduced motion', async (t) => {
+  const page = await visit(t, '/en')
+  const high = page.locator('.cg-swatch').last()
+  const sample = () =>
+    page.evaluate(() => {
+      const day = document.querySelector('.cg-grid [data-contribution-date][title^="0 "]')
+      const low = document.querySelector('.cg-swatch')
+      return [day, low].map((el) => {
+        const fade = el
+          .getAnimations()
+          .find((animation) => animation.transitionProperty === 'opacity')
+        fade.pause()
+        const duration = fade.effect.getTiming().duration
+        const values = [0, 0.3, 0.6, 1].map((fraction) => {
+          fade.currentTime = duration * fraction
+          return Number(getComputedStyle(el).opacity)
+        })
+        fade.finish()
+        return { duration, values }
+      })
+    })
+  await high.hover()
+  const attack = await sample()
+  await page.mouse.move(0, 0)
+  const release = await sample()
+  for (const [index, { duration, values }] of attack.entries()) {
+    assert.ok(values.every((value, i) => !i || value < values[i - 1]))
+    assert.ok(release[index].duration > duration)
+    assert.ok(release[index].values.every((value, i, a) => !i || value > a[i - 1]))
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await high.hover()
+  assert.equal(
+    await page
+      .locator('.cg-grid [data-muted]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).opacity),
+    '0.18',
+  )
+  assert.equal(
+    await page
+      .locator('.cg-swatch')
+      .first()
+      .evaluate((el) => getComputedStyle(el).opacity),
+    '0.3',
+  )
 })
 
 test('copy confirms only the selected publication action without resizing', async (t) => {
@@ -623,4 +913,24 @@ test('filtered project returns to the same card and respects reduced motion', as
     if (motion === 'no-preference') await page.waitForFunction(() => window.returnCards.length > 0)
     assert.deepEqual(await page.evaluate(() => window.returnCards), ['/es/projects/navmemo'])
   }
+})
+
+test('touch uses one sticky selection across days and thresholds', async (t) => {
+  const page = await visit(t, '/en', 390, 844)
+  const four = page.locator('.cg-swatch[data-minimum="4"]')
+  const day = page.locator('.cg-grid [data-contribution-date]').last()
+  const selected = page.locator('.cg-cell[aria-pressed=true]')
+  await four.tap()
+  assert.equal(await four.getAttribute('aria-pressed'), 'true')
+  await four.tap()
+  assert.equal(await selected.count(), 0)
+  await four.tap()
+  await day.tap()
+  assert.equal(await day.getAttribute('aria-pressed'), 'true')
+  assert.equal(await selected.count(), 1)
+  await four.tap()
+  assert.equal(await four.getAttribute('aria-pressed'), 'true')
+  assert.equal(await selected.count(), 1)
+  await page.locator('.intro').first().tap()
+  assert.equal(await selected.count(), 0)
 })
