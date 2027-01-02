@@ -6,15 +6,13 @@ export function LinkArrow() {
       height="16"
       viewBox="0 0 16 16"
       fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
       aria-hidden="true"
     >
-      <path
-        d="M2 8h12m-5-5 5 5-5 5"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <line x1="0" y1="8" x2="16" y2="8" strokeDasharray="12 16" strokeDashoffset="-2" />
+      <path d="M9 3l5 5-5 5" strokeLinejoin="round" />
     </svg>
   )
 }

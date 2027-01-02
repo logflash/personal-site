@@ -13,7 +13,7 @@
   max-width: 660px;
   gap: 8px;
   align-items: center;
-  margin-top: 24px;
+  margin-top: var(--section-gap, 32px);
   /* The card edge has none of the intro's leading above its first line. */
   margin-bottom: calc(var(--section-gap, 32px) + 6px);
   font-size: 14px;
@@ -39,9 +39,28 @@
   vertical-align: -0.15em;
 }
 
-a[target='_blank'] .link-arrow path {
+a[target='_blank'] .link-arrow :is(line, path) {
   transform-origin: center;
   rotate: -45deg;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html:not(.touch) a[target='_blank'] .link-arrow :is(line, path) {
+    transition:
+      stroke-dasharray 120ms ease-out,
+      stroke-dashoffset 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  /* Extend the visible stroke by 1.6 units at each end. */
+  html:not(.touch) a[target='_blank']:hover .link-arrow line {
+    stroke-dasharray: 15.2 16;
+    stroke-dashoffset: -0.4;
+  }
+
+  html:not(.touch) a[target='_blank']:hover .link-arrow path {
+    transform: translateX(1.6px);
+  }
 }
 
 .quick-link {

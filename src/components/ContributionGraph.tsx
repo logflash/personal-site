@@ -106,6 +106,8 @@ export const ContributionGraph = memo(function ContributionGraph({
 }: ContributionGraphProps) {
   const gt = useTranslate()
   const [preview, setPreview] = useState<number | null>(null)
+  const [keyboardHint, setKeyboardHint] = useState(false)
+  const hint = useRef<HTMLSpanElement>(null)
   const [hoveredDate, setHoveredDate] = useState<string | null>(null)
   const [tapped, setTapped] = useState<string | number | null>(null)
   const tappedDate = typeof tapped === 'string' ? tapped : null
@@ -282,6 +284,31 @@ export const ContributionGraph = memo(function ContributionGraph({
     return () => document.removeEventListener('click', releaseTappedCell, true)
   }, [tapped])
 
+  const showHint = minimum !== null && (preview !== null || keyboardHint)
+  useLayoutEffect(() => {
+    const popup = hint.current
+    if (!popup || !showHint) return
+    const align = () => {
+      const legend = popup.parentElement!.getBoundingClientRect()
+      popup.toggleAttribute('data-above', legend.bottom + popup.offsetHeight + 14 > innerHeight)
+    }
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPreview(null)
+        setKeyboardHint(false)
+      }
+    }
+    align()
+    window.addEventListener('keydown', dismiss)
+    window.addEventListener('resize', align)
+    window.addEventListener('scroll', align, true)
+    return () => {
+      window.removeEventListener('keydown', dismiss)
+      window.removeEventListener('resize', align)
+      window.removeEventListener('scroll', align, true)
+    }
+  }, [showHint])
+
   if (!data) return null
 
   const level = minimum === null ? 0 : thresholds.indexOf(minimum) + 1
@@ -290,7 +317,11 @@ export const ContributionGraph = memo(function ContributionGraph({
       if (event.pointerType === 'mouse') setPreview(count)
     },
     onPointerLeave({ relatedTarget }: React.PointerEvent) {
-      if (relatedTarget instanceof Element && relatedTarget.matches('.cg-swatch, .cg-more')) return
+      if (
+        relatedTarget instanceof Element &&
+        relatedTarget.closest('.cg-swatch, .cg-more, .cg-hint')
+      )
+        return
       setPreview(null)
     },
   })
@@ -488,6 +519,8 @@ export const ContributionGraph = memo(function ContributionGraph({
             aria-valuemin={0}
             aria-valuemax={thresholds.length}
             aria-valuenow={level}
+            onFocus={(event) => setKeyboardHint(event.currentTarget.matches(':focus-visible'))}
+            onBlur={() => setKeyboardHint(false)}
             aria-valuetext={
               minimum === null
                 ? gt(ui.calendar.unfiltered)
@@ -517,6 +550,7 @@ export const ContributionGraph = memo(function ContributionGraph({
               }
               event.preventDefault()
               setPreview(null)
+              setKeyboardHint(next !== 0)
               setTapped(thresholds[next - 1] ?? null)
             }}
           >
@@ -527,7 +561,6 @@ export const ContributionGraph = memo(function ContributionGraph({
                 className="cg-cell cg-swatch"
                 style={{ background: contributionColor(count) }}
                 data-minimum={count}
-                title={`${(count + '+') as InvariantText} ${gt(ui.calendar.many)}`}
                 data-active={minimum === count || undefined}
                 {...previewThreshold(count)}
               />
@@ -536,6 +569,17 @@ export const ContributionGraph = memo(function ContributionGraph({
           <span className="cg-more" {...previewThreshold(thresholds[thresholds.length - 1])}>
             {gt(ui.calendar.more)}
           </span>
+          {showHint && (
+            <span
+              ref={hint}
+              className="cg-hint"
+              aria-hidden="true"
+              onPointerLeave={() => setPreview(null)}
+            >
+              {(minimum + '+') as InvariantText}{' '}
+              <span data-_gt-hash={translationHash(ui.calendar.many)}>{gt(ui.calendar.many)}</span>
+            </span>
+          )}
         </span>
       </div>
     </section>

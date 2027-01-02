@@ -564,6 +564,43 @@ test('standalone links use one text-sized arrow without an underline', async (t)
   }
 })
 
+test('external arrows stretch symmetrically and respect reduced motion', async (t) => {
+  const page = await visit(t, '/en/publications')
+  const link = page.locator('a.quick-link[target="_blank"]').first()
+  const arrow = link.locator('.link-arrow')
+  const measure = () =>
+    arrow.evaluate((el) => {
+      const shaft = getComputedStyle(el.querySelector('line'))
+      const head = getComputedStyle(el.querySelector('path'))
+      const start = -parseFloat(shaft.strokeDashoffset)
+      const end = start + parseFloat(shaft.strokeDasharray)
+      const shift = head.transform === 'none' ? 0 : new DOMMatrix(head.transform).e
+      return { start, end, shift }
+    })
+  const settle = () =>
+    arrow.evaluate(async (el) => {
+      await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished))
+    })
+  const resting = await measure()
+  assert.deepEqual(resting, { start: 2, end: 14, shift: 0 })
+  const before = await link.boundingBox()
+  await link.hover()
+  await settle()
+  const { start, end, shift } = await measure()
+  assert.equal(start, 0.4)
+  assert.equal(end, 15.6)
+  assert.equal(shift, 1.6)
+  assert.deepEqual(await link.boundingBox(), before)
+  await page.mouse.move(0, 0)
+  await link.hover()
+  await page.mouse.move(0, 0)
+  await settle()
+  assert.deepEqual(await measure(), resting)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await link.hover()
+  assert.deepEqual(await measure(), resting)
+})
+
 test('Slidev link has a non-color cue', async (t) => {
   const page = await visit(t, '/en/projects/slideshows')
   assert.equal(
@@ -784,10 +821,12 @@ test('legend previews contribution thresholds without pinning them', async (t) =
   const legend = page.locator('.cg-swatch')
   const muted = page.locator('.cg-grid [data-muted]')
   const zero = page.locator('.cg-legend .cg-cell').first()
+  const hint = page.locator('.cg-hint')
   assert.equal(await page.locator('.cg-legend .cg-cell').count(), 7)
   assert.equal(await legend.count(), 6)
   await legend.first().hover()
   await zero.hover()
+  assert.equal(await hint.count(), 0)
   assert.equal(await muted.count(), 0)
   assert.equal(await zero.evaluate((cell) => cell.tabIndex), -1)
   const first = await legend.first().boundingBox()
@@ -816,6 +855,7 @@ test('legend previews contribution thresholds without pinning them', async (t) =
   for (const [index, minimum] of [1, 2, 4, 8, 16, 32].entries()) {
     await legend.nth(index).hover()
     await page.locator('.cg-swatch[data-active]').waitFor()
+    assert.equal(await hint.innerText(), minimum + '+ contributions')
     await page.locator('.cg-legend').evaluate(async (el) => {
       await Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished))
     })
@@ -853,6 +893,7 @@ test('legend previews contribution thresholds without pinning them', async (t) =
     await page.keyboard.press('ArrowRight')
     assert.equal(await scale.getAttribute('aria-valuenow'), String(index + 1))
     assert.equal(await scale.getAttribute('aria-valuetext'), count + '+ contributions')
+    assert.equal(await hint.innerText(), await scale.getAttribute('aria-valuetext'))
     assert.equal(
       await page.locator('.cg-swatch[data-active]').getAttribute('data-minimum'),
       String(count),
@@ -866,8 +907,35 @@ test('legend previews contribution thresholds without pinning them', async (t) =
   assert.ok((await muted.count()) > 0)
   await page.keyboard.press('Escape')
   assert.equal(await muted.count(), 0)
+  assert.equal(await hint.count(), 0)
   await page.keyboard.press('Tab')
   assert.equal(await page.locator('.cg-legend :focus').count(), 0)
+})
+
+test('localized threshold hints stay reachable and leave the next card clear', async (t) => {
+  for (const locale of ['es', 'ja']) {
+    const page = await visit(t, '/' + locale, 900, 850)
+    const card = page.locator('.quick-links')
+    const scale = page.locator('.cg-scale')
+    const hint = page.locator('.cg-hint')
+    const before = await card.boundingBox()
+    await page.locator('.cg-more').hover()
+    const label = await scale.getAttribute('aria-valuetext')
+    assert.match(label, /^32\+ /)
+    assert.equal(await hint.innerText(), label)
+    const box = await hint.boundingBox()
+    assert.ok(before.y - box.y - box.height >= 12)
+    assert.equal(
+      await hint.evaluate((el) => getComputedStyle(el).color),
+      await scale.evaluate((el) => getComputedStyle(el).color),
+    )
+    assert.deepEqual(await card.boundingBox(), before)
+    await page.mouse.move(box.x + box.width - 6, box.y + box.height / 2, { steps: 12 })
+    assert.equal(await hint.innerText(), label)
+    await page.keyboard.press('Escape')
+    assert.equal(await hint.count(), 0)
+    assert.equal(await scale.getAttribute('aria-valuenow'), '0')
+  }
 })
 
 test('theme changes switch foregrounds and surfaces together', async (t) => {
@@ -1028,6 +1096,7 @@ test('touch uses one sticky selection across days and thresholds', async (t) => 
   const scale = await page.locator('.cg-scale').boundingBox()
   await page.touchscreen.tap(box.x + box.width / 2, scale.y + 1)
   assert.equal(await four.getAttribute('data-active'), 'true')
+  assert.equal(await page.locator('.cg-hint').count(), 0)
   await four.tap()
   assert.equal(await selected.count(), 0)
   await four.tap()

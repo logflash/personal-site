@@ -268,12 +268,36 @@ html[data-initial-scroll] .cg-scroller {
 
 /* Atomic: never shrinks or wraps internally, in any language */
 .cg-legend {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 3px;
   flex: none;
   white-space: nowrap;
   margin-left: auto;
+}
+
+.cg-hint {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  line-height: 1.2;
+}
+
+.cg-hint[data-above] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* Bridge the gap so the pointer can reach the hint without clearing it. */
+.cg-hint::before {
+  content: '';
+  position: absolute;
+  inset: -6px 0 100%;
+}
+
+.cg-hint[data-above]::before {
+  inset: 100% 0 -6px;
 }
 
 /* One spatial control. Expand the hit area without moving the caption. */
